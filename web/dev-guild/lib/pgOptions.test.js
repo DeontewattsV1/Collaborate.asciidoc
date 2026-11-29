@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import tls from "node:tls";
 import { describe, it } from "node:test";
-import { BUNDLED_CA_PATH, extraPgCa, isTransactionPooler, pgPoolOptions, stripSslMode } from "./pgOptions.js";
+import { BUNDLED_CA_PATH, extraPgCa, isTransactionPooler, pgPoolOptions, shouldUseSsl, stripSslMode } from "./pgOptions.js";
 
 const URL_SESSION = "postgresql://user:pass@aws-2-us-east-1.pooler.supabase.com:5432/postgres?sslmode=require";
 const URL_TX = "postgresql://user:pass@aws-2-us-east-1.pooler.supabase.com:6543/postgres?sslmode=require";
@@ -68,5 +68,17 @@ describe("stripSslMode", () => {
       "postgresql://user:p@host/db?foo=1",
     );
     assert.equal(stripSslMode("postgresql://user:p@host/db"), "postgresql://user:p@host/db");
+  });
+});
+
+describe("shouldUseSsl", () => {
+  it("is off for local CI-style URLs and on for the Supabase pooler", () => {
+    assert.equal(shouldUseSsl("postgres://guild:guild-ci-only@localhost:5432/guild_test"), false);
+    assert.equal(shouldUseSsl("postgresql://u:p@127.0.0.1:5432/db"), false);
+    assert.equal(shouldUseSsl(URL_SESSION), true);
+    assert.equal(shouldUseSsl(URL_TX), true);
+    const local = pgPoolOptions("postgres://guild:guild-ci-only@localhost:5432/guild_test");
+    assert.equal(local.ssl, undefined);
+    assert.equal(local.connectionString, "postgres://guild:guild-ci-only@localhost:5432/guild_test");
   });
 });

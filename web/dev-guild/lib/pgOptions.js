@@ -37,6 +37,24 @@ export function extraPgCa(env = process.env) {
   return parts;
 }
 
+// Force TLS only when the URI asks for it (sslmode=require/verify-*) or the
+// host is a known remote pooler. Local CI Postgres
+// (postgres://...@localhost:5432/..., no sslmode) does not speak SSL.
+export function shouldUseSsl(connectionString) {
+  const raw = String(connectionString || "");
+  try {
+    const url = new URL(raw);
+    const mode = (url.searchParams.get("sslmode") || "").toLowerCase();
+    if (mode === "disable") return false;
+    if (mode === "require" || mode === "verify-ca" || mode === "verify-full") return true;
+    const host = (url.hostname || "").toLowerCase();
+    if (host === "localhost" || host === "127.0.0.1" || host === "::1") return false;
+    return host.includes("supabase.com") || host.includes("pooler") || host.includes("rds.amazonaws.com");
+  } catch {
+    return /sslmode=(require|verify-ca|verify-full)/i.test(raw);
+  }
+}
+
 export function isTransactionPooler(connectionString) {
   if (!connectionString) return false;
   try {
@@ -73,20 +91,20 @@ export function pgPoolOptions(connectionString, extra = {}, env = process.env) {
     throw new Error("pgPoolOptions requires a connection string");
   }
   const transaction = isTransactionPooler(connectionString);
+  const useSsl = extra.ssl !== undefined ? Boolean(extra.ssl) : shouldUseSsl(connectionString);
   const extras = extraPgCa(env);
-  const ssl = {
-    rejectUnauthorized: extra.rejectUnauthorized !== false,
-  };
-  if (extras.length) {
-    ssl.ca = [...tls.rootCertificates, ...extras];
+  let ssl;
+  if (useSsl) {
+    ssl = { rejectUnauthorized: extra.rejectUnauthorized !== false };
+    if (extras.length) ssl.ca = [...tls.rootCertificates, ...extras];
   }
   return {
-    connectionString: stripSslMode(connectionString),
+    connectionString: useSsl ? stripSslMode(connectionString) : connectionString,
     max: extra.max ?? (transaction ? 1 : 3),
     idleTimeoutMillis: extra.idleTimeoutMillis ?? 10_000,
     connectionTimeoutMillis: extra.connectionTimeoutMillis ?? 8_000,
     allowExitOnIdle: extra.allowExitOnIdle ?? true,
-    ssl,
+    ...(ssl ? { ssl } : {}),
     ...("maxUses" in extra ? { maxUses: extra.maxUses } : {}),
   };
 }
