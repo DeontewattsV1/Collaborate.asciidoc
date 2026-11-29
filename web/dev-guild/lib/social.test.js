@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { GUILD_HOUSES } from "./cast.js";
+import { directoryCharacters } from "./directory.js";
 import { JOIN_MODES, directoryIndex, joinFor, renderDirectoryMarkdown } from "./directoryAccess.js";
 import {
   DEMO_STARTERS,
@@ -44,6 +46,21 @@ test("joinFor never invents a base URL for a per-project provider", () => {
   const groq = joinFor({ id: "groq", name: "Groq", section: "AI APIs & model providers", requiredEnvKey: "GROQ_API_KEY" });
   assert.equal(groq.mode, "custom-agent");
   assert.equal(groq.baseUrl, "https://api.groq.com/openai/v1");
+});
+
+test("every directory section is its own guild house (docs/BRAND.md)", () => {
+  const index = directoryIndex();
+  const houses = index.sections.map((section) => section.house);
+  for (const section of index.sections) {
+    assert.ok(GUILD_HOUSES.includes(section.house), `${section.section} has no guild house`);
+  }
+  assert.equal(new Set(houses).size, 17, "two sections share a house");
+  assert.equal(houses.includes("Companions"), false, "Companions is reserved for the built-in cast");
+  for (const contact of index.contacts) assert.ok(contact.house, `${contact.id} has no house`);
+  const dir = directoryCharacters({});
+  assert.equal(dir.length, index.count);
+  assert.ok(dir.every((c) => GUILD_HOUSES.includes(c.house)));
+  assert.equal(dir.find((c) => c.section === "Cloud hosting").house, "Skywrights");
 });
 
 test("docs/GUILD-DIRECTORY.md is generated from the current contacts", () => {

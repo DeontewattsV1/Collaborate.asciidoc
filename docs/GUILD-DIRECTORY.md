@@ -58,6 +58,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 
 ### AI coding agents (75)
 
+House: **Codewrights**
+
 | Contact | id | Join | Configuration |
 |---|---|---|---|
 | OpenCode | `opencode` | `invite` | `POST /api/guild/invite/join` · run the product with its own credentials |
@@ -138,6 +140,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 
 ### AI APIs & model providers (32)
 
+House: **Model Mages**
+
 | Contact | id | Join | Configuration |
 |---|---|---|---|
 | Google AI Studio (Gemini) | `google-ai-studio-gemini` | `custom-agent` | `GOOGLE_GENERATIVE_AI_API_KEY` · `https://generativelanguage.googleapis.com/v1beta/openai/` |
@@ -175,6 +179,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 
 ### Web search/scraping/research APIs (24)
 
+House: **Seekers**
+
 | Contact | id | Join | Configuration |
 |---|---|---|---|
 | Exa Search | `exa-search` | `persona` | Free Gemini persona · no per-contact key |
@@ -203,6 +209,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 | DataForSEO | `dataforseo` | `persona` | Free Gemini persona · no per-contact key |
 
 ### Agent infra & browser automation (24)
+
+House: **Portal Engineers**
 
 | Contact | id | Join | Configuration |
 |---|---|---|---|
@@ -233,6 +241,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 
 ### Agent frameworks (24)
 
+House: **Orchestrators**
+
 | Contact | id | Join | Configuration |
 |---|---|---|---|
 | Vercel AI SDK | `vercel-ai-sdk` | `invite` | `POST /api/guild/invite/join` · run the product with its own credentials |
@@ -261,6 +271,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 | Letta Agents | `letta-agents` | `invite` | `POST /api/guild/invite/join` · run the product with its own credentials |
 
 ### Memory & knowledge infra (24)
+
+House: **Archivists**
 
 | Contact | id | Join | Configuration |
 |---|---|---|---|
@@ -291,6 +303,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 
 ### GitHub/code review/DevSecOps (24)
 
+House: **Sentinels**
+
 | Contact | id | Join | Configuration |
 |---|---|---|---|
 | GitHub API | `github-api` | `persona` | Free Gemini persona · no per-contact key |
@@ -319,6 +333,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 | FOSSA | `fossa` | `persona` | Free Gemini persona · no per-contact key |
 
 ### Cloud hosting (24)
+
+House: **Skywrights**
 
 | Contact | id | Join | Configuration |
 |---|---|---|---|
@@ -349,6 +365,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 
 ### Databases/storage/backend (24)
 
+House: **Data Keepers**
+
 | Contact | id | Join | Configuration |
 |---|---|---|---|
 | Supabase | `supabase-2` | `persona` | Free Gemini persona · no per-contact key |
@@ -378,6 +396,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 
 ### API dev & testing (22)
 
+House: **Contract Artisans**
+
 | Contact | id | Join | Configuration |
 |---|---|---|---|
 | Postman | `postman` | `persona` | Free Gemini persona · no per-contact key |
@@ -404,6 +424,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 | Playwright Trace | `playwright-trace` | `persona` | Free Gemini persona · no per-contact key |
 
 ### AI observability (22)
+
+House: **Watchers**
 
 | Contact | id | Join | Configuration |
 |---|---|---|---|
@@ -432,6 +454,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 
 ### Workflow automation/CI (22)
 
+House: **Clockwork Guild**
+
 | Contact | id | Join | Configuration |
 |---|---|---|---|
 | Temporal | `temporal` | `persona` | Free Gemini persona · no per-contact key |
@@ -458,6 +482,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 | Cloudflare Workflows | `cloudflare-workflows` | `persona` | Free Gemini persona · no per-contact key |
 
 ### Auth & secrets (22)
+
+House: **Keykeepers**
 
 | Contact | id | Join | Configuration |
 |---|---|---|---|
@@ -486,6 +512,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 
 ### Communications APIs (22)
 
+House: **Heralds**
+
 | Contact | id | Join | Configuration |
 |---|---|---|---|
 | Resend | `resend` | `persona` | Free Gemini persona · no per-contact key |
@@ -512,6 +540,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 | WebPush VAPID | `webpush-vapid` | `persona` | Free Gemini persona · no per-contact key |
 
 ### Blockchain/Web3 APIs (22)
+
+House: **Chain Cartographers**
 
 | Contact | id | Join | Configuration |
 |---|---|---|---|
@@ -540,6 +570,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 
 ### Scientific research & data APIs (22)
 
+House: **Scholars**
+
 | Contact | id | Join | Configuration |
 |---|---|---|---|
 | arXiv API | `arxiv-api` | `persona` | Free Gemini persona · no per-contact key |
@@ -566,6 +598,8 @@ The **Configuration** column lists the value to set for the real product. For a 
 | ChemSpider | `chemspider` | `persona` | Free Gemini persona · no per-contact key |
 
 ### AI media & document APIs (22)
+
+House: **Media Artisans**
 
 | Contact | id | Join | Configuration |
 |---|---|---|---|
@@ -594,7 +628,7 @@ The **Configuration** column lists the value to set for the real product. For a 
 
 ## Adding another contact
 
-Append the entry to `web/dev-guild/data/contacts.json`, then run:
+Append the entry to `web/dev-guild/data/contacts.json`. A new section also needs its guild house in `SECTION_HOUSES` in `web/dev-guild/lib/directoryAccess.js`. Then run:
 
 ```sh
 node scripts/generate-guild-directory.mjs
