@@ -1,5 +1,14 @@
 ## Unreleased
 
+- **GitHub owner sign-in.** The Dev Guild login screen can offer "Sign in
+  with GitHub" when `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`,
+  and `GUILD_GITHUB_ALLOWED_USERS` are set. The callback is
+  `/api/auth/github/callback`; `/api/auth/methods` reports whether it is
+  on. Allowlisted GitHub logins receive the same owner session as the
+  passphrase (which stays as a fallback and now ignores surrounding
+  whitespace). The GitHub access token is not stored. See
+  [`docs/VERCEL.md`](docs/VERCEL.md).
+
 - **v5 staging reference.** Adds the local SQLite staging package
   (`staging/`, 8 unit tests, mocked scanner and S3), a staging env
   template, and `infra/iam-staging-storage-policy.json` (prefix-scoped,

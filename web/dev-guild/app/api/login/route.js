@@ -1,4 +1,3 @@
-import { timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import {
   OWNER_SESSION_SECONDS,
@@ -7,6 +6,7 @@ import {
   getOwnerName,
   getOwnerToken,
   loginClientKey,
+  ownerPassphraseMatches,
   loginRetryAfter,
   recordLoginFailure,
   sealOwner,
@@ -52,11 +52,9 @@ export async function POST(request) {
       { status: 429, headers: { "Retry-After": String(retryAfter) } },
     );
   }
-  const given = String(body.passphrase || "");
-  const a = Buffer.from(given);
-  const b = Buffer.from(token);
-  const match = a.length === b.length && timingSafeEqual(a, b);
-  if (!match) {
+  // Trim surrounding whitespace first: phone keyboards often add a
+  // trailing space, and the stored token is already trimmed.
+  if (!ownerPassphraseMatches(body.passphrase, token)) {
     recordLoginFailure(client);
     return NextResponse.json({ error: "That passphrase doesn't open the guild." }, { status: 401 });
   }
