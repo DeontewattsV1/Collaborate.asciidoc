@@ -1,13 +1,17 @@
 # Collaborate — native iOS client (reference source, NOT compiled)
 
-`CollaborateApp.swift` is a single-file SwiftUI reference client for a
-Liquid Glass-style Dev Guild chat UI. It has **not been compiled** in this
-repository, and it is not the supported mobile path.
+`CollaborateApp.swift` is a single-file SwiftUI v5 prototype for a
+Liquid Glass-style Dev Guild chat UI (iOS 17+, native glass on iOS 26).
+It has **not been compiled** in this repository, and it is not the
+supported mobile path. It is not connected to backend auth, messaging,
+or uploads.
 
 The free mobile path is the web app's PWA: open
-[collaborate-asciidoc.fly.dev](https://collaborate-asciidoc.fly.dev) in
-iPhone Safari and use **Add to Home Screen**. See
-[`docs/DEPLOYMENT.md`](../../docs/DEPLOYMENT.md).
+[collaborate-asciidoc.vercel.app](https://collaborate-asciidoc.vercel.app)
+or [collaborate-asciidoc.fly.dev](https://collaborate-asciidoc.fly.dev)
+in iPhone Safari and use **Add to Home Screen**. See
+[`docs/DEPLOYMENT.md`](../../docs/DEPLOYMENT.md) and
+[`docs/v5-integration-plan.md`](../../docs/v5-integration-plan.md).
 
 ## Scope (current)
 
@@ -15,13 +19,13 @@ This reference is limited to the chat UI, not a full App Store product:
 
 - glass-style navigation
 - solid message bubbles
-- a glass composer
+- a glass composer (`GlassEffectContainer` / `glassEffect()` on iOS 26,
+  `.regularMaterial` fallback when Reduce Transparency is on or on iOS 17–25)
 - a translucent attachment sheet
-- a plugin list
+- a plugin / persona list (personas grant no permissions)
 - adaptive photo controls
 - system, light, and dark appearances
 - reduced motion, reduced transparency, and increased contrast
-- Dev Guild art
 
 ## Trying it in Xcode
 
