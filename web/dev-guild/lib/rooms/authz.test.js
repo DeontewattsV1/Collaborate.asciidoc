@@ -3,6 +3,7 @@ import test from "node:test";
 import { MIGRATIONS_DIR, applyMigrations } from "../roomStore/migrate.js";
 import {
   createRoom,
+  ensureSessionIdentity,
   grantMembership,
   hashCredential,
   listRoomMessages,
@@ -12,6 +13,7 @@ import {
   revokeIdentity,
   revokeMembership,
   sendMessage,
+  sessionIdentityCredential,
   assertCanUpload,
 } from "./authz.js";
 import { sha256Hex } from "./storage.js";
@@ -182,4 +184,50 @@ test("attachments: scanned bytes only, room-scoped, SHA-256 verified", { skip },
   const dup = memStorage();
   await assert.rejects(() => recordAttachment(pool, owner.token, room.id, { ...meta }, dup, data));
   assert.equal(dup.objects.size, 0, "object removed when the metadata insert fails");
+});
+
+test("owner login and invite-join link hashed identities in Postgres", { skip }, async (t) => {
+  const pool = await setup();
+  t.after(() => pool.end());
+  const passphrase = "short-pass";
+  const owner = await ensureSessionIdentity(pool, {
+    id: "owner",
+    displayName: "Deonte",
+    ownerToken: passphrase,
+    role: "owner",
+  });
+  assert.equal(owner.created, true);
+  const cred = sessionIdentityCredential(passphrase, "owner");
+  const { rows } = await pool.query("select credential_hash, display_name from guild_identities where id = 'owner'");
+  assert.equal(rows[0].credential_hash, hashCredential(cred));
+  assert.notEqual(rows[0].credential_hash, passphrase);
+  assert.equal(rows[0].display_name, "Deonte");
+
+  const again = await ensureSessionIdentity(pool, {
+    id: "owner",
+    displayName: "Deonte",
+    ownerToken: passphrase,
+    role: "owner",
+  });
+  assert.equal(again.created, false);
+  const { rows: owners } = await pool.query("select count(*)::int as n from guild_identities");
+  assert.equal(owners[0].n, 1);
+
+  const guest = await ensureSessionIdentity(pool, {
+    id: "ada",
+    displayName: "Ada",
+    ownerToken: passphrase,
+    role: "member",
+  });
+  assert.equal(guest.role, "member");
+  const sent = await sendMessage(pool, sessionIdentityCredential(passphrase, "ada"), "guild", { text: "hello from invite" });
+  assert.equal(sent.from, "ada");
+
+  const kept = await ensureSessionIdentity(pool, {
+    id: "owner",
+    displayName: "Deonte",
+    ownerToken: passphrase,
+    role: "member",
+  });
+  assert.equal(kept.role, "owner");
 });

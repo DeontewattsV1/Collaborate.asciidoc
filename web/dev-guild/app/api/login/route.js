@@ -4,6 +4,7 @@ import {
   OWNER_SESSION_SECONDS,
   clearLoginFailures,
   cookieOptions,
+  getOwnerName,
   getOwnerToken,
   loginClientKey,
   loginRetryAfter,
@@ -11,6 +12,10 @@ import {
   sealOwner,
 } from "../../../lib/auth.js";
 import { isDemoMode } from "../../../lib/demo.js";
+import { roomDb } from "../../../lib/rooms/http.js";
+import { usesPostgres } from "../../../lib/store.js";
+import { OWNER_IDENTITY_ID } from "../../../lib/rooms/authz.js";
+import { linkGuildSessionIdentity } from "../../../lib/rooms/sessionIdentity.js";
 import { GuardError, assertSameOrigin } from "../../../lib/secrets/guard.js";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +61,17 @@ export async function POST(request) {
     return NextResponse.json({ error: "That passphrase doesn't open the guild." }, { status: 401 });
   }
   clearLoginFailures(client);
+  try {
+    await linkGuildSessionIdentity({
+      id: OWNER_IDENTITY_ID,
+      displayName: getOwnerName(),
+      ownerToken: token,
+      role: "owner",
+      db: usesPostgres() ? roomDb() : undefined,
+    });
+  } catch {
+    return NextResponse.json({ error: "Could not link the owner identity." }, { status: 503 });
+  }
   const res = NextResponse.json({ ok: true, role: "owner" });
   res.cookies.set("guild_session", sealOwner(token), cookieOptions(OWNER_SESSION_SECONDS));
   return res;
