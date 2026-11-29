@@ -27,12 +27,12 @@ The script creates each environment, limits it to `main`, sets `MODEL_NAME`, and
 
 GitHub will not show a secret back. On the VM, export the value as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, or `XAI_API_KEY`. See [`DEV-GUILD.md`](DEV-GUILD.md).
 
-The primary model path is the free Gemini API. On the live app, set `GOOGLE_GENERATIVE_AI_API_KEY` as a Fly secret (server-side only). The same name can be set as a repository Actions secret, or as a server-side variable on an optional Vercel self-host. Optional `GROQ_API_KEY` and `OPENROUTER_API_KEY` are the next free fallbacks. The VM keys above answer when those are unset or exhausted, if you still run the bridge. See [`DEV-GUILD.md`](DEV-GUILD.md) and [`DEPLOYMENT.md`](DEPLOYMENT.md).
+The primary model path is the free Gemini API. On the live app, set `GOOGLE_GENERATIVE_AI_API_KEY` as a server-side env var on the Vercel project and as a Fly secret. The same name can be set as a repository Actions secret. Optional `GROQ_API_KEY` and `OPENROUTER_API_KEY` are the next free fallbacks. The VM keys above answer when those are unset or exhausted, if you still run the bridge. See [`DEV-GUILD.md`](DEV-GUILD.md) and [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
 ## Never
 
 - Never paste a key into a file that is committed, an issue, a PR, a workflow input, or a chat. If one was exposed, rotate it.
-- `GOOGLE_GENERATIVE_AI_API_KEY` may be set on Fly (the current host) or, for an optional self-host, on Vercel, always server-side only. Per-provider keys for a guild bridge stay on that VM.
+- `GOOGLE_GENERATIVE_AI_API_KEY` is set on both Vercel and Fly, always server-side only. Per-provider keys for a guild bridge stay on that VM.
 
 ## Container image
 

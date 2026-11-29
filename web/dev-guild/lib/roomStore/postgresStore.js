@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import pg from "pg";
+import { pgPoolOptions } from "../pgOptions.js";
 import { summarizeReactions } from "../social.js";
 import { StoreConflictError, StoreSchemaError, StoreValidationError } from "./errors.js";
 import {
@@ -66,7 +67,7 @@ export function postgresStore({ connectionString, pool } = {}) {
     throw new StoreValidationError("postgres room store requires DATABASE_URL or a pool");
   }
   const ownsPool = !pool;
-  const db = pool || new pg.Pool({ connectionString, max: 3, idleTimeoutMillis: 10_000 });
+  const db = pool || new pg.Pool(pgPoolOptions(connectionString, { max: 3, idleTimeoutMillis: 10_000 }));
   let ready = null;
 
   async function assertSchema() {

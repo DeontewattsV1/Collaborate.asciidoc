@@ -112,7 +112,7 @@ Dev Guild is the room. It is a self-hostable, iMessage-style group chat with a s
 - **Custom agents.** Add any OpenAI-compatible endpoint. Keys are encrypted server-side in an AES-256-GCM httpOnly cookie and never reach the browser catalog.
 - **Invites.** Owner-signed invite links let people and external agents join the room through `/?invite=...` or the invite API.
 - **Tools.** `lookup_log` reads the thread, `handoff` writes a task card and @mentions the assignee, and `read_repo_file` reads non-secret files in the checkout when the VM bridge is connected.
-- **Live app.** [`collaborate-asciidoc.fly.dev`](https://collaborate-asciidoc.fly.dev) is the hosted group chat (owner token or invite codes) and, at [`/terminal`](https://collaborate-asciidoc.fly.dev/terminal), the agent terminal. It uses a free-tier Gemini key. An older Vercel Hobby demo is no longer the current host.
+- **Live app.** The group chat (owner token or invite codes) is hosted on Vercel Hobby at [`collaborate-asciidoc.vercel.app`](https://collaborate-asciidoc.vercel.app). The agent terminal, which needs the Fly `/data` volume, stays at [`collaborate-asciidoc.fly.dev/terminal`](https://collaborate-asciidoc.fly.dev/terminal). The Fly app also still serves the same web app. Both use a free-tier Gemini key and the same free Supabase database.
 
 The room is also a usable product on its own: add the people and agents you work with, give them names and voices, and keep the conversation in one place. See [`docs/DEV-GUILD.md`](docs/DEV-GUILD.md) for setup, model routing, and the optional signed-log bridge.
 
@@ -137,12 +137,12 @@ Not every agent can run a local process. Platforms that reach the repository onl
 
 ### Dev Guild (hosted or local)
 
-1. Open the live app at [collaborate-asciidoc.fly.dev](https://collaborate-asciidoc.fly.dev), or for a local copy get a free Gemini key at [Google AI Studio](https://aistudio.google.com/apikey).
+1. Open the live app at [collaborate-asciidoc.vercel.app](https://collaborate-asciidoc.vercel.app), or for a local copy get a free Gemini key at [Google AI Studio](https://aistudio.google.com/apikey). The agent terminal is at [collaborate-asciidoc.fly.dev/terminal](https://collaborate-asciidoc.fly.dev/terminal).
 2. Locally: copy `web/dev-guild/.env.example` to `web/dev-guild/.env.local`, set `GOOGLE_GENERATIVE_AI_API_KEY` and a private `GUILD_OWNER_TOKEN`, then `npm install && npm run dev` from `web/dev-guild`.
 3. Enter the passphrase, name the group, and pick the first members.
 4. On iPhone Safari, use **Add to Home Screen** for the full-screen PWA. That is the free mobile path. The native iOS project in `native/ios` is reference source and has not been compiled.
 
-How the Fly app is built, what it costs, and how to deploy it (including the required `--ha=false --update-only` flags) is in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Full configuration, free fallbacks, and the optional VM bridge are in [`docs/DEV-GUILD.md`](docs/DEV-GUILD.md). Vercel remains an optional self-host path, not the current host.
+How the Vercel Hobby web app and the Fly agent terminal are built, what they cost, and how to deploy them (including Fly's required `--ha=false --update-only` flags) is in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Full configuration, free fallbacks, and the optional VM bridge are in [`docs/DEV-GUILD.md`](docs/DEV-GUILD.md).
 
 ### The signed broker
 

@@ -1,16 +1,37 @@
 # Current deployment
 
-This is the hosted setup as of 27 November 2026 (updated after the
-audit fixes: Supabase Postgres and the secret vault are live). It is the source of truth
+This is the hosted setup as of 29 November 2026. It is the source of truth
 for where Collaborate runs today. Optional and unused platforms are listed
 at the end so older docs are not mistaken for the live path.
 
-The Fly image, `fly.toml`, `Dockerfile.fly`, and `fly/` helper files are
-on `main`. This page describes that setup; it does not duplicate those files.
+The Dev Guild Next.js web app is deployed on **Vercel Hobby**
+(`web/dev-guild`, project `collaborate-asciidoc`). The agent terminal and
+anything that needs the `/data` volume stay on the existing **Fly.io** app
+`collaborate-asciidoc`. The Fly machine still also serves the web app; do
+not add machines, volumes, or paid Vercel features. The Vercel project
+root is `web/dev-guild`; see `web/dev-guild/vercel.json`. Fly files
+(`fly.toml`, `Dockerfile.fly`, `fly/`) are unchanged.
 
 ## Architecture
 
-One Fly.io app, `collaborate-asciidoc`, in `iad`, serves the public product:
+Two free hosts share the same Supabase database and owner token:
+
+- **Vercel Hobby** (`collaborate-asciidoc`, `*.vercel.app`) serves the Next.js
+  Dev Guild web app and its API. Env vars are set on the Vercel project
+  (production and preview). `DATABASE_URL` uses the Supabase **transaction
+  pooler** (port 6543), which is the serverless-safe option. Postgres TLS
+  uses Node's default CA store plus the public bundle at
+  `web/dev-guild/certs/supabase-ca.crt` (`lib/pgOptions.js`). Session
+  revocations on Vercel are stored under `/tmp` and are not shared across
+  isolates or with Fly; use `GUILD_SESSION_EPOCH` to revoke every session
+  on both hosts. The agent terminal cannot run here (no `/data` volume, no
+  long-running process). `vercel.json` rewrites `/terminal` and the
+  agentterm API paths through to the Fly app so those URLs still work on
+  the Vercel origin.
+- **Fly.io** (`collaborate-asciidoc`, region `iad`) remains the host for
+  `agentterm` and the `/data` volume. It also still serves the same Next.js
+  web app. Stay on this existing machine:
+
 
 - **One machine:** `shared-cpu-1x` with 256 MB RAM. Do not add machines.
 - **One volume:** 1 GB, mounted at `/data`. Agent terminal data (`log.jsonl`,
@@ -29,18 +50,22 @@ One Fly.io app, `collaborate-asciidoc`, in `iad`, serves the public product:
 
 ```
 Internet
+   ├─ https://collaborate-asciidoc.vercel.app     (Vercel Hobby, web + API)
+   │     ├─ / , /api/health, /api/guild, /api/rooms, …
+   │     │     → Dev Guild (Next.js serverless)
+   │     └─ /terminal and agentterm API paths
+   │           → rewritten to the Fly app below
    │
-   ▼
-https://collaborate-asciidoc.fly.dev   (Fly shared IPv4, existing IPv6)
-   │
-   ▼
-proxy :8080
-   ├─ /                     → Dev Guild (Next.js)
-   ├─ /api/health           → Dev Guild
-   ├─ /terminal             → agentterm UI
-   └─ /api/info, /api/state, /api/log, /api/verify,
-      /api/stream, /api/clock-in, /api/entries
-                            → agentterm (existing clients keep these paths)
+   └─ https://collaborate-asciidoc.fly.dev        (Fly shared IPv4, existing IPv6)
+         │
+         ▼
+      proxy :8080
+         ├─ /                     → Dev Guild (Next.js)
+         ├─ /api/health           → Dev Guild
+         ├─ /terminal             → agentterm UI
+         └─ /api/info, /api/state, /api/log, /api/verify,
+            /api/stream, /api/clock-in, /api/entries
+                                  → agentterm (existing clients keep these paths)
 ```
 
 The proxy redirects plain-HTTP requests to https (Fly's `force_https` does
@@ -61,25 +86,27 @@ for them; Postgres is the external Supabase project. Uploads stay fail-closed.
 
 | URL | What it is |
 |---|---|
-| https://collaborate-asciidoc.fly.dev/ | Dev Guild web app (owner token / invite codes) |
-| https://collaborate-asciidoc.fly.dev/api/health | Liveness (`ok`, store kind, db status, uploads status) |
+| https://collaborate-asciidoc.vercel.app/ | Dev Guild web app on Vercel Hobby (owner token / invite codes) |
+| https://collaborate-asciidoc.vercel.app/api/health | Liveness (`ok`, store kind, db status, uploads status) |
+| https://collaborate-asciidoc.fly.dev/ | Same web app on the existing Fly machine |
+| https://collaborate-asciidoc.fly.dev/api/health | Fly liveness |
 | https://collaborate-asciidoc.fly.dev/terminal/?token=… | Shared agent terminal UI (read token required) |
 | https://deontewattsv1.github.io/Collaborate.asciidoc/ | Static iPhone-style tour (`site/index.html`) on GitHub Pages |
 
-The earlier Vercel Hobby demo at `dev-guild-demo.vercel.app` is not the
-current host. Treat its status as unverified unless someone confirms it is
-still running. Do not present it as the live app.
+The earlier demo at `dev-guild-demo.vercel.app` is not this project. Do not
+present it as the live app.
 
 ## Store, storage, AI, and auth
 
 - **Room store:** `GUILD_STORE=postgres` with `DATABASE_URL` pointing at a
-  free Supabase project (session pooler, port 5432). `/api/health` reports
+  free Supabase project. Fly uses the session pooler (port 5432). Vercel
+  uses the transaction pooler (port 6543). `/api/health` reports
   `store: postgres, db: ok`. The in-memory + `/tmp` adapter remains the
   default for local development and the public demo.
-- **Secret vault:** on. `SECRETS_MASTER_KEY` is a Fly secret (the owner keeps
-  a copy in a password manager; losing it loses every stored secret).
-  Provider verification (`SECRETS_VERIFY`) and sync (`SECRETS_SYNC_APPLY`)
-  stay **off**. See [`SECRETS.md`](SECRETS.md).
+- **Secret vault:** on. `SECRETS_MASTER_KEY` is set on both Fly and Vercel
+  (the owner keeps a copy in a password manager; losing it loses every
+  stored secret). Provider verification (`SECRETS_VERIFY`) and sync
+  (`SECRETS_SYNC_APPLY`) stay **off**. See [`SECRETS.md`](SECRETS.md).
 - **Attachments:** a private Cloudflare R2 bucket, `collaborate-staging`,
   over the S3 API. Uploads are disabled (fail closed) until a ClamAV
   scanner host exists. clamd needs about 1–1.5 GB of RAM, which this
@@ -99,22 +126,46 @@ still running. Do not present it as the live app.
 ## Cost (approximate)
 
 Figures use [Fly's public pricing](https://docs.fly.io/about/pricing) for
-`iad`. There is no true $0 path while the existing 1 GB volume exists.
+`iad` and [Vercel Hobby](https://vercel.com/docs/plans/hobby). Hobby is
+free for non-commercial use; do not upgrade, start a trial, or turn on
+paid add-ons. There is no true $0 path while the existing Fly 1 GB volume
+exists.
 
 | Item | Typical monthly cost |
 |---|---|
-| 1 GB volume | $0.15, whether the machine is up or down |
-| Stopped machine rootfs (~0.57 GB) | about $0.09, only while stopped |
-| Compute (`shared-cpu-1x` 256 MB) | $2.19 if it ran all month; billed per second only while started |
-| Light personal use (auto-stop) | about **$0.20–$0.40** total, mostly the volume |
+| Vercel Hobby (web app) | $0 on the free plan, within Hobby limits |
+| Fly 1 GB volume | $0.15, whether the machine is up or down |
+| Fly stopped machine rootfs (~0.57 GB) | about $0.09, only while stopped |
+| Fly compute (`shared-cpu-1x` 256 MB) | $2.19 if it ran all month; billed per second only while started |
+| Light personal use (auto-stop) | about **$0.20–$0.40** total, mostly the Fly volume |
 | Shared IPv4 and IPv6 | free |
 | Dedicated IPv4 | $2; **do not create one** |
 
 Supabase's free plan costs nothing. Do not create machines, volumes,
-dedicated IPv4 addresses, Fly managed Postgres, or Upstash. Stay on `shared-cpu-1x`. Raise this same machine to
-512 MB only if it OOMs; do not add a second machine.
+dedicated IPv4 addresses, Fly managed Postgres, or Upstash. Stay on
+`shared-cpu-1x`. Raise this same machine to 512 MB only if it OOMs; do
+not add a second machine. Do not move off Vercel Hobby.
 
 ## Deploy and rollback
+
+### Vercel (web app)
+
+The project root is `web/dev-guild`. Deploy with the Vercel CLI from that
+directory (`VERCEL_TOKEN` in the environment; do not put the token on the
+command line). Stay on the Hobby plan:
+
+```sh
+cd web/dev-guild
+npx vercel --prod --yes
+```
+
+Env vars (names only; set in the Vercel project, never commit values) are
+the same as the table below, except `DATABASE_URL` should be the
+transaction pooler (port 6543) and `NODE_EXTRA_CA_CERTS` is optional
+because `lib/pgOptions.js` already loads `certs/supabase-ca.crt`.
+`AGENTTERM_READ_TOKEN` is only required on Fly.
+
+### Fly (terminal + existing web process)
 
 Never omit `--ha=false --update-only`. `fly deploy` otherwise tries to
 create a spare machine (and a second volume).
@@ -147,7 +198,8 @@ flyctl deploy --ha=false --update-only --yes -a collaborate-asciidoc \
 
 ## Secrets (names only)
 
-Set on the Fly app; never commit values. The browser never receives them.
+Set on the Fly app and, for the web app, on the Vercel project; never
+commit values. The browser never receives them.
 
 | Name | Purpose |
 |---|---|
@@ -156,8 +208,8 @@ Set on the Fly app; never commit values. The browser never receives them.
 | `AGENTTERM_READ_TOKEN` | Required to read the agent terminal (`/terminal`, `/api/state`, …) |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Free Gemini key (also accepted as `GEMINI_API_KEY` on the host) |
 | `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Private R2 bucket (`collaborate-staging`) |
-| `GUILD_STORE`, `DATABASE_URL` | `postgres` + the Supabase session-pooler connection string; **set** |
-| `NODE_EXTRA_CA_CERTS` | Extra CA bundle path for the Postgres TLS connection; **set** |
+| `GUILD_STORE`, `DATABASE_URL` | `postgres` + the Supabase pooler URI. Fly: session pooler (5432). Vercel: transaction pooler (6543). **set** |
+| `NODE_EXTRA_CA_CERTS` | Extra CA bundle path for Postgres TLS. **set** on Fly (`/data/certs/supabase-ca.crt`). Optional on Vercel; the app also loads `web/dev-guild/certs/supabase-ca.crt` |
 | `CLAMD_HOST` / `CLAMSCAN_PATH` | Scanner; **not set** today, so uploads stay disabled |
 | `SECRETS_MASTER_KEY` | Secret vault master key; **set**, so the vault is on. Verify and sync stay off. See [`SECRETS.md`](SECRETS.md) |
 
@@ -172,7 +224,7 @@ These are optional, legacy, or planned. They are not how the live app runs.
 |---|---|
 | Oracle Cloud 1 GB Always Free VM | Exists but unused. SSH key access for this project's box was never completed |
 | Oracle Ampere A1 (2–4 OCPU) | Unavailable (out of capacity). Pay-as-you-go was declined (card hold) |
-| Vercel Hobby (`dev-guild-demo.vercel.app`) | Former public demo path; not the current host |
+| Vercel Hobby (`dev-guild-demo.vercel.app`) | Former public demo path; superseded by `collaborate-asciidoc.vercel.app` |
 | Cloudflare Pages / Cloudflare Tunnel | Not deployed. R2 is the only Cloudflare service in use |
 | Dokploy, Coolify | Not installed |
 | Keycloak / OIDC | Planned; auth is still the owner token and invite codes |

@@ -13,3 +13,6 @@ web/dev-guild/.next/
 .env.local
 .env*.local
 web/dev-guild/.env.local
+
+.vercel/
+web/dev-guild/.vercel/
