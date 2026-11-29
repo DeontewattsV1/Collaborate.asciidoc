@@ -30,7 +30,7 @@ When a public deployment runs with `GUILD_DEMO=1` and a free `GOOGLE_GENERATIVE_
 - **Cost and abuse caps.** Free `gemini-3.5-flash-lite` only, 200 output tokens for visitor replies and 140 for autonomous turns, 10 visitor messages per hour per IP backed by an in-memory counter and an HMAC-signed `httpOnly` cookie, 30 autonomous turns per hour per IP, and 200 autonomous turns per UTC day globally.
 - **No transcript persistence.** Visitor messages are not stored on the server, attachments return `400`, and every owner or mutation route (`/api/login`, `/api/guild/invite*`, `/api/guild/agents`, `/api/guild/v1/group*`) returns `401`.
 
-A passphrase is not a production identity system. See [`SECURITY.md`](../SECURITY.md) for the prototype boundary.
+A passphrase is not a production identity system. Prefer GitHub sign-in with `GUILD_GITHUB_ALLOWED_USERS` when the OAuth app is configured. See [`SECURITY.md`](../SECURITY.md) for the prototype boundary.
 
 ## Quick start
 
@@ -39,7 +39,7 @@ A passphrase is not a production identity system. See [`SECURITY.md`](../SECURIT
    - **`GOOGLE_GENERATIVE_AI_API_KEY`:** your Gemini key, stored server-side only
    - **`GUILD_OWNER_TOKEN`:** the private passphrase for your chat and invite links
    Then run `npm install && npm run dev` from `web/dev-guild`.
-3. **Enter the passphrase** and complete first-run setup. A new local app starts with an empty group and no baked-in personal data. Name the group, set your display name, and pick the first members.
+3. **Sign in** with the passphrase, or with GitHub if `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, and `GUILD_GITHUB_ALLOWED_USERS` are set, then complete first-run setup. A new local app starts with an empty group and no baked-in personal data. Name the group, set your display name, and pick the first members.
 4. **Add to Home Screen** on iPhone Safari for the PWA, or use the desktop titanium-frame view. The native iOS project is reference source and has not been compiled.
 
 To redeploy the Fly app, follow [`DEPLOYMENT.md`](DEPLOYMENT.md). A Vercel Hobby deploy of `web/dev-guild` is still possible as an optional self-host path; it is not how the live app is run.
@@ -50,7 +50,10 @@ All environment variables are server-side only and never reach the browser.
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `GUILD_OWNER_TOKEN` | Yes | Private passphrase to sign in and generate invite codes (`GUILD_ACCESS_CODE` is accepted as an alias) |
+| `GUILD_OWNER_TOKEN` | Yes | Private passphrase to sign in and generate invite codes (`GUILD_ACCESS_CODE` is accepted as an alias). Still required when GitHub sign-in is on, because sessions are sealed with it |
+| `GITHUB_OAUTH_CLIENT_ID` | No | GitHub OAuth App client ID. GitHub sign-in stays off until this, the client secret, and the allowlist are all set |
+| `GITHUB_OAUTH_CLIENT_SECRET` | No | GitHub OAuth App client secret |
+| `GUILD_GITHUB_ALLOWED_USERS` | With GitHub sign-in | Comma-separated GitHub usernames allowed to sign in as owner (case-insensitive). Empty denies everyone |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Recommended | Free Gemini key from Google AI Studio (`@ai-sdk/google`) |
 | `GUILD_OWNER_NAME` | No | Default owner display name (default `Owner`, editable in the UI) |
 | `GUILD_GROUP_NAME` | No | Default group name (default `Dev Guild`, editable in the UI) |

@@ -22,6 +22,12 @@ export function getOwnerToken(env) {
   return String(source.GUILD_OWNER_TOKEN || source.GUILD_ACCESS_CODE || "").trim();
 }
 
+export function ownerPassphraseMatches(given, token) {
+  const a = Buffer.from(String(given || "").trim());
+  const b = Buffer.from(String(token || ""));
+  return a.length > 0 && a.length === b.length && timingSafeEqual(a, b);
+}
+
 export function getOwnerName(env) {
   const source = env || process.env;
   return String(source.GUILD_OWNER_NAME || "").trim().slice(0, 40) || "Owner";

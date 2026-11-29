@@ -95,7 +95,10 @@ still running. Do not present it as the live app.
   documented in [`.env.example`](../web/dev-guild/.env.example). Bring-your-own-key
   (BYOK) for members is planned, not shipped.
 - **Auth:** a shared owner passphrase (`GUILD_OWNER_TOKEN`) and owner-signed
-  invite codes. Owner sessions expire after 14 days and invite sessions after
+  invite codes. When `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`,
+  and `GUILD_GITHUB_ALLOWED_USERS` are all set, the owner can also sign in
+  with GitHub (allowlisted usernames only; the GitHub access token is not
+  stored). The passphrase remains as a fallback. Owner sessions expire after 14 days and invite sessions after
   30 days on the server; logout revokes the session, `POST /api/logout
   {"everywhere": true}` revokes all of them, and changing
   `GUILD_SESSION_EPOCH` revokes all sessions and rotates the invite code.
@@ -157,7 +160,8 @@ Set on the Fly app; never commit values. The browser never receives them.
 
 | Name | Purpose |
 |---|---|
-| `GUILD_OWNER_TOKEN` | Owner passphrase and invite signing |
+| `GUILD_OWNER_TOKEN` | Owner passphrase and invite signing. Still required for GitHub sign-in, which mints the same owner session |
+| `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GUILD_GITHUB_ALLOWED_USERS` | Optional GitHub owner sign-in. Off until all three are set. Callback is `/api/auth/github/callback`. See [`VERCEL.md`](VERCEL.md) |
 | `GUILD_SESSION_EPOCH` | Optional; change it to revoke every session and rotate the invite code (default `1`) |
 | `AGENTTERM_READ_TOKEN` | Required to read the agent terminal (`/terminal`, `/api/state`, …) |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Free Gemini key (also accepted as `GEMINI_API_KEY` on the host) |
@@ -181,7 +185,7 @@ These are optional, legacy, or planned. They are not how the live app runs.
 | Vercel Hobby (`dev-guild-demo.vercel.app`) | Former public demo path; not the current host |
 | Cloudflare Pages / Cloudflare Tunnel | Not deployed. R2 is the only Cloudflare service in use |
 | Dokploy, Coolify | Not installed |
-| Keycloak / OIDC | Planned; auth is still the owner token and invite codes |
+| Keycloak / OIDC | Planned; auth is the owner token, optional GitHub sign-in, and invite codes |
 | Valkey | Not in use |
 | ClamAV / clamd | Required for uploads; not hosted yet |
 | Uptime Kuma | Not in use |

@@ -16,6 +16,14 @@ const DEMO_TOPICS = [
   "keeping diffs narrow so go-verify and scripts/check.sh stay green",
 ];
 
+const LOGIN_ERROR_MESSAGES = {
+  state: "That sign-in expired. Try again.",
+  failed: "GitHub sign-in didn't complete. Try again.",
+  denied: "That GitHub account is not allowed to open the guild.",
+  cancelled: "GitHub sign-in was cancelled.",
+  throttled: "Too many sign-in attempts. Try again later.",
+};
+
 async function api(path, options) {
   const res = await fetch(path, {
     ...options,
@@ -82,6 +90,8 @@ export default function App() {
   const [guestKind, setGuestKind] = useState("person");
   const [guestPersona, setGuestPersona] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [githubEnabled, setGithubEnabled] = useState(false);
+  const [showPassphrase, setShowPassphrase] = useState(false);
 
   const [characters, setCharacters] = useState([]);
   const [threads, setThreads] = useState([]);
@@ -189,11 +199,23 @@ export default function App() {
 
   useEffect(() => {
     try {
-      const inv = new URLSearchParams(window.location.search).get("invite") || "";
+      const params = new URLSearchParams(window.location.search);
+      const inv = params.get("invite") || "";
       if (inv) setInviteParam(inv);
+      const loginErr = params.get("login_error") || "";
+      if (loginErr) {
+        setLoginError(LOGIN_ERROR_MESSAGES[loginErr] || "Sign-in didn't complete. Try again.");
+        setShowPassphrase(false);
+        const next = new URL(window.location.href);
+        next.searchParams.delete("login_error");
+        window.history.replaceState({}, "", `${next.pathname}${next.search}${next.hash}`);
+      }
     } catch {
       // ignore
     }
+    api("/api/auth/methods")
+      .then((data) => setGithubEnabled(Boolean(data && data.github)))
+      .catch(() => setGithubEnabled(false));
     api("/api/session")
       .then((data) => {
         setAuthed(!!data.ok);
@@ -737,17 +759,37 @@ export default function App() {
         </PhoneFrame>
       );
     }
-    return (
-      <PhoneFrame>
-        <main className="login">
-          <form onSubmit={signIn}>
+    const passphraseForm = (
+      <form onSubmit={signIn}>
+        {githubEnabled ? null : (
+          <>
             <img className="avatar-lg" alt="" src="/avatars/claude.webp" />
             <h1>Dev Guild</h1>
             <p>Enter your access passphrase to open your group chat.</p>
-            <input autoFocus type="password" autoComplete="current-password" placeholder="Access passphrase" value={pass} onChange={(e) => setPass(e.target.value)} aria-label="Passphrase" />
-            {loginError ? <div className="err">{loginError}</div> : null}
-            <button type="submit">Open the guild</button>
-          </form>
+          </>
+        )}
+        <input autoFocus type="password" autoComplete="current-password" placeholder="Access passphrase" value={pass} onChange={(e) => setPass(e.target.value)} aria-label="Passphrase" />
+        {loginError && (!githubEnabled || showPassphrase) ? <div className="err">{loginError}</div> : null}
+        <button type="submit">Open the guild</button>
+      </form>
+    );
+    return (
+      <PhoneFrame>
+        <main className="login">
+          {githubEnabled ? (
+            <div className="login-panel">
+              <img className="avatar-lg" alt="" src="/avatars/claude.webp" />
+              <h1>Dev Guild</h1>
+              <p>Sign in with your GitHub account to open your group chat.</p>
+              {loginError && !showPassphrase ? <div className="err">{loginError}</div> : null}
+              <a className="login-github" href="/api/auth/github">Sign in with GitHub</a>
+              {showPassphrase ? passphraseForm : (
+                <button type="button" className="ios-text-btn login-fallback" onClick={() => { setShowPassphrase(true); setLoginError(""); }}>
+                  Use passphrase instead
+                </button>
+              )}
+            </div>
+          ) : passphraseForm}
         </main>
       </PhoneFrame>
     );
