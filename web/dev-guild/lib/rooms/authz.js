@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { denied, rejected, unauthorized } from "./errors.js";
 import { redactSecrets } from "../secrets/detector.js";
 import { loadVaultKeys } from "../secrets/crypto.js";
@@ -88,6 +88,76 @@ export async function identityFor(client, token) {
   );
   if (!rows.length) throw unauthorized();
   return { id: rows[0].id, displayName: rows[0].display_name };
+}
+
+// The web UI's default room and the bootstrap owner identity id used by
+// owner passphrase login. Invite-join uses the participant's catalog id.
+export const GUILD_WEB_ROOM_ID = "guild";
+export const OWNER_IDENTITY_ID = "owner";
+
+// Deterministic, high-entropy credential derived from the owner passphrase
+// and the identity id. The owner passphrase itself may be shorter than
+// identityFor allows, so it is never stored or used as the rooms credential.
+// Only the SHA-256 hash of this derived value is persisted.
+export function sessionIdentityCredential(ownerToken, identityId) {
+  if (typeof ownerToken !== "string" || !ownerToken) throw rejected("invalid identity");
+  if (typeof identityId !== "string" || !ID_RE.test(identityId)) throw rejected("invalid identity id");
+  return createHmac("sha256", ownerToken).update(`guild-identity-v1:${identityId}`, "utf8").digest("base64url");
+}
+
+// Look up or create a hashed identity and a membership in the web guild room.
+// Used by owner login (role owner) and invite-join (role member). A live
+// owner membership is never downgraded. A revoked identity is not revived.
+// Re-joining restores a revoked membership. Returns no secret material.
+export async function ensureSessionIdentity(db, { id, displayName = "", ownerToken, role, roomId = GUILD_WEB_ROOM_ID } = {}) {
+  if (typeof id !== "string" || !ID_RE.test(id)) throw rejected("invalid identity id");
+  if (role !== "owner" && role !== "member" && role !== "viewer") throw rejected("invalid role");
+  const room = assertRoomId(roomId);
+  const name = String(displayName || id).slice(0, 80);
+  const credential = sessionIdentityCredential(ownerToken, id);
+  const hash = hashCredential(credential);
+  return withTx(db, async (client) => {
+    const found = await client.query(
+      "select id, credential_hash, revoked_at from guild_identities where id = $1 for update",
+      [id],
+    );
+    if (found.rowCount) {
+      if (found.rows[0].revoked_at) throw unauthorized();
+      if (found.rows[0].credential_hash !== hash) {
+        await client.query(
+          "update guild_identities set display_name = $2, credential_hash = $3 where id = $1 and revoked_at is null",
+          [id, name, hash],
+        );
+      } else {
+        await client.query(
+          "update guild_identities set display_name = $2 where id = $1 and revoked_at is null",
+          [id, name],
+        );
+      }
+    } else {
+      await client.query(
+        "insert into guild_identities (id, display_name, credential_hash) values ($1, $2, $3)",
+        [id, name, hash],
+      );
+    }
+    await client.query("insert into guild_rooms (id) values ($1) on conflict (id) do nothing", [room]);
+    const mem = await client.query(
+      "select role, revoked_at from guild_room_memberships where room_id = $1 and identity_id = $2 for update",
+      [room, id],
+    );
+    if (mem.rowCount && mem.rows[0].role === "owner" && !mem.rows[0].revoked_at) {
+      return { id, role: "owner", roomId: room, created: false };
+    }
+    await client.query(
+      `insert into guild_room_memberships (room_id, identity_id, role, granted_by)
+       values ($1, $2, $3, $2)
+       on conflict (room_id, identity_id) do update
+          set role = excluded.role, granted_by = excluded.granted_by,
+              revoked_at = null, updated_at = now()`,
+      [room, id, role],
+    );
+    return { id, role, roomId: room, created: !found.rowCount };
+  });
 }
 
 // requireRole must be called inside withTx. FOR SHARE blocks a concurrent
