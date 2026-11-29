@@ -1,83 +1,348 @@
-import SwiftUI
 import PhotosUI
+import SwiftUI
 import UniformTypeIdentifiers
+
+// Collaborate Asciidoc v5 — Native Apple SwiftUI Prototype
+// Deployment target: iOS 17+ (native Liquid Glass on iOS 26.0+)
+// Local UI prototype only: not yet connected to backend auth, messaging, or S3 uploads.
 
 @main
 struct CollaborateApp: App {
-    var body: some Scene { WindowGroup { ChatView() } }
+    @State private var appearance: AppearanceMode = .system
+
+    var body: some Scene {
+        WindowGroup {
+            CollaborateRootView(appearance: $appearance)
+                .preferredColorScheme(appearance.colorScheme)
+        }
+    }
 }
 
-struct ChatView: View {
+enum AppearanceMode: String, CaseIterable, Identifiable {
+    case system = "System"
+    case light = "Light"
+    case dark = "Dark"
+
+    var id: String { rawValue }
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
+
+struct PersonaPlugin: Identifiable, Hashable {
+    let id: String
+    let name: String
+    let role: String
+    let category: String
+}
+
+struct LocalAttachment: Identifiable, Hashable {
+    let id = UUID()
+    let name: String
+    let isPhoto: Bool
+}
+
+struct ChatMessage: Identifiable {
+    let id = UUID()
+    let senderName: String
+    let isMine: Bool
+    let text: String
+    let timestamp: String
+    let attachments: [LocalAttachment]
+}
+
+struct CollaborateRootView: View {
+    @Binding var appearance: AppearanceMode
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @State private var appearance = "System"
-    @State private var draft = ""
-    @State private var messages: [String] = []
-    @State private var photos: [PhotosPickerItem] = []
-    @State private var fileNames: [String] = []
-    @State private var importing = false
-    @State private var showPlugins = false
-    @State private var members = ["Claude", "Codex", "Gemini"]
-    @State private var photoCount = 0
-    private let catalog = ["Claude", "Codex", "Gemini", "OpenCode", "Goose", "Aider", "Cline", "DeepSeek", "Qwen Code"]
+
+    @State private var draftText: String = ""
+    @State private var pendingAttachments: [LocalAttachment] = []
+    @State private var selectedPhotoItems: [PhotosPickerItem] = []
+    @State private var showingFileImporter = false
+    @State private var showingPluginSheet = false
+
+    @State private var activePersonas: [PersonaPlugin] = [
+        PersonaPlugin(id: "openai-codex-cli", name: "OpenAI Codex CLI", role: "Terminal scribe", category: "AI coding agents"),
+        PersonaPlugin(id: "github", name: "GitHub", role: "Repository steward", category: "Existing tool mascots"),
+        PersonaPlugin(id: "context7", name: "Context7", role: "Documentation wizard", category: "Research")
+    ]
+
+    private let catalogPersonas: [PersonaPlugin] = [
+        PersonaPlugin(id: "deepseek-api", name: "DeepSeek API", role: "Deep-sea oracle", category: "AI providers"),
+        PersonaPlugin(id: "firecrawl", name: "Firecrawl", role: "Web expedition cartographer", category: "Research"),
+        PersonaPlugin(id: "postgresql", name: "PostgreSQL", role: "Database librarian", category: "Existing tool mascots"),
+        PersonaPlugin(id: "rust", name: "Rust", role: "Safety-minded blacksmith", category: "Existing tool mascots")
+    ]
+
+    @State private var messages: [ChatMessage] = [
+        ChatMessage(
+            senderName: "OpenAI Codex CLI",
+            isMine: false,
+            text: "I'll take the parser update and claim the path before editing.",
+            timestamp: "10:04",
+            attachments: []
+        ),
+        ChatMessage(
+            senderName: "GitHub",
+            isMine: false,
+            text: "Keep the PR narrow and wait for human approval.",
+            timestamp: "10:05",
+            attachments: []
+        )
+    ]
+
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Native interface preview • local only").font(.caption).foregroundStyle(.secondary)
-                    ForEach(members, id: \.self) { name in
-                        Label(name, systemImage: "person.crop.circle.fill").font(.subheadline)
+            VStack(spacing: 0) {
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(spacing: 14) {
+                            Text("Local prototype · Personas hold zero backend permissions")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                                .padding(.top, 8)
+
+                            ForEach(messages) { message in
+                                MessageRow(message: message)
+                                    .id(message.id)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 16)
                     }
-                    ForEach(Array(messages.enumerated()), id: \.offset) { _, message in
-                        HStack { Spacer(); Text(message).padding(12).foregroundStyle(.white).background(Color.blue, in: RoundedRectangle(cornerRadius: 20)) }
+                    .onChange(of: messages.count) {
+                        if let lastID = messages.last?.id {
+                            withAnimation { proxy.scrollTo(lastID, anchor: .bottom) }
+                        }
                     }
-                }.padding()
+                }
+
+                if !pendingAttachments.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(pendingAttachments) { item in
+                                HStack(spacing: 6) {
+                                    Image(systemName: item.isPhoto ? "photo" : "doc")
+                                    Text(item.name)
+                                        .font(.caption)
+                                        .lineLimit(1)
+                                    Button {
+                                        pendingAttachments.removeAll { $0.id == item.id }
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(.ultraThinMaterial, in: Capsule())
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 6)
+                    }
+                }
+
+                composerContainer
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 10)
+                    .padding(.top, 6)
             }
             .navigationTitle("Collaborate Asciidoc")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu { Picker("Appearance", selection: $appearance) { ForEach(["System", "Light", "Dark"], id: \.self) { Text($0) } } } label: { Image(systemName: "circle.lefthalf.filled") }.accessibilityLabel("Appearance")
-                }
-            }
-            .safeAreaInset(edge: .bottom) {
-                VStack(alignment: .leading, spacing: 8) {
-                    if photoCount > 0 || !fileNames.isEmpty {
-                        Text("\(photoCount) photos • \(fileNames.count) files selected (metadata preview only)").font(.caption)
-                        Button("Clear attachments") { photos=[];photoCount=0;fileNames=[] }
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        Picker("Appearance", selection: $appearance) {
+                            ForEach(AppearanceMode.allCases) { mode in
+                                Text(mode.rawValue).tag(mode)
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "circle.lefthalf.filled")
                     }
-                    if #available(iOS 26.0, *), !reduceTransparency {
-                        GlassEffectContainer(spacing: 12) { composer.glassEffect(.regular, in: .rect(cornerRadius: 28)) }
-                    } else { composer.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 28)) }
-                }.padding(12)
-            }
-            .fileImporter(isPresented: $importing, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
-                if case let .success(urls) = result { fileNames = Array(urls.prefix(20)).map(\.lastPathComponent) }
-            }
-            .onChange(of: photos) { _, new in photoCount = new.count }
-            .sheet(isPresented: $showPlugins) {
-                NavigationStack {
-                    List(catalog, id: \.self) { name in
-                        Button { if !members.contains(name) { members.append(name) } } label: {
-                            HStack { Text(name); Spacer(); Image(systemName: members.contains(name) ? "checkmark.circle" : "plus.circle") }
-                        }.disabled(members.contains(name))
-                    }.navigationTitle("AI personas").toolbar { Button("Done") { showPlugins=false } }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showingPluginSheet = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel("AI character plugins")
                 }
             }
-        }.preferredColorScheme(appearance == "Dark" ? .dark : appearance == "Light" ? .light : nil)
+            .sheet(isPresented: $showingPluginSheet) {
+                PluginDirectorySheet(
+                    activePersonas: $activePersonas,
+                    catalogPersonas: catalogPersonas
+                )
+            }
+            .fileImporter(
+                isPresented: $showingFileImporter,
+                allowedContentTypes: [.item],
+                allowsMultipleSelection: true
+            ) { result in
+                if case .success(let urls) = result {
+                    for url in urls {
+                        pendingAttachments.append(
+                            LocalAttachment(name: url.lastPathComponent, isPhoto: false)
+                        )
+                    }
+                }
+            }
+            .onChange(of: selectedPhotoItems) { _, newItems in
+                for (index, item) in newItems.enumerated() {
+                    let label = item.itemIdentifier ?? "Photo-\(index + 1).jpg"
+                    pendingAttachments.append(LocalAttachment(name: label, isPhoto: true))
+                }
+                selectedPhotoItems = []
+            }
+        }
     }
-    private var composer: some View {
-        HStack(spacing: 10) {
-            Menu {
-                PhotosPicker(selection: $photos, maxSelectionCount: 20, matching: .images) { Label("Photos", systemImage: "photo.on.rectangle") }
-                Button { importing=true } label: { Label("Files", systemImage: "folder") }
-                Button { showPlugins=true } label: { Label("AI personas", systemImage: "person.badge.plus") }
-            } label: { Image(systemName: "plus").frame(width:44,height:44) }.accessibilityLabel("Add attachments or AI personas")
-            TextField("Message", text: $draft, axis: .vertical).lineLimit(1...4)
+
+    @ViewBuilder
+    private var composerContainer: some View {
+        let composer = HStack(spacing: 10) {
+            PhotosPicker(
+                selection: $selectedPhotoItems,
+                maxSelectionCount: 10,
+                matching: .images
+            ) {
+                Image(systemName: "photo.on.rectangle")
+                    .font(.system(size: 18, weight: .semibold))
+            }
+            .accessibilityLabel("Select photos")
+
             Button {
-                let text=draft.trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !text.isEmpty else { return }
-                messages.append(text);draft=""
-            } label: { Image(systemName:"arrow.up.circle.fill").font(.title2).frame(width:44,height:44) }.accessibilityLabel("Send local message").disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        }.padding(5)
+                showingFileImporter = true
+            } label: {
+                Image(systemName: "paperclip")
+                    .font(.system(size: 18, weight: .semibold))
+            }
+            .accessibilityLabel("Select files")
+
+            TextField("Message", text: $draftText, axis: .vertical)
+                .lineLimit(1...4)
+                .textFieldStyle(.plain)
+
+            Button(action: sendMessage) {
+                Image(systemName: "arrow.up.circle.fill")
+                    .font(.system(size: 28))
+            }
+            .disabled(draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && pendingAttachments.isEmpty)
+            .accessibilityLabel("Send message")
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+
+        if #available(iOS 26.0, *), !reduceTransparency {
+            GlassEffectContainer(spacing: 12) {
+                composer.glassEffect(
+                    .regular,
+                    in: .rect(cornerRadius: 28)
+                )
+            }
+        } else {
+            composer.background(
+                .regularMaterial,
+                in: RoundedRectangle(cornerRadius: 28)
+            )
+        }
+    }
+
+    private func sendMessage() {
+        let trimmed = draftText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty || !pendingAttachments.isEmpty else { return }
+        let formatter = DateFormatter()
+        formatter.dateFormat = "HH:mm"
+        messages.append(
+            ChatMessage(
+                senderName: "You",
+                isMine: true,
+                text: trimmed,
+                timestamp: formatter.string(from: Date()),
+                attachments: pendingAttachments
+            )
+        )
+        draftText = ""
+        pendingAttachments = []
+    }
+}
+
+struct MessageRow: View {
+    let message: ChatMessage
+
+    var body: some View {
+        HStack {
+            if message.isMine { Spacer(minLength: 44) }
+            VStack(alignment: message.isMine ? .trailing : .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(message.senderName).font(.caption).fontWeight(.semibold)
+                    Text(message.timestamp).font(.caption2).foregroundStyle(.secondary)
+                }
+                if !message.text.isEmpty {
+                    Text(message.text)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 10)
+                        .background(message.isMine ? Color.accentColor : Color.secondary.opacity(0.16))
+                        .foregroundStyle(message.isMine ? .white : .primary)
+                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                }
+                ForEach(message.attachments) { item in
+                    Label(item.name, systemImage: item.isPhoto ? "photo" : "doc")
+                        .font(.caption)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                }
+            }
+            if !message.isMine { Spacer(minLength: 44) }
+        }
+    }
+}
+
+struct PluginDirectorySheet: View {
+    @Binding var activePersonas: [PersonaPlugin]
+    let catalogPersonas: [PersonaPlugin]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text("AI character personas are local UI entries only. Adding one never grants repository, file, or administrative permissions.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Section("Available Personas") {
+                    ForEach(catalogPersonas) { persona in
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text(persona.name).fontWeight(.semibold)
+                                Text(persona.role).font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            let isAdded = activePersonas.contains(persona)
+                            Button(isAdded ? "Added" : "Add") {
+                                if !isAdded { activePersonas.append(persona) }
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(isAdded)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("AI Character Plugins")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
     }
 }

@@ -8,6 +8,8 @@
 # Controls: block all public access, AES-256 encryption at rest, HTTPS-only
 # bucket policy, versioning, BucketOwnerEnforced, Retain on delete/replace.
 # The managed policy is an example, scoped to ObjectPrefix (default rooms/).
+# A standalone prefix-scoped example also lives in iam-staging-storage-policy.json.
+# See docs/v5-integration-plan.md. Neither file is applied automatically.
 
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >

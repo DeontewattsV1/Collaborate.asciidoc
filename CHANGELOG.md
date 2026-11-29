@@ -1,6 +1,14 @@
-# Changelog
-
 ## Unreleased
+
+- **v5 staging reference.** Adds the local SQLite staging package
+  (`staging/`, 8 unit tests, mocked scanner and S3), a staging env
+  template, and `infra/iam-staging-storage-policy.json` (prefix-scoped,
+  HTTPS-only). The Next.js app already enforced the same role matrix and
+  200-message cursor pagination on Postgres; optional Amazon S3 uploads
+  stay behind `COLLAB_S3_UPLOADS` (off by default, R2 still preferred).
+  The CloudFormation template in `infra/private-bucket.yaml` is unchanged
+  and remains undeployed. See [`docs/v5-integration-plan.md`](docs/v5-integration-plan.md).
+
 
 - **Session identities on durable rooms.** When `GUILD_STORE=postgres`, owner
   passphrase login and invite-join provision or look up a hashed identity and

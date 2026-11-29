@@ -51,6 +51,7 @@ test("put sends a SHA-256 checksum and refuses mismatched bytes", async () => {
   assert.equal(put.Bucket, "collaborate-staging");
   assert.equal(put.ChecksumSHA256, Buffer.from(sha256Hex(data), "hex").toString("base64"));
   assert.equal(put.ACL, undefined, "never sets a public ACL");
+  assert.equal(put.ServerSideEncryption, undefined, "R2 path does not send SSE-S3");
   await assert.rejects(() => s.put({ roomId: ROOM, fileId: FILE, data, sha256: "0".repeat(64) }), (e) => e.status === 502);
   await assert.rejects(() => s.put({ roomId: ROOM, fileId: FILE, data: Buffer.alloc(0), sha256: sha256Hex(Buffer.alloc(0)) }), (e) => e.status === 400);
 });
@@ -73,4 +74,38 @@ test("storage is unconfigured unless every R2 setting is present and HTTPS", () 
   assert.equal(storageConfigFromEnv({ ...full, R2_BUCKET: "" }), null);
   assert.equal(storageConfigFromEnv({ ...full, R2_ENDPOINT: "http://insecure" }), null);
   assert.equal(storageConfigFromEnv({}), null);
+});
+
+test("optional AWS S3 stays off unless COLLAB_S3_UPLOADS is set with a bucket and region", () => {
+  const s3 = { COLLAB_S3_UPLOADS: "true", COLLAB_S3_BUCKET: "bucket", AWS_DEFAULT_REGION: "us-west-2" };
+  assert.deepEqual(storageConfigFromEnv(s3), { provider: "s3", bucket: "bucket", region: "us-west-2" });
+  assert.equal(storageConfigFromEnv({ COLLAB_S3_BUCKET: "bucket", AWS_DEFAULT_REGION: "us-west-2" }), null);
+  assert.equal(storageConfigFromEnv({ COLLAB_S3_UPLOADS: "true", COLLAB_S3_BUCKET: "bucket" }), null);
+  assert.equal(storageConfigFromEnv({ COLLAB_S3_UPLOADS: "false", COLLAB_S3_BUCKET: "bucket", AWS_DEFAULT_REGION: "us-west-2" }), null);
+  const both = {
+    ...s3,
+    R2_ENDPOINT: "https://acct.r2.cloudflarestorage.com",
+    R2_BUCKET: "b",
+    R2_ACCESS_KEY_ID: "k",
+    R2_SECRET_ACCESS_KEY: "s",
+  };
+  const cfg = storageConfigFromEnv(both);
+  assert.equal(cfg.bucket, "b");
+  assert.equal(cfg.provider, "r2");
+});
+
+test("AWS S3 puts send SSE-S3 AES256 and still never set a public ACL", async () => {
+  const b = fakeBucket();
+  const s = createObjectStorage({
+    client: b.client,
+    bucket: "collab-staging-bucket",
+    commands,
+    serverSideEncryption: "AES256",
+  });
+  const data = Buffer.from("encrypted-attachment-body");
+  await s.put({ roomId: ROOM, fileId: FILE, data, sha256: sha256Hex(data) });
+  const put = b.calls[0].input;
+  assert.equal(put.ServerSideEncryption, "AES256");
+  assert.equal(put.ACL, undefined, "never sets a public ACL");
+  assert.equal(put.Metadata.sha256, sha256Hex(data));
 });
