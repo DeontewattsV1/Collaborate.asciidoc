@@ -1,5 +1,5 @@
 import directoryEntries from "../data/contacts.json" with { type: "json" };
-import { joinFor } from "./directoryAccess.js";
+import { houseFor, joinFor } from "./directoryAccess.js";
 
 export function directoryCharacters(env) {
   const source = env || {};
@@ -11,6 +11,7 @@ export function directoryCharacters(env) {
     name: entry.name,
     kind: "directory",
     section: entry.section,
+    house: houseFor(entry.section),
     color: entry.color || "#5E5CE6",
     avatar: entry.avatar || "",
     animal: entry.animal || "fox",

@@ -101,8 +101,13 @@ export function ProfileSheet({ profile, demoMode, groupMemberSet, onClose, onOpe
         <div className="hero">
           <Avatar avatar={profile.avatar} emoji={profile.emoji} color={profile.color} name={profile.name} size="lg" />
           <h2 style={{ margin: "4px 0 0" }}>{profile.name}</h2>
-          {profile.card ? <p className="nameplate">{profile.card.title}</p> : null}
-          <p className="role">{profile.section || profile.kind} · {profile.role}</p>
+          {profile.card ? <p className="nameplate">{profile.card.title}</p>
+            : profile.house ? <p className="nameplate">House of {profile.house}</p> : null}
+          <p className="role">
+            {String(profile.role || "").startsWith(profile.section || "\u0000")
+              ? profile.role
+              : `${profile.section || profile.kind} · ${profile.role}`}
+          </p>
           {profile.isPersona ? (
             <span className="badge persona">Persona voiced by Free Gemini · Not the official product</span>
           ) : null}
