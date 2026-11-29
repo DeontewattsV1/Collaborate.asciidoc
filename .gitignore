@@ -10,6 +10,7 @@ __pycache__/
 web/dev-guild/node_modules/
 web/dev-guild/.next/
 .env
+.env.staging
 .env.local
 .env*.local
 web/dev-guild/.env.local
