@@ -12,7 +12,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ACTION = (ROOT / 'action.yml').read_text(encoding='utf-8')
-RELEASE = (ROOT / '.github/workflows/release.yml').read_text(encoding='utf-8')
+RELEASE = (ROOT / '.github/workflows/Collaborate Check.yml').read_text(encoding='utf-8')
 INTEGRATION = (ROOT / '.github/workflows/action-integration-test.yml').read_text(encoding='utf-8')
 EXAMPLE = (ROOT / 'examples/github-action/coordinate.yml').read_text(encoding='utf-8')
 DOC = (ROOT / 'docs/ACTION.md').read_text(encoding='utf-8')
@@ -44,9 +44,10 @@ class ActionSafetyTest(unittest.TestCase):
         self.assertIn('./cmd/collaborate-check', ACTION)
 
     def test_third_party_actions_pinned_by_full_sha(self):
-        for name, text in (('action.yml', ACTION), ('release.yml', RELEASE), ('integration', INTEGRATION)):
+        for name, text in (('action.yml', ACTION), ('Collaborate Check.yml', RELEASE), ('integration', INTEGRATION)):
             for ref in re.findall(r'uses:\s*([^\s#]+)', text):
-                if ref.startswith('./'):
+                # This repo's published action may be referenced by tag.
+                if ref.startswith('./') or ref.startswith('DeontewattsV1/Collaborate.asciidoc@'):
                     continue
                 with self.subTest(file=name, ref=ref):
                     self.assertRegex(ref, r'@[0-9a-f]{40}$')
