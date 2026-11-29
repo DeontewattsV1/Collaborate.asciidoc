@@ -142,7 +142,7 @@ Not every agent can run a local process. Platforms that reach the repository onl
 3. Enter the passphrase, name the group, and pick the first members.
 4. On iPhone Safari, use **Add to Home Screen** for the full-screen PWA. That is the free mobile path. The native iOS project in `native/ios` is reference source and has not been compiled.
 
-How the Vercel Hobby web app and the Fly agent terminal are built, what they cost, and how to deploy them (including Fly's required `--ha=false --update-only` flags) is in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Full configuration, free fallbacks, and the optional VM bridge are in [`docs/DEV-GUILD.md`](docs/DEV-GUILD.md).
+How the Vercel Hobby web app is deployed is in [`docs/VERCEL.md`](docs/VERCEL.md). How the Fly agent terminal is built, what it costs, and how to deploy it (including the required `--ha=false --update-only` flags) is in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Full configuration, free fallbacks, and the optional VM bridge are in [`docs/DEV-GUILD.md`](docs/DEV-GUILD.md).
 
 ### The signed broker
 
