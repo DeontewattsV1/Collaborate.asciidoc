@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **Session identities on durable rooms.** When `GUILD_STORE=postgres`, owner
+  passphrase login and invite-join provision or look up a hashed identity and
+  a `guild` room membership. The calls are a no-op otherwise, and demo mode is
+  unchanged. Adds the optional, undeployed
+  [`infra/private-bucket.yaml`](infra/private-bucket.yaml) template and the
+  [`docs/INFRA-MILESTONE.md`](docs/INFRA-MILESTONE.md) register, and aligns
+  `docs/DEV-GUILD.md` with the live Supabase Postgres setup in
+  `docs/DEPLOYMENT.md`.
+- **CI repair.** Restore `.github/workflows/release.yml` after #111 renamed it
+  to a broken `Collaborate Check.yml` (invalid leading fragment, `go-verify`
+  failed on `main`). The workflow `name` remains Collaborate Check; tests and
+  `action.yml` still expect the `release.yml` path.
+
 - **Hardened coordination checker.** `github-check` now ends in one of four
   outcomes: `PASS`, `BLOCKED`, `INDETERMINATE`, or `ERROR`, with exit codes
   0/1/3/2. An incomplete scan (more open PRs than `--max-open`, which now

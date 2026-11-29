@@ -5,6 +5,12 @@ audit fixes: Supabase Postgres and the secret vault are live). It is the source 
 for where Collaborate runs today. Optional and unused platforms are listed
 at the end so older docs are not mistaken for the live path.
 
+On 29 November 2026, owner passphrase login and invite-join started linking a
+hashed identity and `guild` room membership when `GUILD_STORE=postgres` (a
+no-op otherwise). That does not change this topology. The verification
+register for durable rooms, storage, scanning, and remaining gaps is
+[`INFRA-MILESTONE.md`](INFRA-MILESTONE.md).
+
 The Fly image, `fly.toml`, `Dockerfile.fly`, and `fly/` helper files are
 on `main`. This page describes that setup; it does not duplicate those files.
 
@@ -181,6 +187,7 @@ These are optional, legacy, or planned. They are not how the live app runs.
 | Uptime Kuma | Not in use |
 | Native iOS app | Reference source only, not compiled. Scope is the Liquid Glass-style chat UI in `native/ios`. The free mobile path is the PWA (Add to Home Screen) |
 | Hosted Postgres | **In use:** free Supabase project (not Fly managed Postgres) |
+| Amazon S3 / `infra/private-bucket.yaml` | Optional reference CloudFormation only; **not deployed**. Live attachments use private R2. Do not provision a stack from this repository |
 
 GitHub Codespaces (with a $0 spending limit) remains a valid optional
 sandbox for iPhone or SSH work. See [`IPHONE-SANDBOX.md`](IPHONE-SANDBOX.md).

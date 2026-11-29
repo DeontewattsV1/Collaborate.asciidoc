@@ -1,0 +1,106 @@
+# Optional Amazon S3 bucket for Collaborate room attachments.
+#
+# This template is a reference only. It is NOT deployed by CI, Fly, or this
+# repository, and must not be applied unless a human operator explicitly
+# chooses AWS S3. The live app stores attachments on a private Cloudflare R2
+# bucket (see docs/DEPLOYMENT.md and docs/INFRA-MILESTONE.md).
+#
+# Controls: block all public access, AES-256 encryption at rest, HTTPS-only
+# bucket policy, versioning, BucketOwnerEnforced, Retain on delete/replace.
+# The managed policy is an example, scoped to ObjectPrefix (default rooms/).
+
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Optional private Collaborate attachment bucket. Do not deploy from this
+  repository. Not part of the live R2 storage path.
+
+Parameters:
+  BucketName:
+    Type: String
+    Description: Name of the private bucket to create (must be globally unique).
+    AllowedPattern: "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$"
+    ConstraintDescription: Must be a valid S3 bucket name.
+  ObjectPrefix:
+    Type: String
+    Default: rooms/
+    Description: Key prefix the application may read and write (room-scoped objects).
+    AllowedPattern: "^[A-Za-z0-9!_.*()/-]+$"
+    ConstraintDescription: Use a simple object-key prefix such as rooms/.
+
+Resources:
+  PrivateBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Ref BucketName
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+            BucketKeyEnabled: true
+      VersioningConfiguration:
+        Status: Enabled
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+
+  PrivateBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref PrivateBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt PrivateBucket.Arn
+              - !Sub "${PrivateBucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: "false"
+
+  PrefixAccessPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: Example Collaborate policy scoped to the room object prefix. Attach only to a dedicated application role.
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: ObjectsInPrefix
+            Effect: Allow
+            Action:
+              - s3:GetObject
+              - s3:GetObjectVersion
+              - s3:PutObject
+              - s3:DeleteObject
+            Resource: !Sub "arn:${AWS::Partition}:s3:::${BucketName}/${ObjectPrefix}*"
+          - Sid: ListPrefix
+            Effect: Allow
+            Action:
+              - s3:ListBucket
+              - s3:GetBucketLocation
+            Resource: !Sub "arn:${AWS::Partition}:s3:::${BucketName}"
+            Condition:
+              StringLike:
+                s3:prefix:
+                  - !Ref ObjectPrefix
+                  - !Sub "${ObjectPrefix}*"
+
+Outputs:
+  BucketName:
+    Description: Private bucket name (not a public URL).
+    Value: !Ref PrivateBucket
+  BucketArn:
+    Value: !GetAtt PrivateBucket.Arn
+  PrefixAccessPolicyArn:
+    Description: Example IAM managed policy ARN; not attached to any principal.
+    Value: !Ref PrefixAccessPolicy

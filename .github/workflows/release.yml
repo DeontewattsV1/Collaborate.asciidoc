@@ -1,12 +1,11 @@
-- name: Collaborate Check
-  uses: DeontewattsV1/Collaborate.asciidoc@v1.0.0
-
 # Builds the standalone collaborate-check binaries for the reusable GitHub
 # Action, with SHA-256 checksums and build-provenance attestations, and opens
 # a DRAFT release for a maintainer to review and publish by hand.
 #
 # Nothing here runs until a maintainer pushes a vX.Y.Z tag. A manual run
 # (workflow_dispatch) only builds and checksums; it never creates a release.
+
+name: Collaborate Check
 
 on:
   push:
