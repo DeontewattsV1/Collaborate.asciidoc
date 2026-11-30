@@ -11,7 +11,7 @@
   <link rel="canonical" href="https://deontewattsv1.github.io/Collaborate.asciidoc/playground.html">
   <link rel="icon" type="image/webp" href="avatars/tay.webp">
   <style>
-    :root { color-scheme: light dark; --bg:#06070b; --panel:rgba(28,28,30,.78); --line:rgba(255,255,255,.12); --text:#fff; --muted:#a1a1a6; --blue:#0a84ff; --green:#30d158; --red:#ff453a; --amber:#ffd60a; --bubble:#262629; }
+    :root { color-scheme: light dark; --bg:#06070b; --panel:rgba(28,28,30,.78); --line:rgba(255,255,255,.12); --text:#fff; --muted:#a1a1a6; --blue:#0a84ff; --blue-fill:#0a62c4; --green:#30d158; --red:#ff453a; --amber:#ffd60a; --bubble:#262629; }
     @media (prefers-color-scheme: light) { :root { --bg:#f2f2f7; --panel:rgba(255,255,255,.86); --line:rgba(0,0,0,.12); --text:#1c1c1e; --muted:#5f5f66; --bubble:#e9e9eb; } }
     @media (prefers-contrast: more) { :root { --line:currentColor; --muted:inherit; } }
     * { box-sizing: border-box; }
@@ -24,7 +24,7 @@
     .banner { border:1px solid var(--line); border-radius:14px; padding:10px 14px; margin:14px 0; background:var(--panel); font-size:14px; }
     .tabs { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
     .tab { border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:999px; padding:8px 14px; font:inherit; cursor:pointer; }
-    .tab[aria-selected="true"] { background:var(--blue); border-color:var(--blue); color:#fff; }
+    .tab[aria-selected="true"] { background:var(--blue-fill); border-color:var(--blue); color:#fff; }
     .grid { display:grid; grid-template-columns: 1fr 1fr 1.15fr; gap:14px; align-items:start; }
     @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
     .panel { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:14px; backdrop-filter:saturate(160%) blur(20px); -webkit-backdrop-filter:saturate(160%) blur(20px); }
@@ -54,7 +54,7 @@
     table { border-collapse:collapse; width:100%; margin:8px 0; font-size:13px; }
     th, td { text-align:left; border-bottom:1px solid var(--line); padding:5px 6px; vertical-align:top; }
     .controls { display:flex; gap:10px; align-items:center; margin:14px 0; flex-wrap:wrap; }
-    .btn { border:0; border-radius:999px; padding:10px 18px; font:inherit; font-weight:600; background:var(--blue); color:#fff; cursor:pointer; }
+    .btn { border:0; border-radius:999px; padding:10px 18px; font:inherit; font-weight:600; background:var(--blue-fill); color:#fff; cursor:pointer; }
     .btn:disabled { opacity:.4; cursor:default; }
     .btn-ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
     #caption { font-size:16px; margin:6px 0 0; }
