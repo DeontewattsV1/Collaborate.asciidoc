@@ -5,6 +5,10 @@ import { Avatar, DemoSheet, PhoneFrame, ProfileSheet, timeLabel } from "./compon
 import { REACTIONS, roomVibe, starterPrompts } from "../lib/social.js";
 import { redactSecrets } from "../lib/secrets/detector.js";
 import { SecretCard, SecretSheet } from "./secrets";
+import {
+  APPS, AppsHome, AuditApp, ClaimsApp, FilesApp, haptic, Icon, Island, ReviewsApp, RuntimeApp, SettingsApp, TasksApp, TerminalApp,
+  useAppearance, useWorkflow, WorkflowCard,
+} from "./apps";
 
 const STARTER_IDS = ["claude", "grok", "gemini", "codex", "tay"];
 const DEMO_CAST_IDS = ["claude", "grok", "chatgpt", "gemini", "tay"];
@@ -115,6 +119,9 @@ export default function App() {
   const [error, setError] = useState("");
   const [secretDraft, setSecretDraft] = useState(null);
   const [reactionFor, setReactionFor] = useState(null);
+  const [openApp, setOpenApp] = useState(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [appearance, setAppearance] = useAppearance();
 
   const [groupSheet, setGroupSheet] = useState(null);
   const [memberFilter, setMemberFilter] = useState("");
@@ -161,6 +168,38 @@ export default function App() {
   }, [characters, effectiveOwnerName]);
 
   const groupMemberSet = useMemo(() => new Set((guildThread && guildThread.members) || []), [guildThread]);
+  const wf = useWorkflow(active, authed && !demoMode);
+  const wfRefresh = wf.refresh;
+  useEffect(() => { if (mobileList) wfRefresh(); }, [mobileList, sidebarTab, openApp, wfRefresh]);
+  const workflowAgents = useMemo(() => {
+    const inGroup = characters.filter((c) => groupMemberSet.has(c.id) && c.id !== "owner");
+    return inGroup.length ? inGroup : characters.filter((c) => c.online).slice(0, 40);
+  }, [characters, groupMemberSet]);
+  const onListScroll = useCallback((e) => {
+    const next = e.currentTarget.scrollTop > 24;
+    setScrolled((prev) => (prev === next ? prev : next));
+  }, []);
+  const switchTab = useCallback((tab) => {
+    haptic(appearance);
+    setSidebarTab(tab);
+    setComposing(false);
+    setOpenApp(null);
+    setScrolled(false);
+  }, [appearance]);
+  const openGuildApp = useCallback((id) => {
+    haptic(appearance);
+    if (id === "home") { setSidebarTab("apps"); setOpenApp(null); return; }
+    if (id === "messages") { setSidebarTab("chats"); setOpenApp(null); return; }
+    if (id === "settings") { setSidebarTab("settings"); setOpenApp(null); return; }
+    if (id === "secrets") { setSecretDraft({}); return; }
+    setSidebarTab("apps");
+    setOpenApp(id);
+    setScrolled(false);
+  }, [appearance]);
+  const signOut = useCallback(async () => {
+    try { await fetch("/api/logout", { method: "POST" }); } catch { /* ignore */ }
+    window.location.href = "/";
+  }, []);
 
   const loadRoster = useCallback(async () => {
     const [cast, convos] = await Promise.all([
@@ -819,28 +858,36 @@ export default function App() {
     <PhoneFrame>
       {mobileList ? (
         <div className="root-view">
-          <header className="root-header">
-            <div className="root-top">
-              <h1>{sidebarTab === "contacts" ? "Contacts" : "Messages"}</h1>
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                {!demoMode && role === "owner" ? (
-                  <button type="button" className="ios-icon-btn" onClick={() => openGroupSheet("custom")} aria-label="Add custom agent">+</button>
+          <header className={scrolled ? "root-header collapsed" : "root-header"}>
+            <div className="root-bar">
+              <div className="root-bar-left">
+                {sidebarTab === "apps" && openApp ? (
+                  <button type="button" className="ios-back" onClick={() => { setOpenApp(null); setScrolled(false); }} aria-label="Back to Guild">
+                    <Icon name="chevron" size={22} /><span>Guild</span>
+                  </button>
+                ) : wf.state && wf.state.island && wf.state.island.app !== "home" ? (
+                  <Island island={wf.state.island} onOpen={openGuildApp} />
                 ) : null}
-                <button type="button" className="ios-icon-btn" onClick={() => setComposing(!composing)} aria-label="New message">✎</button>
+              </div>
+              <div className="root-bar-title" aria-hidden={!scrolled}>{sidebarTab === "contacts" ? "Contacts" : sidebarTab === "apps" ? (openApp ? (APPS.find((a) => a.id === openApp) || {}).label : "Guild") : sidebarTab === "settings" ? "Settings" : "Messages"}</div>
+              <div className="root-bar-right">
+                {sidebarTab === "chats" || sidebarTab === "contacts" ? (
+                  <>
+                    {!demoMode && role === "owner" ? (
+                      <button type="button" className="ios-icon-btn" onClick={() => openGroupSheet("custom")} aria-label="Add custom agent">+</button>
+                    ) : null}
+                    <button type="button" className="ios-icon-btn" onClick={() => { setSidebarTab("chats"); setComposing(!composing); }} aria-label="New message">✎</button>
+                  </>
+                ) : null}
               </div>
             </div>
-            <div className="ios-seg">
-              <button type="button" className={sidebarTab === "chats" ? "active" : ""} onClick={() => { setSidebarTab("chats"); setComposing(false); }}>
-                Chats ({threads.length})
-              </button>
-              <button type="button" className={sidebarTab === "contacts" ? "active" : ""} onClick={() => { setSidebarTab("contacts"); setComposing(false); }}>
-                Contacts ({characters.length})
-              </button>
+            <div className="root-top">
+              <h1>{sidebarTab === "contacts" ? "Contacts" : sidebarTab === "apps" ? (openApp ? (APPS.find((a) => a.id === openApp) || {}).label : "Guild") : sidebarTab === "settings" ? "Settings" : "Messages"}</h1>
             </div>
           </header>
 
           {composing ? (
-            <div className="list-scroll">
+            <div className="list-scroll" onScroll={onListScroll}>
               <div className="ios-section-title"><span>New 1:1 Message</span></div>
               <div className="ios-inset-card" style={{ margin: "0 12px" }}>
                 {characters.slice(0, 60).map((c) => (
@@ -856,6 +903,35 @@ export default function App() {
                   </button>
                 ))}
               </div>
+            </div>
+          ) : sidebarTab === "apps" ? (
+            <div className="list-scroll app-scroll" onScroll={onListScroll}>
+              {wf.error ? <div className="err-banner">{wf.error}</div> : null}
+              {demoMode ? <p className="ios-empty">Guild apps are off in the public demo. Sign in to your own guild to use claims, tasks and reviews.</p> : null}
+              {!openApp ? (
+                <AppsHome
+                  onOpen={openGuildApp}
+                  island={wf.state && wf.state.island}
+                  role={role}
+                  counts={wf.state ? {
+                    claims: wf.state.claims.filter((c) => c.status === "held").length,
+                    tasks: wf.state.tasks.filter((t) => t.status !== "done").length,
+                    reviews: wf.state.reviews.filter((r) => r.status === "pending").length,
+                    files: wf.state.files.length,
+                  } : {}}
+                />
+              ) : openApp === "claims" ? <ClaimsApp wf={wf} agents={workflowAgents} readOnly={demoMode} />
+                : openApp === "tasks" ? <TasksApp wf={wf} agents={workflowAgents} readOnly={demoMode} />
+                : openApp === "reviews" ? <ReviewsApp wf={wf} agents={workflowAgents} role={role} readOnly={demoMode} />
+                : openApp === "audit" ? <AuditApp wf={wf} />
+                : openApp === "files" ? <FilesApp wf={wf} uploadsNote="Uploads are scanned and fail closed: if the scanner or storage is down, nothing is stored." />
+                : openApp === "runtime" ? <RuntimeApp wf={wf} role={role} />
+                : openApp === "terminal" ? <TerminalApp />
+                : null}
+            </div>
+          ) : sidebarTab === "settings" ? (
+            <div className="list-scroll app-scroll" onScroll={onListScroll}>
+              <SettingsApp appearance={appearance} setAppearance={setAppearance} onSignOut={demoMode ? null : signOut} role={role} ownerName={effectiveOwnerName} />
             </div>
           ) : sidebarTab === "contacts" ? (
             <>
@@ -882,6 +958,7 @@ export default function App() {
                 <div
                   className="contacts-scroll"
                   onScroll={(e) => {
+                    onListScroll(e);
                     const el = e.currentTarget;
                     if (el.scrollTop + el.clientHeight >= el.scrollHeight - 240 && visibleContactsCount < filteredContacts.length) {
                       setVisibleContactsCount((n) => Math.min(filteredContacts.length, n + 60));
@@ -945,7 +1022,7 @@ export default function App() {
               </div>
             </>
           ) : (
-            <div className="list-scroll">
+            <div className="list-scroll" onScroll={onListScroll}>
               {threads.map((t) => {
                 const faceId = (t.members || []).find((id) => id !== "owner") || "claude";
                 const faceChar = byId[faceId];
@@ -973,6 +1050,26 @@ export default function App() {
               })}
             </div>
           )}
+          <nav className="tab-bar" aria-label="Sections">
+            {[
+              { id: "chats", label: "Messages", icon: "messages", badge: threads.length },
+              { id: "contacts", label: "Contacts", icon: "users", badge: 0 },
+              { id: "apps", label: "Guild", icon: "grid", badge: wf.state ? wf.state.conflicts.length + wf.state.reviews.filter((r) => r.status === "pending").length : 0 },
+              { id: "settings", label: "Settings", icon: "gear", badge: 0 },
+            ].map((tab) => (
+              <button
+                type="button"
+                key={tab.id}
+                className={sidebarTab === tab.id ? "tab active" : "tab"}
+                aria-current={sidebarTab === tab.id ? "page" : undefined}
+                aria-label={tab.label}
+                onClick={() => (sidebarTab === tab.id && tab.id === "apps" ? openGuildApp("home") : switchTab(tab.id))}
+              >
+                <span className="tab-icon"><Icon name={tab.icon} size={24} />{tab.id === "apps" && tab.badge ? <span className="tab-badge">{tab.badge}</span> : null}</span>
+                <span className="tab-label">{tab.label}</span>
+              </button>
+            ))}
+          </nav>
         </div>
       ) : (
         <section className="thread-view">
@@ -1078,6 +1175,9 @@ export default function App() {
               const showTime = !prev || new Date(m.time) - new Date(prev.time) > 5 * 60 * 1000;
               if (m.kind === "system" || m.kind === "tool") {
                 return <div className="system" key={m.id}>{m.kind === "tool" ? `${m.name} · ${m.tool}: ${m.text}` : m.text}</div>;
+              }
+              if (m.kind === "card" && m.card) {
+                return <WorkflowCard key={m.id} m={m} />;
               }
               if (m.kind === "card") {
                 return (

@@ -9,7 +9,8 @@ export const metadata = {
     title: "Dev Guild",
     statusBarStyle: "black-translucent",
   },
-  icons: { icon: "/avatars/claude.png", apple: "/avatars/claude.png" },
+  icons: { icon: "/icons/icon-192.png", apple: [{ url: "/icons/icon-180.png", sizes: "180x180" }] },
+  formatDetection: { telephone: false },
 };
 
 export const viewport = {
@@ -18,6 +19,7 @@ export const viewport = {
   maximumScale: 1,
   viewportFit: "cover",
   themeColor: "#000000",
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({ children }) {
