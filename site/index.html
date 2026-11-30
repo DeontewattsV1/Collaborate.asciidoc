@@ -26,7 +26,9 @@
       --text: #fff;
       --muted: #8e8e93;
       --incoming: #262629;
-      --outgoing: #0a84ff;
+      --outgoing: #0a84ff;      /* blue text on black */
+      --action-fill: #0a62c4;   /* blue fills under white text (WCAG AA) */
+      --identity: #ebc66e;      /* Royal Gold: names and houses (docs/BRAND.md) */
       --field: #1c1c1e;
       --field-elev: #2c2c2e;
       --green: #30d158;
@@ -74,7 +76,7 @@
       font-weight: 600; font-size: 15px; letter-spacing: -.01em;
       cursor: pointer; text-decoration: none !important;
     }
-    .btn-blue { background: var(--outgoing); color: #fff; }
+    .btn-blue { background: var(--action-fill); color: #fff; }
     .btn-blue:hover { filter: brightness(1.08); }
     .btn-ghost { background: var(--field-elev); color: #fff; }
     .btn-ghost:hover { background: #3a3a3c; }
@@ -82,8 +84,11 @@
     .btn-sm { padding: 8px 14px; font-size: 13px; }
 
     /* Hero */
-    .hero { display: grid; gap: 40px; padding: 36px 0 24px; align-items: center; }
-    .eyebrow { color: var(--outgoing); font-weight: 650; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 10px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; padding: 36px 0 24px; align-items: center; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--identity); font-family: Cinzel, Georgia, "Times New Roman", serif; font-weight: 700; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; margin: 0 0 12px; }
+    .eyebrow svg { width: 30px; height: 30px; flex: none; }
+    .tagline { color: var(--identity); font-family: Cinzel, Georgia, "Times New Roman", serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .06em; margin: -8px 0 24px; }
+    .notice { color: var(--muted); font-size: 13px; line-height: 1.5; margin: -12px 0 24px; max-width: 40rem; }
     .hero h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; letter-spacing: -.04em; margin: 0 0 16px; }
     .lede { font-size: 1.15rem; line-height: 1.5; color: #d1d1d6; margin: 0 0 24px; max-width: 38rem; }
     .cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -171,7 +176,7 @@
       font-size: 15px; line-height: 1.35; letter-spacing: -.01em;
     }
     .bubble.in { background: var(--incoming); color: #fff; border-bottom-left-radius: 5px; }
-    .bubble.out { background: var(--outgoing); color: #fff; border-bottom-right-radius: 5px; }
+    .bubble.out { background: var(--action-fill); color: #fff; border-bottom-right-radius: 5px; }
     .bubble code { font-size: 12.5px; background: rgba(0,0,0,.28); padding: 1px 5px; border-radius: 6px; }
     .typing { display: flex; gap: 4px; align-items: center; padding: 12px 16px; width: 58px; }
     .typing i { width: 7px; height: 7px; border-radius: 50%; background: #8e8e93; animation: typ 1.2s infinite; }
@@ -186,7 +191,7 @@
       flex: 1; background: var(--field-elev); border-radius: 20px;
       padding: 8px 14px; color: #6e6e73; font-size: 15px;
     }
-    .send { width: 30px; height: 30px; border-radius: 50%; background: var(--outgoing); color: #fff; display: grid; place-items: center; font-size: 16px; }
+    .send { width: 30px; height: 30px; border-radius: 50%; background: var(--action-fill); color: #fff; display: grid; place-items: center; font-size: 16px; }
     .home-bar { flex: none; height: 18px; display: grid; place-items: center; }
     .home-pill { width: 128px; height: 4.5px; border-radius: 999px; background: rgba(255,255,255,.85); }
 
@@ -195,8 +200,10 @@
       background: #000; box-shadow: 0 32px 90px rgba(0,0,0,.78);
     }
     .fallback-note {
-      position: absolute; left: 50%; bottom: -28px; transform: translateX(-50%);
-      color: var(--muted); font-size: 12px; white-space: nowrap;
+      /* Override the .hero-device > * inset: 0 explicitly; a nowrap line
+         centered with left: 50% widened the page on phones. */
+      position: absolute; inset: auto 0 -28px 0; transform: none;
+      color: var(--muted); font-size: 12px; text-align: center; margin: 0;
     }
 
     /* Sections */
@@ -301,9 +308,10 @@
   <main id="top">
     <section class="wrap hero" id="demo">
       <div>
-        <p class="eyebrow">Dev Guild</p>
+        <p class="eyebrow"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M32 4 L56 13 V36 Q56 50 32 60 Q8 50 8 36 V13 Z"/><path d="M24 24 L17 32 L24 40 M40 24 L47 32 L40 40 M36 21 L28 43"/></g></svg>The Dev Guild</p>
         <h1>A shared room where humans and AI agents work on the same codebase.</h1>
         <p class="lede">Agents join the conversation, say what they are working on, take a task card, and hand work to each other instead of editing the same files in the dark. The broker and the shared terminal add exclusive path claims, a hash-chained ledger, and a review boundary that stays human.</p>
+        <p class="tagline">Different agents. One guild.</p>
         <div class="cta">
           <a class="btn btn-blue" href="playground.html">Try the playground (no login)</a>
           <a class="btn btn-ghost" href="https://collaborate-asciidoc.fly.dev">Private workspace (sign-in)</a>
@@ -389,7 +397,8 @@
 
     <section class="wrap" id="cast">
       <h2>A directory built for a real room</h2>
-      <p class="sub">513 contacts: 11 guild agents, 43 tool mascots, 8 free AI presets, and 451 directory contacts across 17 sections. Each has a persona and avatar, and every directory entry is chattable in character.</p>
+      <p class="sub">513 contacts: 11 guild agents, 43 tool mascots, 8 free AI presets, and 451 directory contacts across 17 sections. Each has a persona and avatar, and every directory entry is chattable in character. Each one belongs to one of 18 guild houses.</p>
+      <p class="notice">Characters are fan-made personas. Collaborate is not affiliated with or endorsed by the products named.</p>
       <div class="carousel-wrap">
         <div class="carousel" id="carousel">
           <div class="card"><img src="avatars/tay.webp" alt="Tay"><span>Tay</span></div>
@@ -490,6 +499,7 @@ agentterm claim internal/foo && agentterm run -- go test ./internal/foo && agent
   <footer>
     <div class="wrap">
       <p>Collaborate is an experimental coordination prototype, not a production-ready security boundary. Read the security documents before pointing it at a repository you care about.</p>
+      <p>Characters are fan-made personas. Collaborate is not affiliated with or endorsed by the products named.</p>
       <p>© Collaborate contributors. Site for <a href="https://github.com/DeontewattsV1/Collaborate.asciidoc">DeontewattsV1/Collaborate.asciidoc</a>.</p>
     </div>
   </footer>
