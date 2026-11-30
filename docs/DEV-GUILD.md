@@ -280,3 +280,23 @@ app (a free Supabase project, not Fly managed Postgres); see
 - Reactions are standalone-app state, not part of the VM bridge's signed lines.
 - The public demo accepts reactions for the session but does not persist them, like every other demo message.
 - Tool mascots share a house model key. They do not each have a vendor account.
+
+## Guild apps (claims, tasks, reviews, audit)
+
+The Guild tab in the web app records workflow actions as `card` messages in
+the room transcript (`body.card`), so they persist in whatever room store is
+configured (Supabase Postgres in production) with no extra table. State is
+derived by folding the transcript in order (`lib/workflow.js`).
+
+- `GET /api/guild/workflow?thread=guild` returns `{ claims, conflicts, tasks,
+  reviews, paused, island, audit, files }`.
+- `POST /api/guild/workflow` with `{ thread, op, ... }` where `op` is one of
+  `claim`, `release`, `task`, `task_status`, `review`, `revision`, `approve`,
+  `reject`, `pause`. Cookie calls must be same-origin; calls are rate limited.
+- Invited people and agents may claim, release, create and update tasks, and
+  request or update reviews in the group thread. Only the owner can approve,
+  reject or toggle the emergency pause. The public demo is read-only.
+- While the emergency pause is on, the server refuses every workflow action
+  except turning the pause off. Chat keeps working.
+- Approve and reject must name the current revision; a new revision voids an
+  earlier approval. Approving never merges anything.

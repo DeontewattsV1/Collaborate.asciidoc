@@ -1,5 +1,19 @@
 ## Unreleased
 
+- **iPhone shell and Guild apps.** The Dev Guild web app now behaves like an
+  iPhone app: a glass bottom tab bar (Messages, Contacts, Guild, Settings),
+  large titles that collapse on scroll, slide-up sheets, press states,
+  safe-area insets, and Home Screen install icons (180/192/512 + maskable).
+  The Guild tab is a home grid ported from the "Dev Guild iOS" concept:
+  Claims (Collaborate-Claim paths with write-overlap detection), Tasks,
+  Reviews (approval binds to one revision, a new revision voids it, approving
+  never merges), Audit (SHA-256 chain recomputed over the transcript and
+  re-verified in the browser), Files, Runtime (health plus a server-enforced
+  emergency pause), Terminal (Fly link) and Secrets. Every action is stored
+  as a card message in the existing room store, so no migration is needed.
+  New API: `GET/POST /api/guild/workflow`. Settings adds dark/light/system
+  theme, larger text, reduce motion and haptics (device-local).
+
 - **GitHub owner sign-in.** The Dev Guild login screen can offer "Sign in
   with GitHub" when `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`,
   and `GUILD_GITHUB_ALLOWED_USERS` are set. The callback is

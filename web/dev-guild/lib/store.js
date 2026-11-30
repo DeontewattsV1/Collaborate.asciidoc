@@ -547,7 +547,7 @@ export async function openDMThread(characterId, catalog, env) {
   return thread;
 }
 
-export async function appendLine({ threadId, from, text, kind = "message", reasoning = "", tool = "", task = "", assignee = "", card_status = "", files = [], catalog = [], senderName = "", secret = null, env }) {
+export async function appendLine({ threadId, from, text, kind = "message", reasoning = "", tool = "", task = "", assignee = "", card_status = "", files = [], catalog = [], senderName = "", secret = null, card = null, env }) {
   // Defense in depth: no raw credential is ever written to a transcript, even
   // one an agent echoes back. Routes redact before this point too.
   text = redactSecrets(String(text || "")).text;
@@ -588,6 +588,7 @@ export async function appendLine({ threadId, from, text, kind = "message", reaso
     card_status: card_status || undefined,
     files: files && files.length ? files : undefined,
     secret: secret || undefined,
+    card: card || undefined,
   };
   if (durable) {
     const { seq: _seq, id: _id, thread: _thread, from: _from, kind: _kind, ...body } = msg;
