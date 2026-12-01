@@ -12,7 +12,6 @@ import {
   isOwnerCookie,
   loginClientKey,
   loginRetryAfter,
-  ownerPassphraseMatches,
   readInviteSession,
   readInviteSessionIds,
   readOwnerSession,
@@ -117,11 +116,3 @@ test("login throttle keys IPv4 by address and IPv6 by /64", () => {
   assert.equal(loginClientKey({ headers: new Headers() }), "local");
 });
 
-test("owner passphrase comparison trims surrounding whitespace", () => {
-  assert.equal(ownerPassphraseMatches("secret", "secret"), true);
-  assert.equal(ownerPassphraseMatches("  secret  ", "secret"), true);
-  assert.equal(ownerPassphraseMatches("\tsecret\n", "secret"), true);
-  assert.equal(ownerPassphraseMatches("secret", "other"), false);
-  assert.equal(ownerPassphraseMatches("", "secret"), false);
-  assert.equal(ownerPassphraseMatches("secret", ""), false);
-});

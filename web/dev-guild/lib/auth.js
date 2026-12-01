@@ -22,12 +22,6 @@ export function getOwnerToken(env) {
   return String(source.GUILD_OWNER_TOKEN || source.GUILD_ACCESS_CODE || "").trim();
 }
 
-export function ownerPassphraseMatches(given, token) {
-  const a = Buffer.from(String(given || "").trim());
-  const b = Buffer.from(String(token || ""));
-  return a.length > 0 && a.length === b.length && timingSafeEqual(a, b);
-}
-
 export function getOwnerName(env) {
   const source = env || process.env;
   return String(source.GUILD_OWNER_NAME || "").trim().slice(0, 40) || "Owner";
@@ -53,7 +47,7 @@ function safeEqual(aStr, bStr) {
 //   not-before time. Both are kept in GUILD_SESSION_FILE (on Fly, the /data
 //   volume) so revocations survive restarts.
 // Pre-v2 cookies (a bare HMAC that never expired) are no longer accepted;
-// the owner just signs in again with the same owner token.
+// the owner just signs in again with Supabase.
 export const OWNER_SESSION_SECONDS = 14 * 24 * 3600;
 export const INVITE_SESSION_SECONDS = 30 * 24 * 3600;
 const OWNER_PURPOSE = "dev-guild-owner-session-v2";
@@ -340,7 +334,7 @@ export function checkGuildAuth({ jar, token, inviteParam, authHeader, env }) {
   if (isDemoMode(env)) {
     return { ok: true, role: "demo", participant: { id: "owner", name: "You" } };
   }
-  if (!token) return { ok: false, status: 503, error: "The server has no access passphrase configured." };
+  if (!token) return { ok: false, status: 503, error: "The server has no session key configured." };
   if (isOwnerCookie(jar?.get("guild_session")?.value || "", token, { env })) {
     return { ok: true, role: "owner", participant: { id: "owner", name: getOwnerName(env) } };
   }
