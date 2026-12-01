@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { githubAuthMethods } from "../../../../lib/githubAuth.js";
+import { supabaseAuthMethods } from "../../../../lib/supabaseAuth.js";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  return NextResponse.json(githubAuthMethods());
+  return NextResponse.json(supabaseAuthMethods());
 }

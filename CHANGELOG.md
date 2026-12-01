@@ -14,14 +14,14 @@
   New API: `GET/POST /api/guild/workflow`. Settings adds dark/light/system
   theme, larger text, reduce motion and haptics (device-local).
 
-- **GitHub owner sign-in.** The Dev Guild login screen can offer "Sign in
-  with GitHub" when `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`,
-  and `GUILD_GITHUB_ALLOWED_USERS` are set. The callback is
-  `/api/auth/github/callback`; `/api/auth/methods` reports whether it is
-  on. Allowlisted GitHub logins receive the same owner session as the
-  passphrase (which stays as a fallback and now ignores surrounding
-  whitespace). The GitHub access token is not stored. See
-  [`docs/VERCEL.md`](docs/VERCEL.md).
+- **Supabase owner sign-in replaces passphrase and GitHub sign-in.** The
+  login screen takes an email and password, `/api/login` checks them with
+  Supabase Auth, and only confirmed emails on `GUILD_ALLOWED_EMAILS` get the
+  owner session. `/api/auth/github*` and `lib/githubAuth.js` are removed and
+  `/api/auth/methods` now reports `{"supabase": bool}`. `GUILD_OWNER_TOKEN`
+  stays as the server-side session key. Deployments must set `SUPABASE_URL`,
+  `SUPABASE_PUBLISHABLE_KEY` and `GUILD_ALLOWED_EMAILS` before upgrading, or
+  nobody can sign in.
 
 - **v5 staging reference.** Adds the local SQLite staging package
   (`staging/`, 8 unit tests, mocked scanner and S3), a staging env
