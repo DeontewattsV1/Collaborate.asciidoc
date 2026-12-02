@@ -10,10 +10,22 @@ import { createHash } from "node:crypto";
 export const GENESIS = "0".repeat(64);
 export const CLAIM_MODES = ["write", "read"];
 export const TASK_STATUSES = ["queued", "active", "blocked", "review", "done", "paused"];
-export const OP_TYPES = ["claim", "release", "task", "task_status", "review", "revision", "approve", "reject", "pause"];
+export const OP_TYPES = ["claim", "release", "handoff", "task", "task_status", "review", "revision", "approve", "reject", "pause", "control"];
+export const RUNTIMES = ["local", "cloud", "hybrid"];
+export const NETWORKS = ["online", "offline"];
+export const DEFAULT_CONTROL = Object.freeze({ network: "online", agentAccess: true, runtime: "hybrid", readOnly: false });
+// What each control actually gates (enforced in assertAllowed, not in styling):
+//  network offline  -> every op except control/pause is refused (423)
+//  readOnly         -> every op except control/pause is refused (423)
+//  agentAccess off  -> work handed to agents is refused: claim, handoff, task, task_status, review, revision
+//  runtime local    -> cloud execution is refused: handoff, task, task_status, review, revision
+// Human decisions (approve/reject) and releasing a claim are never blocked by
+// agentAccess or runtime, and merge stays outside the app entirely.
+export const AGENT_OPS = new Set(["claim", "handoff", "task", "task_status", "review", "revision"]);
+export const CLOUD_OPS = new Set(["handoff", "task", "task_status", "review", "revision"]);
 // Ops an invited participant (person or external agent) may record. Approval,
 // rejection and the emergency pause stay with the owner.
-export const MEMBER_OPS = new Set(["claim", "release", "task", "task_status", "review", "revision"]);
+export const MEMBER_OPS = new Set(["claim", "release", "handoff", "task", "task_status", "review", "revision"]);
 
 const PATH_RE = /^[A-Za-z0-9._\-/]{1,200}$/;
 const ID_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
@@ -70,6 +82,28 @@ export function normalizeOp(input, { rand } = {}) {
     }
     case "release":
       return { type, path: cleanPath(input.path), agent: cleanId(input.agent, "agent") };
+    case "handoff": {
+      const from = cleanId(input.from, "from");
+      const to = cleanId(input.to, "to");
+      if (from === to) throw bad("hand off to a different agent");
+      return { type, path: cleanPath(input.path), from, to, intent: cleanText(input.intent, 280) };
+    }
+    case "control": {
+      const card = { type };
+      if (input.network !== undefined) {
+        if (!NETWORKS.includes(input.network)) throw bad("network must be online or offline");
+        card.network = input.network;
+      }
+      if (input.runtime !== undefined) {
+        if (!RUNTIMES.includes(input.runtime)) throw bad("runtime must be local, cloud or hybrid");
+        card.runtime = input.runtime;
+      }
+      for (const key of ["agentAccess", "readOnly"]) {
+        if (input[key] !== undefined) card[key] = input[key] === true || input[key] === "true";
+      }
+      if (Object.keys(card).length === 1) throw bad("nothing to change");
+      return card;
+    }
     case "task": {
       const title = cleanText(input.title, 140);
       if (!title) throw bad("task title is required");
@@ -120,6 +154,15 @@ export function summarize(card, actor = "owner") {
     case "approve": return `@${actor} approved revision ${card.revision}. Approval does not merge.`;
     case "reject": return `@${actor} rejected revision ${card.revision}${card.note ? `: ${card.note}` : ""}`;
     case "pause": return card.on ? "Emergency pause ON. New workflow actions are held." : "Emergency pause OFF.";
+    case "handoff": return `Handoff of ${card.path}: @${card.from} → @${card.to}${card.intent ? ` — ${card.intent}` : ""}`;
+    case "control": {
+      const bits = [];
+      if (card.network) bits.push(`network ${card.network} (simulated)`);
+      if (card.runtime) bits.push(`runtime ${card.runtime}`);
+      if (card.agentAccess !== undefined) bits.push(`agent access ${card.agentAccess ? "on" : "off"}`);
+      if (card.readOnly !== undefined) bits.push(`read-only ${card.readOnly ? "on" : "off"}`);
+      return `Control Center: ${bits.join(", ")}`;
+    }
     default: return "Workflow update";
   }
 }
@@ -131,6 +174,7 @@ export function deriveWorkflow(messages = []) {
   const reviews = new Map();
   let paused = false;
   let pausedAt = null;
+  let control = { ...DEFAULT_CONTROL };
   for (const m of messages) {
     if (!m) continue;
     const at = m.time || null;
@@ -147,6 +191,18 @@ export function deriveWorkflow(messages = []) {
       continue;
     }
     switch (card.type) {
+      case "control": {
+        const next = { ...control };
+        for (const key of ["network", "runtime", "agentAccess", "readOnly"]) if (card[key] !== undefined) next[key] = card[key];
+        control = next;
+        break;
+      }
+      case "handoff": {
+        const prev = claims.get(`${card.path}|${card.from}`);
+        if (prev) claims.set(`${card.path}|${card.from}`, { ...prev, status: "released", releasedAt: at, handedTo: card.to });
+        claims.set(`${card.path}|${card.to}`, { id: m.id, path: card.path, agent: card.to, mode: "write", intent: card.intent || `Handoff from @${card.from}`, status: "held", at, by: m.from, handedFrom: card.from });
+        break;
+      }
       case "claim":
         claims.set(`${card.path}|${card.agent}`, { id: m.id, path: card.path, agent: card.agent, mode: card.mode, intent: card.intent || "", status: "held", at, by: m.from });
         break;
@@ -200,6 +256,7 @@ export function deriveWorkflow(messages = []) {
   return {
     paused,
     pausedAt,
+    control,
     claims: claimList,
     conflicts: conflicts(claimList),
     tasks: Array.from(tasks.values()),
@@ -226,7 +283,10 @@ export function reviewBound(review) {
 // island is the one-line status shown at the top of the app (the concept's
 // "dynamic island"). Priority: pause > overlap > review > void > quiet.
 export function island(state) {
+  const ctl = state.control || DEFAULT_CONTROL;
   if (state.paused) return { title: "Paused", detail: "Held", body: "Emergency pause is on. New workflow actions are held.", app: "runtime", tone: "orange" };
+  if (ctl.network === "offline") return { title: "Offline", detail: "Simulated", body: "The workspace network is switched off (simulated). Workflow actions are held.", app: "runtime", tone: "orange" };
+  if (ctl.readOnly) return { title: "Read-only", detail: "Locked", body: "Read-only mode is on. Nothing can be recorded until it is turned off.", app: "runtime", tone: "orange" };
   if (state.conflicts.length) {
     const c = state.conflicts[0];
     return { title: "Overlap", detail: c.path.split("/").pop(), body: `More than one write wants ${c.path}. Release one claim.`, app: "claims", tone: "orange" };
@@ -246,7 +306,16 @@ export function assertAllowed(card, { role, state }) {
   if (role === "demo") throw new WorkflowError(403, "workflow actions are disabled in the public demo");
   const isOwner = role === "owner";
   if (!isOwner && !MEMBER_OPS.has(card.type)) throw new WorkflowError(403, "only the owner can do that");
-  if (state.paused && card.type !== "pause") throw new WorkflowError(423, "emergency pause is on");
+  const ctl = state.control || DEFAULT_CONTROL;
+  const exempt = card.type === "pause" || card.type === "control";
+  if (state.paused && !exempt) throw new WorkflowError(423, "emergency pause is on");
+  if (!exempt && ctl.network === "offline") throw new WorkflowError(423, "workspace is offline (simulated); go online in Control Center");
+  if (!exempt && ctl.readOnly) throw new WorkflowError(423, "read-only mode is on");
+  if (AGENT_OPS.has(card.type) && ctl.agentAccess === false) throw new WorkflowError(423, "agent access is off");
+  if (CLOUD_OPS.has(card.type) && ctl.runtime === "local") throw new WorkflowError(423, "local runtime has no agent execution; choose Cloud or Hybrid");
+  if (card.type === "handoff" && !state.claims.some((c) => c.path === card.path && c.agent === card.from && c.status === "held" && c.mode === "write")) {
+    throw new WorkflowError(404, "the sending agent holds no write claim on that path");
+  }
   if (card.type === "pause" && state.paused === card.on) throw new WorkflowError(409, card.on ? "already paused" : "not paused");
   if (card.type === "release" && !state.claims.some((c) => c.path === card.path && c.agent === card.agent && c.status === "held")) {
     throw new WorkflowError(404, "no held claim for that path and agent");
@@ -303,4 +372,28 @@ export function filesFrom(messages = []) {
     for (const name of m && Array.isArray(m.files) ? m.files : []) out.push({ name: String(name), from: m.from, sender: m.name || m.from, at: m.time, messageId: m.id });
   }
   return out.reverse();
+}
+
+// activity lists what the Guild Island shows, derived only from shared state.
+// Build and test progress is SIMULATED from task status; the app does not run
+// builds or tests, and the island says so.
+const BUILD_PCT = { queued: 0, active: 55, blocked: 55, review: 90, done: 100, paused: 55 };
+
+export function activity(state) {
+  const ctl = state.control || DEFAULT_CONTROL;
+  const items = [];
+  const active = state.tasks.filter((t) => t.status === "active");
+  for (const t of active.slice(0, 3)) items.push({ kind: "execution", tone: "blue", title: `@${t.agent || "agent"} is working`, detail: t.title, app: "tasks" });
+  for (const c of state.conflicts) items.push({ kind: "conflict", tone: "orange", title: "File claim conflict", detail: `${c.path} · ${c.agents.map((a) => "@" + a).join(" vs ")}`, app: "claims" });
+  const live = state.tasks.filter((t) => ["active", "review"].includes(t.status));
+  if (live.length) {
+    const pct = Math.round(live.reduce((n, t) => n + (BUILD_PCT[t.status] || 0), 0) / live.length);
+    items.push({ kind: "build", tone: "green", title: "Build and tests", detail: `${pct}% · simulated`, progress: pct, app: "tasks" });
+  }
+  for (const r of state.reviews.filter((x) => x.status === "pending")) items.push({ kind: "review", tone: "purple", title: "Review pending", detail: `${r.title} · ${r.currentRevision}`, app: "reviews" });
+  for (const r of state.reviews.filter((x) => x.status === "pending" && x.reviewer === "owner")) items.push({ kind: "approval", tone: "red", title: "Your approval needed", detail: `Revision ${r.currentRevision} · approval never merges`, app: "reviews" });
+  for (const r of state.reviews.filter((x) => x.status === "invalidated")) items.push({ kind: "void", tone: "red", title: "Approval voided", detail: `${r.approvedRevision} no longer matches ${r.currentRevision}`, app: "reviews" });
+  const link = state.paused ? "Paused" : ctl.network === "offline" ? "Offline (simulated)" : ctl.readOnly ? "Read-only" : "Online";
+  items.push({ kind: "runtime", tone: link === "Online" ? "green" : "orange", title: `Runtime · ${ctl.runtime}`, detail: `${link}${ctl.agentAccess ? "" : " · agent access off"}`, app: "runtime" });
+  return items;
 }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  assertAllowed, auditChain, conflicts, deriveWorkflow, filesFrom, island, normalizeOp, reviewBound, summarize, verifyChain, WorkflowError,
+  activity, assertAllowed, auditChain, conflicts, deriveWorkflow, filesFrom, island, normalizeOp, reviewBound, summarize, verifyChain, WorkflowError,
 } from "./workflow.js";
 
 let n = 0;
@@ -111,4 +111,85 @@ test("filesFrom lists attachments newest first", () => {
   const files = filesFrom([{ id: "1", from: "owner", time: "t1", files: ["a.png"] }, { id: "2", from: "claude", name: "Claude", time: "t2", files: ["b.pdf", "c.png"] }, { id: "3" }]);
   assert.deepEqual(files.map((f) => f.name), ["c.png", "b.pdf", "a.png"]);
   assert.equal(files[0].sender, "Claude");
+});
+
+const owner = (card, state) => assertAllowed(card, { role: "owner", state });
+const ctl = (c) => msg({ type: "control", ...c });
+
+test("control cards fold into shared state and default to online/hybrid", () => {
+  assert.deepEqual(deriveWorkflow([]).control, { network: "online", agentAccess: true, runtime: "hybrid", readOnly: false });
+  const s = deriveWorkflow([ctl({ network: "offline" }), ctl({ runtime: "cloud", readOnly: true })]);
+  assert.deepEqual(s.control, { network: "offline", agentAccess: true, runtime: "cloud", readOnly: true });
+  assert.equal(island(s).title, "Offline");
+  assert.throws(() => normalizeOp({ op: "control" }), /nothing to change/);
+  assert.throws(() => normalizeOp({ op: "control", runtime: "mars" }), /runtime/);
+  assert.throws(() => assertAllowed({ type: "control", network: "offline" }, { role: "invite", state: deriveWorkflow([]) }), /owner/);
+});
+
+test("offline blocks every workflow transition but not the controls, and says simulated", () => {
+  const s = deriveWorkflow([
+    ctl({ network: "offline" }),
+  ]);
+  for (const card of [
+    { type: "claim", path: "a.go", mode: "write", agent: "codex" },
+    { type: "task", taskId: "t", title: "x", agent: "codex" },
+    { type: "review", reviewId: "r", title: "x", revision: "r1", author: "codex" },
+  ]) assert.throws(() => owner(card, s), (e) => e.status === 423 && /offline \(simulated\)/.test(e.message));
+  assert.doesNotThrow(() => owner({ type: "control", network: "online" }, s));
+  assert.doesNotThrow(() => owner({ type: "pause", on: true }, s));
+});
+
+test("approval is blocked offline and in read-only, and stays revision bound", () => {
+  const base = [msg({ type: "review", reviewId: "r_9", title: "Fix", path: "a.go", revision: "r42", author: "codex", reviewer: "owner" })];
+  const approve = { type: "approve", reviewId: "r_9", revision: "r42" };
+  assert.doesNotThrow(() => owner(approve, deriveWorkflow(base)));
+  assert.throws(() => owner(approve, deriveWorkflow([...base, ctl({ network: "offline" })])), /offline/);
+  assert.throws(() => owner(approve, deriveWorkflow([...base, ctl({ readOnly: true })])), /read-only/);
+  const revised = deriveWorkflow([...base, msg({ type: "approve", reviewId: "r_9", revision: "r42" }), msg({ type: "revision", reviewId: "r_9", revision: "r43" })]);
+  assert.equal(revised.reviews[0].status, "invalidated");
+  assert.throws(() => owner({ type: "approve", reviewId: "r_9", revision: "r42" }, revised), /not current/);
+});
+
+test("agent access off and local runtime gate agent execution only", () => {
+  const off = deriveWorkflow([ctl({ agentAccess: false })]);
+  assert.throws(() => owner({ type: "claim", path: "a.go", mode: "write", agent: "codex" }, off), /agent access is off/);
+  assert.throws(() => owner({ type: "task", taskId: "t", title: "x", agent: "codex" }, off), /agent access is off/);
+  const local = deriveWorkflow([ctl({ runtime: "local" }), msg({ type: "claim", path: "a.go", mode: "write", agent: "codex" })]);
+  assert.doesNotThrow(() => owner({ type: "claim", path: "b.go", mode: "write", agent: "codex" }, local), "claims are local");
+  assert.throws(() => owner({ type: "task", taskId: "t", title: "x", agent: "codex" }, local), /local runtime/);
+  assert.throws(() => owner({ type: "handoff", path: "a.go", from: "codex", to: "claude" }, local), /local runtime/);
+  assert.doesNotThrow(() => owner({ type: "release", path: "a.go", agent: "codex" }, local), "a claim can always be released");
+});
+
+test("handoff moves a write claim between agents and clears the conflict", () => {
+  const msgs = [
+    msg({ type: "claim", path: "auth.go", mode: "write", agent: "codex" }),
+    msg({ type: "claim", path: "auth.go", mode: "write", agent: "claude" }),
+  ];
+  const before = deriveWorkflow(msgs);
+  assert.equal(before.conflicts.length, 1);
+  assert.throws(() => owner({ type: "handoff", path: "auth.go", from: "gemini", to: "claude" }, before), /no write claim/);
+  assert.throws(() => normalizeOp({ op: "handoff", path: "a.go", from: "x", to: "x" }), /different/);
+  const card = normalizeOp({ op: "handoff", path: "auth.go", from: "claude", to: "gemini", intent: "review it" });
+  owner(card, before);
+  const after = deriveWorkflow([...msgs, msg(card)]);
+  assert.deepEqual(after.conflicts, [{ path: "auth.go", agents: ["codex", "gemini"] }], "still two writers");
+  const second = normalizeOp({ op: "handoff", path: "auth.go", from: "gemini", to: "codex" });
+  owner(second, after);
+  assert.deepEqual(deriveWorkflow([...msgs, msg(card), msg(second)]).conflicts, [], "one writer left");
+  assert.equal(after.claims.find((c) => c.agent === "claude").status, "released");
+  assert.equal(after.claims.find((c) => c.agent === "gemini").handedFrom, "claude");
+});
+
+test("activity reflects shared state and labels build progress as simulated", () => {
+  const s = deriveWorkflow([
+    msg({ type: "claim", path: "a.go", mode: "write", agent: "codex" }),
+    msg({ type: "claim", path: "a.go", mode: "write", agent: "claude" }),
+    msg({ type: "task", taskId: "t_1", title: "Fix auth", agent: "codex" }),
+    msg({ type: "task_status", taskId: "t_1", status: "active" }),
+    msg({ type: "review", reviewId: "r_1", title: "PR", revision: "r1", author: "codex", reviewer: "owner" }),
+  ]);
+  const kinds = activity(s).map((a) => a.kind);
+  for (const k of ["execution", "conflict", "build", "review", "approval", "runtime"]) assert.ok(kinds.includes(k), k);
+  assert.match(activity(s).find((a) => a.kind === "build").detail, /simulated/);
 });
