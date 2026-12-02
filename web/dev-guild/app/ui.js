@@ -81,7 +81,6 @@ export default function App() {
   const [role, setRole] = useState("owner");
   const [ownerName, setOwnerName] = useState("Owner");
   const [inviteParam, setInviteParam] = useState("");
-  const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [guestName, setGuestName] = useState("");
   const [guestKind, setGuestKind] = useState("person");
@@ -384,7 +383,7 @@ export default function App() {
     event.preventDefault();
     setLoginError("");
     try {
-      const res = await api("/api/login", { method: "POST", body: JSON.stringify({ email, password: pass }) });
+      const res = await api("/api/login", { method: "POST", body: JSON.stringify({ pin: pass }) });
       setRole(res.role || "owner");
       setAuthed(true);
       setPass("");
@@ -784,9 +783,8 @@ export default function App() {
           <form onSubmit={signIn}>
             <img className="avatar-lg" alt="" src="/avatars/claude.webp" />
             <h1>Dev Guild</h1>
-            <p>Sign in with your email and password to open your group chat.</p>
-            <input autoFocus type="email" autoComplete="username" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email" />
-            <input type="password" autoComplete="current-password" placeholder="Password" value={pass} onChange={(e) => setPass(e.target.value)} aria-label="Password" />
+            <p>Enter your 6-digit PIN to open your group chat.</p>
+            <input autoFocus type="password" inputMode="numeric" pattern="[0-9]*" maxLength={6} autoComplete="one-time-code" placeholder="6-digit PIN" value={pass} onChange={(e) => setPass(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-label="PIN" />
             {loginError ? <div className="err">{loginError}</div> : null}
             <button type="submit">Open the guild</button>
           </form>

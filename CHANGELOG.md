@@ -14,14 +14,13 @@
   New API: `GET/POST /api/guild/workflow`. Settings adds dark/light/system
   theme, larger text, reduce motion and haptics (device-local).
 
-- **Supabase owner sign-in replaces passphrase and GitHub sign-in.** The
-  login screen takes an email and password, `/api/login` checks them with
-  Supabase Auth, and only confirmed emails on `GUILD_ALLOWED_EMAILS` get the
-  owner session. `/api/auth/github*` and `lib/githubAuth.js` are removed and
-  `/api/auth/methods` now reports `{"supabase": bool}`. `GUILD_OWNER_TOKEN`
-  stays as the server-side session key. Deployments must set `SUPABASE_URL`,
-  `SUPABASE_PUBLISHABLE_KEY` and `GUILD_ALLOWED_EMAILS` before upgrading, or
-  nobody can sign in.
+- **Six-digit PIN sign-in replaces email/password, passphrase and GitHub.**
+  `/api/login` takes `{pin}` and checks it against `GUILD_PIN_HASH` (scrypt,
+  peppered with `GUILD_OWNER_TOKEN`; the PIN itself is never stored). Wrong PINs
+  lock out with exponential backoff, per client and globally, and sign-in fails
+  closed when no hash is set. `/api/auth/methods` reports `{"pin": bool}`.
+  `GUILD_OWNER_TOKEN` stays as the session key and script bearer token.
+  Deployments must set `GUILD_PIN_HASH` before upgrading or nobody can sign in.
 
 - **v5 staging reference.** Adds the local SQLite staging package
   (`staging/`, 8 unit tests, mocked scanner and S3), a staging env

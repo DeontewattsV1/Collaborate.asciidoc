@@ -208,39 +208,56 @@ export function readInviteSessionIds(raw, token, { env, now = Date.now() } = {})
   return { sid: data._sid, exp: data.exp };
 }
 
-// Failed owner sign-ins are throttled per client and globally, so the owner
-// token can not be brute-forced. Successful sign-ins clear the client's count.
+// Failed PIN sign-ins lock out with exponential backoff, so a six-digit PIN
+// can not be brute-forced. After LOGIN_MAX_FAILURES consecutive wrong tries a
+// client is locked for LOGIN_BASE_LOCK_MS, doubling with every further miss
+// (capped at LOGIN_MAX_LOCK_MS). A global counter with a higher threshold stops
+// an attacker who rotates addresses. A correct PIN clears the client's count
+// but only shrinks, never resets, the global one. State is in memory: a
+// restart clears the lockouts but not the PIN.
 export const LOGIN_MAX_FAILURES = 5;
-export const LOGIN_GLOBAL_MAX_FAILURES = 50;
-export const LOGIN_WINDOW_MS = 15 * 60 * 1000;
-const loginFailures = globalThis.__guildLoginFailures || (globalThis.__guildLoginFailures = new Map());
+export const LOGIN_GLOBAL_MAX_FAILURES = 20;
+export const LOGIN_BASE_LOCK_MS = 30_000;
+export const LOGIN_MAX_LOCK_MS = 60 * 60 * 1000;
+const loginState = globalThis.__guildLoginState || (globalThis.__guildLoginState = new Map());
 
-function recentFailures(key, now) {
-  const hits = (loginFailures.get(key) || []).filter((t) => t > now - LOGIN_WINDOW_MS);
-  loginFailures.set(key, hits);
-  return hits;
+function lockFor(fails, threshold) {
+  if (fails < threshold) return 0;
+  return Math.min(LOGIN_BASE_LOCK_MS * 2 ** (fails - threshold), LOGIN_MAX_LOCK_MS);
+}
+
+function stateFor(key) {
+  let st = loginState.get(key);
+  if (!st) {
+    st = { fails: 0, until: 0 };
+    loginState.set(key, st);
+  }
+  return st;
 }
 
 export function loginRetryAfter(client, now = Date.now()) {
-  const mine = recentFailures(`ip:${client}`, now);
-  const all = recentFailures("all", now);
-  const blocked = mine.length >= LOGIN_MAX_FAILURES ? mine : all.length >= LOGIN_GLOBAL_MAX_FAILURES ? all : null;
-  if (!blocked) return 0;
-  return Math.max(1, Math.ceil((blocked[0] + LOGIN_WINDOW_MS - now) / 1000));
+  const until = Math.max(stateFor(`ip:${client}`).until, stateFor("all").until);
+  return until > now ? Math.max(1, Math.ceil((until - now) / 1000)) : 0;
 }
 
 export function recordLoginFailure(client, now = Date.now()) {
-  recentFailures(`ip:${client}`, now).push(now);
-  recentFailures("all", now).push(now);
-  if (loginFailures.size > 10_000) loginFailures.delete(loginFailures.keys().next().value);
+  for (const [key, threshold] of [[`ip:${client}`, LOGIN_MAX_FAILURES], ["all", LOGIN_GLOBAL_MAX_FAILURES]]) {
+    const st = stateFor(key);
+    st.fails += 1;
+    const lock = lockFor(st.fails, threshold);
+    if (lock) st.until = now + lock;
+  }
+  if (loginState.size > 10_000) loginState.delete(loginState.keys().next().value);
 }
 
 export function clearLoginFailures(client) {
-  loginFailures.delete(`ip:${client}`);
+  loginState.delete(`ip:${client}`);
+  const all = stateFor("all");
+  all.fails = Math.max(0, all.fails - 1);
 }
 
 export function resetLoginThrottleForTest() {
-  loginFailures.clear();
+  loginState.clear();
 }
 
 // IPv6 clients are throttled per /64: one host (or one privacy-extension
