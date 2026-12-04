@@ -66,7 +66,7 @@ test("approval binds to one revision and a new revision voids it", () => {
   s = deriveWorkflow(msgs);
   assert.equal(s.reviews[0].status, "invalidated");
   assert.equal(reviewBound(s.reviews[0]), false);
-  assert.equal(island(s).title, "Void");
+  assert.equal(island(s).title, "Approval void");
 });
 
 test("assertAllowed enforces roles, pause and current revision", () => {
@@ -192,4 +192,15 @@ test("activity reflects shared state and labels build progress as simulated", ()
   const kinds = activity(s).map((a) => a.kind);
   for (const k of ["execution", "conflict", "build", "review", "approval", "runtime"]) assert.ok(kinds.includes(k), k);
   assert.match(activity(s).find((a) => a.kind === "build").detail, /simulated/);
+});
+
+test("executionHold stops agents for pause, offline, read-only, agent access off and local runtime", async () => {
+  const { executionHold, DEFAULT_CONTROL } = await import("./workflow.js");
+  const base = { paused: false, control: { ...DEFAULT_CONTROL } };
+  assert.equal(executionHold(base), "");
+  assert.match(executionHold({ ...base, paused: true }), /pause/i);
+  assert.match(executionHold({ ...base, control: { ...DEFAULT_CONTROL, network: "offline" } }), /offline/i);
+  assert.match(executionHold({ ...base, control: { ...DEFAULT_CONTROL, readOnly: true } }), /read-only/i);
+  assert.match(executionHold({ ...base, control: { ...DEFAULT_CONTROL, agentAccess: false } }), /agent access/i);
+  assert.match(executionHold({ ...base, control: { ...DEFAULT_CONTROL, runtime: "local" } }), /local/i);
 });

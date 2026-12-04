@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./guildos.css";
 
 export const metadata = {
   title: "Dev Guild",

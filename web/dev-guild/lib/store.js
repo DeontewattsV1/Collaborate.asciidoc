@@ -547,7 +547,7 @@ export async function openDMThread(characterId, catalog, env) {
   return thread;
 }
 
-export async function appendLine({ threadId, from, text, kind = "message", reasoning = "", tool = "", task = "", assignee = "", card_status = "", files = [], catalog = [], senderName = "", secret = null, card = null, env }) {
+export async function appendLine({ threadId, from, text, kind = "message", reasoning = "", tool = "", task = "", assignee = "", card_status = "", files = [], catalog = [], senderName = "", secret = null, card = null, replyTo = null, refs = null, env }) {
   // Defense in depth: no raw credential is ever written to a transcript, even
   // one an agent echoes back. Routes redact before this point too.
   text = redactSecrets(String(text || "")).text;
@@ -589,6 +589,8 @@ export async function appendLine({ threadId, from, text, kind = "message", reaso
     files: files && files.length ? files : undefined,
     secret: secret || undefined,
     card: card || undefined,
+    replyTo: cleanReplyTo(replyTo),
+    refs: cleanRefs(refs),
   };
   if (durable) {
     const { seq: _seq, id: _id, thread: _thread, from: _from, kind: _kind, ...body } = msg;
@@ -609,6 +611,33 @@ export async function appendLine({ threadId, from, text, kind = "message", reaso
     saveState(state);
   }
   return msg;
+}
+
+// cleanReplyTo keeps only a short, redacted quote of the message replied to.
+export function cleanReplyTo(input) {
+  if (!input || typeof input !== "object") return undefined;
+  const id = String(input.id || "");
+  if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) return undefined;
+  const name = String(input.name || "").replace(/\s+/g, " ").trim().slice(0, 60);
+  const text = redactSecrets(String(input.text || "")).text.replace(/\s+/g, " ").trim().slice(0, 140);
+  return { id, name, text };
+}
+
+// cleanRefs keeps up to three repository references (task, claim, review,
+// diff, evidence, audit) attached to a message. They point at workflow state;
+// they carry no file contents.
+const REF_TYPES = new Set(["task", "claim", "review", "diff", "evidence", "audit"]);
+export function cleanRefs(input) {
+  if (!Array.isArray(input)) return undefined;
+  const out = [];
+  for (const r of input.slice(0, 3)) {
+    if (!r || typeof r !== "object" || !REF_TYPES.has(r.type)) continue;
+    const id = String(r.id || "");
+    if (!/^[A-Za-z0-9_.:-]{1,80}$/.test(id)) continue;
+    const clip = (v, n) => redactSecrets(String(v || "")).text.replace(/\s+/g, " ").trim().slice(0, n);
+    out.push({ type: r.type, id, title: clip(r.title, 120), detail: clip(r.detail, 80) });
+  }
+  return out.length ? out : undefined;
 }
 
 // addReaction toggles one emoji for one actor. Reaction state is keyed by

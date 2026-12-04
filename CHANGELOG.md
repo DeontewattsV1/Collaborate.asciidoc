@@ -1,5 +1,24 @@
 ## Unreleased
 
+- **GuildOS presentation layer.** After sign-in the app opens on a Home
+  Screen: immersive wallpaper, a four-column grid of original full-colour
+  icons, widget summaries, app search, notification badges and a translucent
+  four-app dock (Messages, Agents, Repositories, Settings). New apps: Agents
+  (humans, independent agents, API agents and simulated personas, with
+  expandable profiles), Repositories (read-only reference plus the paths in
+  play) and a Runtime Inspector (architecture graph, node details,
+  local/hybrid/cloud policy, event history; latency is labelled simulated).
+  The Guild Island is an expandable live-activity pill built only from shared
+  workflow state. Control Center has large controls for simulated network,
+  agent access, runtime, sync, read-only and emergency pause, and these are
+  enforced on the server: while offline, paused, read-only, agent access off
+  or local, workflow actions get 423 and the chat route saves the human
+  message but runs no agent. Human merge stays mandatory. Messages gains
+  replies, a context menu (reactions, Reply, Copy), delivery states with
+  retry, participant-type labels and interactive repository attachments
+  (tasks, file claims, reviews, revision diffs, review evidence, audit events)
+  that open the owning app. Workflow cards in chat are tappable too.
+
 - **iPhone shell and Guild apps.** The Dev Guild web app now behaves like an
   iPhone app: a glass bottom tab bar (Messages, Contacts, Guild, Settings),
   large titles that collapse on scroll, slide-up sheets, press states,

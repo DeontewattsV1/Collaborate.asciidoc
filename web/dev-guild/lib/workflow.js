@@ -294,7 +294,7 @@ export function island(state) {
   const pending = state.reviews.find((r) => r.status === "pending");
   if (pending) return { title: "Review", detail: pending.currentRevision, body: `Revision ${pending.currentRevision} is waiting. Approving it will not merge.`, app: "reviews", tone: "blue" };
   const voided = state.reviews.find((r) => r.status === "invalidated");
-  if (voided) return { title: "Void", detail: voided.currentRevision, body: `Approval of ${voided.approvedRevision} does not match ${voided.currentRevision}.`, app: "reviews", tone: "red" };
+  if (voided) return { title: "Approval void", detail: voided.currentRevision, body: `Approval of ${voided.approvedRevision} does not match ${voided.currentRevision}.`, app: "reviews", tone: "red" };
   const active = state.tasks.filter((t) => t.status === "active").length;
   if (active) return { title: "Tasks", detail: `${active} active`, body: `${active} task${active === 1 ? "" : "s"} in progress.`, app: "tasks", tone: "green" };
   return { title: "Guild", detail: "Quiet", body: "No conflict or review is waiting.", app: "home", tone: "gray" };
@@ -372,6 +372,20 @@ export function filesFrom(messages = []) {
     for (const name of m && Array.isArray(m.files) ? m.files : []) out.push({ name: String(name), from: m.from, sender: m.name || m.from, at: m.time, messageId: m.id });
   }
   return out.reverse();
+}
+
+// executionHold says why agents may not run right now, or "" when they may.
+// The chat route uses it so that offline, paused, read-only, agent-access-off
+// and local-runtime states really stop agent replies, not just restyle them.
+// The human's own message is still saved; only agent execution is held.
+export function executionHold(state) {
+  const ctl = (state && state.control) || DEFAULT_CONTROL;
+  if (state && state.paused) return "Emergency pause is on, so agents are held.";
+  if (ctl.network === "offline") return "The workspace is offline (simulated), so agents are held.";
+  if (ctl.readOnly) return "Read-only mode is on, so agents are held.";
+  if (ctl.agentAccess === false) return "Agent access is off, so agents are held.";
+  if (ctl.runtime === "local") return "Local runtime has no agent execution; choose Cloud or Hybrid in Control Center.";
+  return "";
 }
 
 // activity lists what the Guild Island shows, derived only from shared state.

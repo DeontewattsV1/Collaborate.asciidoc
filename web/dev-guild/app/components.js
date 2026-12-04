@@ -92,7 +92,7 @@ export function PhoneFrame({ children }) {
   );
 }
 
-export function ProfileSheet({ profile, demoMode, groupMemberSet, onClose, onOpenDM, onToggleMember }) {
+export function ProfileSheet({ badge, profile, demoMode, groupMemberSet, onClose, onOpenDM, onToggleMember }) {
   if (!profile || !profile.kind) return null;
   return (
     <div className="sheet" onClick={onClose}>
@@ -108,6 +108,7 @@ export function ProfileSheet({ profile, demoMode, groupMemberSet, onClose, onOpe
               ? profile.role
               : `${profile.section || profile.kind} · ${profile.role}`}
           </p>
+          {badge}
           {profile.isPersona ? (
             <span className="badge persona">Persona voiced by Free Gemini · Not the official product</span>
           ) : null}

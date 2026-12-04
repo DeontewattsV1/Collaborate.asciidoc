@@ -37,6 +37,7 @@ import {
   validateHandoff,
 } from "../../../../lib/models.js";
 import { languageModel } from "../../../../lib/providers.js";
+import { deriveWorkflow, executionHold } from "../../../../lib/workflow.js";
 import {
   appendLine,
   buildCatalog,
@@ -263,6 +264,8 @@ export async function POST(request) {
         text: text || "Sent an attachment.",
         files,
         catalog,
+        replyTo: body.replyTo,
+        refs: body.refs,
       });
   if (!demo) {
     await mirrorVm(token, "POST", `/v1/threads/${threadId}/messages`, {
@@ -272,12 +275,23 @@ export async function POST(request) {
     });
   }
 
+  // Control Center states are enforced here too: when execution is held the
+  // human message is saved but no agent runs (see executionHold). Controls
+  // are workspace-wide, so they are read from the shared guild thread.
+  const hold = demo ? "" : executionHold(deriveWorkflow(await getMessages("guild", 0)));
+
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
       const send = (event, data) => controller.enqueue(encoder.encode(encode(event, data)));
       try {
         if (ownerMessage) send("message", { message: ownerMessage });
+        if (hold) {
+          send("held", { reason: hold });
+          send("done", { via: "held", messages: [] });
+          controller.close();
+          return;
+        }
 
         const known = new Set(catalog.map((c) => c.id));
         const activeIds = new Set(catalog.filter((c) => c.online).map((c) => c.id));
