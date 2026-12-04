@@ -47,7 +47,7 @@ function safeEqual(aStr, bStr) {
 //   not-before time. Both are kept in GUILD_SESSION_FILE (on Fly, the /data
 //   volume) so revocations survive restarts.
 // Pre-v2 cookies (a bare HMAC that never expired) are no longer accepted;
-// the owner just signs in again with Supabase.
+// the owner just signs in again with the PIN.
 export const OWNER_SESSION_SECONDS = 14 * 24 * 3600;
 export const INVITE_SESSION_SECONDS = 30 * 24 * 3600;
 const OWNER_PURPOSE = "dev-guild-owner-session-v2";
