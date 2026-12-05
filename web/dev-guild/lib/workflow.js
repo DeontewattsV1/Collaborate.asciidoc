@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
 // Guild workflow: claims, tasks, reviews, emergency pause and a hash-chained
 // audit view, ported from the "Dev Guild iOS" concept and adapted to the real
@@ -65,7 +65,11 @@ function cleanRev(value) {
   return rev;
 }
 
-function newId(prefix, rand = Math.random) {
+function secureRand() {
+  return randomBytes(4).readUInt32BE(0) / 0x100000000;
+}
+
+function newId(prefix, rand = secureRand) {
   return `${prefix}_${Date.now().toString(36)}${rand().toString(36).slice(2, 6)}`;
 }
 
