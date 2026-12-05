@@ -57,8 +57,7 @@ Env vars (names only; set in the Vercel project, never commit values):
 | `DATABASE_URL` | Supabase **transaction** pooler URI (port 6543, `sslmode=require`) |
 | `SECRETS_MASTER_KEY` | Secret vault master key. Verify and sync stay off |
 | `GUILD_OWNER_TOKEN` | Server-side key that seals sessions and signs invite codes. Required; nobody types it |
-| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Supabase Auth project used for owner sign-in |
-| `GUILD_ALLOWED_EMAILS` | Comma-separated confirmed Supabase emails allowed to sign in (case-insensitive). Empty denies everyone |
+| `GUILD_PIN_HASH` | Owner PIN hash (`scrypt1:...`), from `scripts/hash-pin.mjs`. Empty denies everyone |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Free Gemini key |
 | `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Private bucket `collaborate-staging`. Uploads stay fail-closed |
 | `NODE_EXTRA_CA_CERTS` | Optional on Vercel; the app already loads the bundled CA |
@@ -66,15 +65,15 @@ Env vars (names only; set in the Vercel project, never commit values):
 
 `SECRETS_VERIFY` and `SECRETS_SYNC_APPLY` stay unset (off).
 
-## Supabase sign-in
+## PIN sign-in
 
-Owner sign-in uses Supabase Auth (email and password). Create the user in the
-Supabase dashboard (Authentication, Users) with a confirmed email, then set
-`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `GUILD_ALLOWED_EMAILS` on the
-host. The server checks the password with Supabase, requires a confirmed
-email on the allowlist, and creates the owner session. A Supabase account
-that is not on the allowlist never gets in, so Supabase sign-ups may stay
-open. Add the host to the project's Authentication, URL Configuration,
-Redirect URLs if you later enable magic links or password resets. Until all
-three variables are set nobody can sign in, and `GET /api/auth/methods`
-reports `{"supabase": false}`.
+Owner sign-in is a six-digit PIN. Run
+`GUILD_OWNER_TOKEN=<your token> node web/dev-guild/scripts/hash-pin.mjs < pin.txt`
+(the PIN is read from stdin, so it stays out of shell history) and set the
+printed value as `GUILD_PIN_HASH`. Only that salted scrypt hash lives on the
+host. The app applies exponential backoff after wrong PIN attempts, but on
+Vercel this must be treated as best-effort unless counters are stored in shared
+storage (for example Postgres or Redis) and keyed only from platform-trusted
+client IP headers. Do not treat in-memory limits as a hard global cap on guesses.
+Consider requiring a longer secret than six digits. Until `GUILD_PIN_HASH` is
+set nobody can sign in, and `GET /api/auth/methods` reports `{"pin": false}`.

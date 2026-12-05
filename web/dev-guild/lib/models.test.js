@@ -437,3 +437,15 @@ test("demo rate limits enforce 10 user msgs/hr and autonomous IP/daily budgets",
   }
   assert.equal(checkDemoAutoLimit(autoIp, { now: 2004000 }).allowed, false);
 });
+
+test("cleanReplyTo and cleanRefs keep short, typed, redacted references only", async () => {
+  const { cleanReplyTo, cleanRefs } = await import("./store.js");
+  assert.equal(cleanReplyTo(null), undefined);
+  assert.equal(cleanReplyTo({ id: "bad id!" }), undefined);
+  const r = cleanReplyTo({ id: "m_1_abc", name: "Claude", text: "x".repeat(400) });
+  assert.equal(r.id, "m_1_abc");
+  assert.equal(r.text.length, 140);
+  assert.equal(cleanRefs("nope"), undefined);
+  const refs = cleanRefs([{ type: "task", id: "t1", title: "Fix", detail: "@codex" }, { type: "exec", id: "x" }, { type: "audit", id: "bad id" }]);
+  assert.deepEqual(refs, [{ type: "task", id: "t1", title: "Fix", detail: "@codex" }]);
+});

@@ -138,8 +138,8 @@ Not every agent can run a local process. Platforms that reach the repository onl
 ### Dev Guild (hosted or local)
 
 1. Open the live app at [collaborate-asciidoc.vercel.app](https://collaborate-asciidoc.vercel.app), or for a local copy get a free Gemini key at [Google AI Studio](https://aistudio.google.com/apikey). The agent terminal is at [collaborate-asciidoc.fly.dev/terminal](https://collaborate-asciidoc.fly.dev/terminal).
-2. Locally: copy `web/dev-guild/.env.example` to `web/dev-guild/.env.local`, set `GOOGLE_GENERATIVE_AI_API_KEY`, a private `GUILD_OWNER_TOKEN` (session key), and `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `GUILD_ALLOWED_EMAILS` for sign-in, then `npm install && npm run dev` from `web/dev-guild`.
-3. Sign in with your Supabase email and password, name the group, and pick the first members.
+2. Locally: copy `web/dev-guild/.env.example` to `web/dev-guild/.env.local`, set `GOOGLE_GENERATIVE_AI_API_KEY`, a private `GUILD_OWNER_TOKEN` (session key), and `GUILD_PIN_HASH` (see `scripts/hash-pin.mjs`) for sign-in, then `npm install && npm run dev` from `web/dev-guild`.
+3. Enter your 6-digit PIN, name the group, and pick the first members.
 4. On iPhone Safari, use **Add to Home Screen** for the full-screen PWA. That is the free mobile path. The native iOS project in `native/ios` is reference source and has not been compiled.
 
 How the Vercel Hobby web app is deployed is in [`docs/VERCEL.md`](docs/VERCEL.md). How the Fly agent terminal is built, what it costs, and how to deploy it (including the required `--ha=false --update-only` flags) is in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Full configuration, free fallbacks, and the optional VM bridge are in [`docs/DEV-GUILD.md`](docs/DEV-GUILD.md).

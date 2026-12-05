@@ -465,16 +465,25 @@ function Toggle({ label, checked, onChange }) {
   );
 }
 
-// Chat rendering for workflow cards.
-export function WorkflowCard({ m }) {
+// Chat rendering for workflow cards: interactive repository attachments.
+// Tapping one opens the app that owns that piece of shared state.
+const CARD_META = {
+  claim: ["File claim", "orange", "claims"], release: ["Claim released", "gray", "claims"], handoff: ["Handoff", "orange", "claims"],
+  task: ["Task", "green", "tasks"], task_status: ["Task update", "green", "tasks"],
+  review: ["Pull request review", "blue", "reviews"], revision: ["Revision diff", "blue", "reviews"],
+  approve: ["Approval evidence", "green", "reviews"], reject: ["Review evidence", "red", "reviews"],
+  pause: ["Emergency pause", "orange", "runtime"], control: ["Control Center", "gray", "runtime"],
+};
+
+export function WorkflowCard({ m, onOpen }) {
   const c = m.card || {};
-  const label = { claim: "Claim", release: "Release", task: "Task", task_status: "Task update", review: "Review", revision: "Revision", approve: "Approved", reject: "Rejected", pause: c.on ? "Paused" : "Resumed" }[c.type] || "Update";
-  const tone = { claim: "orange", release: "gray", task: "green", task_status: "green", review: "blue", revision: "blue", approve: "green", reject: "red", pause: "orange" }[c.type] || "gray";
+  const [label0, tone, app] = CARD_META[c.type] || ["Update", "gray", "audit"];
+  const label = c.type === "pause" ? (c.on ? "Paused" : "Resumed") : label0;
   return (
-    <article className={`task-card wf-card tone-border-${tone}`}>
-      <h3>{label}</h3>
+    <button type="button" className={`task-card wf-card tone-border-${tone}`} onClick={() => onOpen && onOpen(app)} aria-label={`${label}: ${m.text}. Open ${app}`}>
+      <h3>{label}{c.revision ? <span className="wf-rev">{c.revision}</span> : null}</h3>
       <p>{m.text}</p>
-      <p className="meta">{m.name || m.from} · {timeLabel(m.time)}</p>
-    </article>
+      <p className="meta">{m.name || m.from} · {timeLabel(m.time)} · Open {app[0].toUpperCase() + app.slice(1)} ›</p>
+    </button>
   );
 }

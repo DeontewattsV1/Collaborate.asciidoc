@@ -1,5 +1,24 @@
 ## Unreleased
 
+- **GuildOS presentation layer.** After sign-in the app opens on a Home
+  Screen: immersive wallpaper, a four-column grid of original full-colour
+  icons, widget summaries, app search, notification badges and a translucent
+  four-app dock (Messages, Agents, Repositories, Settings). New apps: Agents
+  (humans, independent agents, API agents and simulated personas, with
+  expandable profiles), Repositories (read-only reference plus the paths in
+  play) and a Runtime Inspector (architecture graph, node details,
+  local/hybrid/cloud policy, event history; latency is labelled simulated).
+  The Guild Island is an expandable live-activity pill built only from shared
+  workflow state. Control Center has large controls for simulated network,
+  agent access, runtime, sync, read-only and emergency pause, and these are
+  enforced on the server: while offline, paused, read-only, agent access off
+  or local, workflow actions get 423 and the chat route saves the human
+  message but runs no agent. Human merge stays mandatory. Messages gains
+  replies, a context menu (reactions, Reply, Copy), delivery states with
+  retry, participant-type labels and interactive repository attachments
+  (tasks, file claims, reviews, revision diffs, review evidence, audit events)
+  that open the owning app. Workflow cards in chat are tappable too.
+
 - **iPhone shell and Guild apps.** The Dev Guild web app now behaves like an
   iPhone app: a glass bottom tab bar (Messages, Contacts, Guild, Settings),
   large titles that collapse on scroll, slide-up sheets, press states,
@@ -14,14 +33,13 @@
   New API: `GET/POST /api/guild/workflow`. Settings adds dark/light/system
   theme, larger text, reduce motion and haptics (device-local).
 
-- **Supabase owner sign-in replaces passphrase and GitHub sign-in.** The
-  login screen takes an email and password, `/api/login` checks them with
-  Supabase Auth, and only confirmed emails on `GUILD_ALLOWED_EMAILS` get the
-  owner session. `/api/auth/github*` and `lib/githubAuth.js` are removed and
-  `/api/auth/methods` now reports `{"supabase": bool}`. `GUILD_OWNER_TOKEN`
-  stays as the server-side session key. Deployments must set `SUPABASE_URL`,
-  `SUPABASE_PUBLISHABLE_KEY` and `GUILD_ALLOWED_EMAILS` before upgrading, or
-  nobody can sign in.
+- **Six-digit PIN sign-in replaces email/password, passphrase and GitHub.**
+  `/api/login` takes `{pin}` and checks it against `GUILD_PIN_HASH` (scrypt,
+  peppered with `GUILD_OWNER_TOKEN`; the PIN itself is never stored). Wrong PINs
+  lock out with exponential backoff, per client and globally, and sign-in fails
+  closed when no hash is set. `/api/auth/methods` reports `{"pin": bool}`.
+  `GUILD_OWNER_TOKEN` stays as the session key and script bearer token.
+  Deployments must set `GUILD_PIN_HASH` before upgrading or nobody can sign in.
 
 - **v5 staging reference.** Adds the local SQLite staging package
   (`staging/`, 8 unit tests, mocked scanner and S3), a staging env

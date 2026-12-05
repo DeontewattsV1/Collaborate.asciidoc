@@ -7,6 +7,7 @@ import { appendLine, getMessages } from "../../../../lib/store.js";
 import { viewerIdFromAuth } from "../../../../lib/social.js";
 import {
   assertAllowed,
+  activity,
   auditChain,
   deriveWorkflow,
   filesFrom,
@@ -37,7 +38,7 @@ function threadFor(auth, raw) {
 async function snapshot(thread, auth) {
   const messages = isDemoMode() ? [] : await getMessages(thread, 0, undefined, viewerIdFromAuth(auth));
   const state = deriveWorkflow(messages);
-  return { thread, role: auth.role, ...state, island: island(state), audit: auditChain(messages, { limit: 100 }), files: filesFrom(messages) };
+  return { thread, role: auth.role, ...state, island: island(state), activity: activity(state), audit: auditChain(messages, { limit: 100 }), files: filesFrom(messages) };
 }
 
 // GET /api/guild/workflow?thread=guild — claims, tasks, reviews, pause,
