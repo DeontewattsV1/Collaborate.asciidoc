@@ -71,7 +71,9 @@ Owner sign-in is a six-digit PIN. Run
 `GUILD_OWNER_TOKEN=<your token> node web/dev-guild/scripts/hash-pin.mjs < pin.txt`
 (the PIN is read from stdin, so it stays out of shell history) and set the
 printed value as `GUILD_PIN_HASH`. Only that salted scrypt hash lives on the
-host. Five wrong PINs lock a client out for 30 seconds, doubling with each
-further miss up to one hour, and a global limit stops address rotation. Until
-`GUILD_PIN_HASH` is set nobody can sign in, and `GET /api/auth/methods`
-reports `{"pin": false}`.
+host. The app applies exponential backoff after wrong PIN attempts, but on
+Vercel this must be treated as best-effort unless counters are stored in shared
+storage (for example Postgres or Redis) and keyed only from platform-trusted
+client IP headers. Do not treat in-memory limits as a hard global cap on guesses.
+Consider requiring a longer secret than six digits. Until `GUILD_PIN_HASH` is
+set nobody can sign in, and `GET /api/auth/methods` reports `{"pin": false}`.
