@@ -101,7 +101,7 @@ SVG text falls back to Georgia, the system sans-serif, and the system monospace 
 
 The **Dev Tools Avatar Contact Card** is the avatar's lifeline: one place that names the avatar, shows how to activate model-backed replies, and lists the Dev Tools MCP tools and API schemas. The machine-readable card is [`assets/brand/dev-tools-avatar.contact.json`](dev-tools-avatar.contact.json). It is a descriptive reference and contains no secrets. Inside the app, the same Lifeline is shown on every avatar contact card from `web/dev-guild/data/lifeline.json`, which is generated from this card.
 
-**Lifeline: activate with a model API key only.** The Dev Guild chat replies through a model provider, so one supported model key on the server is all that model-backed replies need:
+**Lifeline: activate with a model API key.** Model-backed replies also need `GUILD_OWNER_TOKEN` (or `GUILD_ACCESS_CODE`) to seal sessions; without it the server returns 503. The Dev Guild chat replies through a model provider, so one supported model key on the server plus that session key is needed:
 
 | Setting | Provider | Role |
 |---|---|---|
