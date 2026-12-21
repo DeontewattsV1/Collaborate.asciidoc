@@ -109,6 +109,10 @@ export default function App() {
   const [hits, setHits] = useState(null);
   const [profile, setProfile] = useState(null);
   const [composing, setComposing] = useState(false);
+  const [composeQuery, setComposeQuery] = useState("");
+  const [msgFilterOpen, setMsgFilterOpen] = useState(false);
+  const [msgQuery, setMsgQuery] = useState("");
+  const [msgKindFilter, setMsgKindFilter] = useState("all");
   const [error, setError] = useState("");
   const [secretDraft, setSecretDraft] = useState(null);
   const [reactionFor, setReactionFor] = useState(null);
@@ -171,7 +175,7 @@ export default function App() {
 
   const groupMemberSet = useMemo(() => new Set((guildThread && guildThread.members) || []), [guildThread]);
   // Workflow and Control Center state is workspace-wide: always the guild thread.
-  const wf = useWorkflow("guild", authed && !demoMode);
+  const wf = useWorkflow("guild", authed, demoMode);
   const wfRefresh = wf.refresh;
   useEffect(() => { if (mobileList) wfRefresh(); }, [mobileList, sidebarTab, openApp, wfRefresh]);
   const workflowAgents = useMemo(() => {
@@ -551,7 +555,20 @@ export default function App() {
   }
 
   async function openDM(id) {
-    const thread = await api("/api/guild/v1/threads", { method: "POST", body: JSON.stringify({ with: id }) });
+    let thread;
+    try {
+      thread = await api("/api/guild/v1/threads", { method: "POST", body: JSON.stringify({ with: id }) });
+    } catch {
+      const target = byId[id];
+      thread = {
+        id: `dm-${id}`,
+        title: (target && target.name) || id,
+        group: false,
+        members: ["owner", id],
+        last: "",
+        last_at: new Date().toISOString(),
+      };
+    }
     if (demoMode) {
       setThreads((prev) => (prev.some((t) => t.id === thread.id) ? prev : [...prev, thread]));
       setMessages([]);
@@ -560,6 +577,7 @@ export default function App() {
     }
     setActive(thread.id);
     setComposing(false);
+    setComposeQuery("");
     setSidebarTab("chats");
     setMobileList(false);
     setProfile(null);
@@ -900,10 +918,21 @@ export default function App() {
                 </button>
                 {sidebarTab === "chats" || sidebarTab === "contacts" ? (
                   <>
+                    {sidebarTab === "chats" ? (
+                      <button
+                        type="button"
+                        className="ios-icon-btn"
+                        onClick={() => { setComposing(false); setMsgFilterOpen((v) => !v); }}
+                        aria-label="Filter messages"
+                        aria-pressed={msgFilterOpen}
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M3 6h18M7 12h10M11 18h2" /></svg>
+                      </button>
+                    ) : null}
                     {!demoMode && role === "owner" ? (
                       <button type="button" className="ios-icon-btn" onClick={() => openGroupSheet("custom")} aria-label="Add custom agent">+</button>
                     ) : null}
-                    <button type="button" className="ios-icon-btn" onClick={() => { setSidebarTab("chats"); setComposing(!composing); }} aria-label="New message">✎</button>
+                    <button type="button" className="ios-icon-btn" onClick={() => { setSidebarTab("chats"); setMsgFilterOpen(false); setComposing(!composing); }} aria-label="New message" aria-pressed={composing}>✎</button>
                   </>
                 ) : null}
               </div>
@@ -915,9 +944,25 @@ export default function App() {
 
           {composing ? (
             <div className="list-scroll" onScroll={onListScroll}>
-              <div className="ios-section-title"><span>New 1:1 Message</span></div>
+              <div className="ios-search-wrap" style={{ paddingTop: 6 }}>
+                <div className="ios-search-box">
+                  <span aria-hidden="true">🔍</span>
+                  <input
+                    type="search"
+                    placeholder={`Start 1:1 chat with ${characters.length} agents & tools...`}
+                    aria-label="Search contacts to message"
+                    value={composeQuery}
+                    onChange={(e) => setComposeQuery(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="ios-section-title"><span>New 1:1 Message</span><button type="button" className="ios-text-btn" onClick={() => { setComposing(false); setComposeQuery(""); }}>Cancel</button></div>
               <div className="ios-inset-card" style={{ margin: "0 12px" }}>
-                {characters.slice(0, 60).map((c) => (
+                {characters.filter((c) => {
+                  const q = composeQuery.trim().toLowerCase();
+                  if (!q) return true;
+                  return c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || (c.section || "").toLowerCase().includes(q) || (c.role || "").toLowerCase().includes(q);
+                }).slice(0, 80).map((c) => (
                   <button type="button" className="chat-row" key={c.id} onClick={() => openDM(c.id)}>
                     <Avatar avatar={c.avatar} emoji={c.emoji} color={c.color} name={c.name} />
                     <div className="chat-row-body">
@@ -934,7 +979,7 @@ export default function App() {
           ) : sidebarTab === "apps" ? (
             <div className="list-scroll app-scroll" onScroll={onListScroll}>
               {wf.error ? <div className="err-banner">{wf.error}</div> : null}
-              {demoMode ? <p className="ios-empty">Guild apps are off in the public demo. Sign in to your own guild to use claims, tasks and reviews.</p> : null}
+              {demoMode ? <div className="demo-sandbox-pill">Public Demo · Interactive local sandbox</div> : null}
               {!openApp ? (
                 <AppsHome
                   onOpen={openGuildApp}
@@ -947,20 +992,20 @@ export default function App() {
                     files: wf.state.files.length,
                   } : {}}
                 />
-              ) : openApp === "claims" ? <ClaimsApp wf={wf} agents={workflowAgents} readOnly={demoMode} />
-                : openApp === "tasks" ? <TasksApp wf={wf} agents={workflowAgents} readOnly={demoMode} />
-                : openApp === "reviews" ? <ReviewsApp wf={wf} agents={workflowAgents} role={role} readOnly={demoMode} />
+              ) : openApp === "claims" ? <ClaimsApp wf={wf} agents={workflowAgents} readOnly={Boolean(wf.state && wf.state.control && wf.state.control.readOnly)} />
+                : openApp === "tasks" ? <TasksApp wf={wf} agents={workflowAgents} readOnly={Boolean(wf.state && wf.state.control && wf.state.control.readOnly)} />
+                : openApp === "reviews" ? <ReviewsApp wf={wf} agents={workflowAgents} role={demoMode ? "owner" : role} readOnly={Boolean(wf.state && wf.state.control && wf.state.control.readOnly)} />
                 : openApp === "audit" ? <AuditApp wf={wf} />
                 : openApp === "files" ? <FilesApp wf={wf} uploadsNote="Uploads are scanned and fail closed: if the scanner or storage is down, nothing is stored." />
                 : openApp === "runtime" ? <><RuntimeInspector wf={wf} role={role} /><RuntimeApp wf={wf} role={role} /></>
                 : openApp === "agents" ? <AgentsApp characters={characters} groupMemberSet={groupMemberSet} wfState={wf.state} onDM={openDM} onProfile={setProfile} />
                 : openApp === "repositories" ? <RepositoriesApp wfState={wf.state} onOpen={openGuildApp} />
-                : openApp === "terminal" ? <TerminalApp />
+                : openApp === "terminal" ? <TerminalApp wf={wf} />
                 : null}
             </div>
           ) : sidebarTab === "settings" ? (
             <div className="list-scroll app-scroll" onScroll={onListScroll}>
-              <SettingsApp appearance={appearance} setAppearance={setAppearance} onSignOut={demoMode ? null : signOut} role={role} ownerName={effectiveOwnerName} />
+              <SettingsApp appearance={appearance} setAppearance={setAppearance} onSignOut={demoMode ? null : signOut} role={role} ownerName={effectiveOwnerName} demoMode={demoMode} onResetDemo={wf.resetDemo} />
             </div>
           ) : sidebarTab === "contacts" ? (
             <>
@@ -1052,7 +1097,36 @@ export default function App() {
             </>
           ) : (
             <div className="list-scroll" onScroll={onListScroll}>
-              {threads.map((t) => {
+              {msgFilterOpen ? (
+                <div>
+                  <div className="ios-search-wrap" style={{ paddingTop: 4 }}>
+                    <div className="ios-search-box">
+                      <span aria-hidden="true">🔍</span>
+                      <input
+                        type="search"
+                        placeholder="Filter threads..."
+                        aria-label="Filter messages"
+                        value={msgQuery}
+                        onChange={(e) => setMsgQuery(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <div className="msg-filter-bar">
+                    {[["all", "All"], ["groups", "Groups"], ["direct", "Direct"]].map(([k, lbl]) => (
+                      <button key={k} type="button" className={msgKindFilter === k ? "section-pill active" : "section-pill"} onClick={() => setMsgKindFilter(k)}>
+                        {lbl}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              {threads.filter((t) => {
+                if (msgKindFilter === "groups" && !t.group) return false;
+                if (msgKindFilter === "direct" && t.group) return false;
+                const q = msgQuery.trim().toLowerCase();
+                if (!q) return true;
+                return (t.title || "").toLowerCase().includes(q) || (t.last || "").toLowerCase().includes(q);
+              }).map((t) => {
                 const faceId = (t.members || []).find((id) => id !== "owner") || "claude";
                 const faceChar = byId[faceId];
                 return (

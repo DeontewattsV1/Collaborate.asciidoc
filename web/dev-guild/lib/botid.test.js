@@ -71,9 +71,15 @@ test("every route that calls the BotID guard is in the client protect list", () 
   assert.ok(guarded.length >= 8, `expected guarded routes, found ${guarded.length}`);
   for (const file of guarded) {
     const rel = path.relative(path.join(appDir), path.dirname(file)).split(path.sep);
-    const routePath = "/" + rel.map((seg) => (seg.startsWith("[") ? "sample" : seg)).join("/");
-    const covered = BOTID_PROTECTED_ROUTES.some((r) => r.method === "POST" && clientMatches(routePath, r.path));
-    assert.ok(covered, `${routePath} calls rejectBot but is not covered by BOTID_PROTECTED_ROUTES`);
+    // Catch-all app/api/guild/[...path] proxies /api/guild/v1/* routes (not arbitrary /api/guild/sample).
+    const isGuildProxy = rel.join("/") === "api/guild/[...path]";
+    const samplePaths = isGuildProxy
+      ? ["/api/guild/v1/threads", "/api/guild/v1/group", "/api/guild/v1/threads/sample/messages"]
+      : ["/" + rel.map((seg) => (seg.startsWith("[") ? "sample" : seg)).join("/")];
+    for (const routePath of samplePaths) {
+      const covered = BOTID_PROTECTED_ROUTES.some((r) => r.method === "POST" && clientMatches(routePath, r.path));
+      assert.ok(covered, `${routePath} calls rejectBot but is not covered by BOTID_PROTECTED_ROUTES`);
+    }
   }
 });
 

@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import { getGroupName, getOwnerName } from "./auth.js";
 import { BUILTIN_CAST, statusFor, systemPromptFor } from "./cast.js";
 import { DEMO_AGENT_IDS, isDemoMode } from "./demo.js";
-import { directoryCharacters } from "./directory.js";
+import { brandSheetCharacters, directoryCharacters } from "./directory.js";
 import { isReaction, summarizeReactions, viewerIdFromAuth } from "./social.js";
 import { StoreConflictError } from "./roomStore/errors.js";
 import { postgresStore } from "./roomStore/postgresStore.js";
@@ -317,19 +317,30 @@ export async function buildCatalog({ env, customAgents, vmCharacters, includeSec
   const sourceEnv = env || process.env;
   if (isDemoMode(sourceEnv)) {
     const demoSet = new Set(DEMO_AGENT_IDS);
-    const demoRaw = BUILTIN_CAST.filter((c) => demoSet.has(c.id));
+    const demoPeers = BUILTIN_CAST.filter((c) => demoSet.has(c.id));
+    const dirEntries = includeDirectory ? [...directoryCharacters(sourceEnv), ...brandSheetCharacters(sourceEnv)] : [];
+    const allRaw = [...BUILTIN_CAST, ...dirEntries];
     const room = groupTitle || getGroupName(sourceEnv) || "Dev Guild Demo";
-    return demoRaw.map((c) => {
+    return allRaw.map((c) => {
+      if (c.kind === "directory") {
+        return {
+          ...c,
+          demoGroup: false,
+          system: `${systemPromptFor(c, demoPeers, room)}
+Keep replies brief (1-3 short sentences) in this public demo.`,
+        };
+      }
       const st = statusFor(c, sourceEnv);
       return {
         ...c,
+        demoGroup: demoSet.has(c.id),
         online: st.online,
         statusLabel: st.online ? "active" : st.statusLabel,
         note: st.note,
-        needsKey: false,
-        envVar: "",
+        needsKey: Boolean(st.needsKey),
+        envVar: st.envVar || c.requiredEnv || "",
         hasKey: false,
-        system: `${systemPromptFor(c, demoRaw, room)}
+        system: `${systemPromptFor(c, demoPeers, room)}
 Keep replies brief (1-3 short sentences) in this public demo.`,
       };
     });
@@ -337,7 +348,7 @@ Keep replies brief (1-3 short sentences) in this public demo.`,
   const state = await readState(sourceEnv);
   const vmById = new Map((vmCharacters || []).map((c) => [c.id, c]));
   const combinedCustom = mergeAgentLists(state.customAgents, customAgents);
-  const dirEntries = includeDirectory ? directoryCharacters(sourceEnv) : [];
+  const dirEntries = includeDirectory ? [...directoryCharacters(sourceEnv), ...brandSheetCharacters(sourceEnv)] : [];
   const allRaw = [...BUILTIN_CAST, ...combinedCustom, ...(state.invitedParticipants || []), ...dirEntries];
   const basePeers = allRaw.slice(0, 16);
   const room = groupTitle || getGroupName(sourceEnv);

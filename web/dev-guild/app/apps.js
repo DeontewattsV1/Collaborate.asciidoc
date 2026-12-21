@@ -50,22 +50,176 @@ async function call(path, options) {
   return data;
 }
 
+const DEMO_WF_KEY = "devguild_demo_wf_v1";
+
+function demoHashHex(input) {
+  let h1 = 0xdeadbeef ^ input.length;
+  let h2 = 0x41c6ce57 ^ input.length;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  const p1 = (h1 >>> 0).toString(16).padStart(8, "0");
+  const p2 = (h2 >>> 0).toString(16).padStart(8, "0");
+  return (p1 + p2 + p1 + p2 + p1 + p2 + p1 + p2).slice(0, 64);
+}
+
+function buildDemoIsland(s) {
+  const ctl = s.control || {};
+  if (s.paused) return { tone: "red", title: "Paused (Demo)", body: "Emergency pause is on in this local sandbox.", app: "runtime" };
+  if (ctl.network === "offline") return { tone: "orange", title: "Offline (Simulated)", body: "Network toggled offline in local sandbox.", app: "runtime" };
+  if (ctl.readOnly) return { tone: "orange", title: "Read-only (Demo)", body: "Workflow mutations locked in local sandbox.", app: "runtime" };
+  if (ctl.runtime === "local") return { tone: "blue", title: "Local runtime", body: "Agents held while in local runtime mode.", app: "runtime" };
+  return { tone: "green", title: "Demo Sandbox", body: `${ctl.runtime || "hybrid"} runtime · ${s.claims.filter((c) => c.status === "held").length} active claims`, app: "runtime" };
+}
+
+function createInitialDemoWorkflow() {
+  const now = new Date().toISOString();
+  const prev0 = "0".repeat(64);
+  const payload1 = JSON.stringify({ kind: "card:claim", path: "web/dev-guild/app/ui.js", agent: "claude", at: now });
+  const hash1 = demoHashHex(`${prev0}\n${payload1}`);
+  const payload2 = JSON.stringify({ kind: "card:claim", path: "internal/auth/session.go", agent: "grok", at: now });
+  const hash2 = demoHashHex(`${hash1}\n${payload2}`);
+  const base = {
+    thread: "guild",
+    role: "demo",
+    paused: false,
+    pausedAt: null,
+    control: { network: "online", agentAccess: true, runtime: "hybrid", readOnly: false },
+    claims: [
+      { id: "demo-c1", path: "web/dev-guild/app/ui.js", agent: "claude", mode: "write", status: "held", intent: "Contacts roster & interactive controls", at: now },
+      { id: "demo-c2", path: "internal/auth/session.go", agent: "grok", mode: "read", status: "held", intent: "Verify session guard & BotID routes", at: now },
+    ],
+    conflicts: [],
+    tasks: [
+      { id: "demo-t1", title: "Wire unified character avatars & per-contact MCP schemas", agent: "claude", status: "active", path: "web/dev-guild/app/components.js", at: now },
+      { id: "demo-t2", title: "Verify Fly terminal & signed log links", agent: "gemini", status: "queued", path: "web/dev-guild/app/apps.js", at: now },
+    ],
+    reviews: [
+      { id: "demo-r1", title: "Interactive demo controls & full roster", path: "web/dev-guild/lib/store.js", agent: "claude", revision: "rev-1", status: "pending", at: now },
+    ],
+    files: [
+      { messageId: "demo-f1", name: "collaborate-claim.json", sender: "claude", at: now, preview: '{"agent":"claude","mode":"write","paths":["web/dev-guild/app/ui.js"],"status":"held"}' },
+      { messageId: "demo-f2", name: "dev-tools-lifeline.json", sender: "tay", at: now, preview: '{"id":"dev-tools-lifeline","transport":"stdio JSON-RPC 2.0","tools":["collaborate_claim","collaborate_handoff"]}' },
+      { messageId: "demo-f3", name: "agentterm-audit.log", sender: "gemini", at: now, preview: `sha256:${hash2.slice(0, 24)}... chain verified (2 sandbox events)` },
+    ],
+    audit: {
+      head: hash2,
+      count: 2,
+      events: [
+        { id: "demo-e1", kind: "card:claim", title: "claude claimed web/dev-guild/app/ui.js", from: "claude", at: now, prev: prev0, payload: payload1, hash: hash1 },
+        { id: "demo-e2", kind: "card:claim", title: "grok claimed internal/auth/session.go", from: "grok", at: now, prev: hash1, payload: payload2, hash: hash2 },
+      ],
+    },
+  };
+  base.island = buildDemoIsland(base);
+  base.activity = { label: "Sandbox ready", simulated: true };
+  return base;
+}
+
+function appendDemoEvent(state, kind, title, from = "demo") {
+  const at = new Date().toISOString();
+  const prev = state.audit && state.audit.head ? state.audit.head : "0".repeat(64);
+  const payload = JSON.stringify({ kind, title, from, at });
+  const hash = demoHashHex(`${prev}\n${payload}`);
+  const evt = { id: `demo-e-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, kind, title, from, at, prev, payload, hash };
+  const events = [...((state.audit && state.audit.events) || []), evt].slice(-100);
+  return { head: hash, count: events.length, events };
+}
+
+function applyDemoOp(prev, op) {
+  const next = {
+    ...prev,
+    control: { ...(prev.control || { network: "online", agentAccess: true, runtime: "hybrid", readOnly: false }) },
+    claims: [...(prev.claims || [])],
+    tasks: [...(prev.tasks || [])],
+    reviews: [...(prev.reviews || [])],
+    files: [...(prev.files || [])],
+    conflicts: [...(prev.conflicts || [])],
+  };
+  const now = new Date().toISOString();
+  if (op.op === "control") {
+    const changes = [];
+    if (op.network !== undefined) { next.control.network = op.network; changes.push(`network=${op.network}`); }
+    if (op.agentAccess !== undefined) { next.control.agentAccess = Boolean(op.agentAccess); changes.push(`agents=${op.agentAccess ? "on" : "off"}`); }
+    if (op.runtime !== undefined) { next.control.runtime = op.runtime; changes.push(`runtime=${op.runtime}`); }
+    if (op.readOnly !== undefined) { next.control.readOnly = Boolean(op.readOnly); changes.push(`readOnly=${op.readOnly ? "on" : "off"}`); }
+    next.audit = appendDemoEvent(next, "card:control", `Control updated: ${changes.join(", ")}`);
+  } else if (op.op === "pause") {
+    next.paused = Boolean(op.on);
+    next.pausedAt = next.paused ? now : null;
+    next.audit = appendDemoEvent(next, "card:pause", next.paused ? "Emergency pause enabled (sandbox)" : "Emergency pause resumed (sandbox)");
+  } else if (op.op === "claim" && op.path && op.agent) {
+    next.claims.unshift({ id: `demo-c-${Date.now()}`, path: String(op.path).trim(), agent: op.agent, mode: op.mode || "write", status: "held", intent: op.intent || "", at: now });
+    next.audit = appendDemoEvent(next, "card:claim", `${op.agent} claimed ${op.path} (${op.mode || "write"})`, op.agent);
+  } else if (op.op === "release" && op.path) {
+    next.claims = next.claims.map((c) => (c.path === op.path && (!op.agent || c.agent === op.agent) ? { ...c, status: "released" } : c));
+    next.audit = appendDemoEvent(next, "card:release", `Released ${op.path}`, op.agent || "demo");
+  } else if (op.op === "task" && op.title) {
+    next.tasks.unshift({ id: `demo-t-${Date.now()}`, title: String(op.title).trim(), agent: op.agent || "claude", status: "active", path: op.path || "", at: now });
+    next.audit = appendDemoEvent(next, "card:task", `New task: ${op.title}`, op.agent || "demo");
+  } else if (op.op === "task_status" && op.id) {
+    next.tasks = next.tasks.map((t) => (t.id === op.id ? { ...t, status: op.status || "done" } : t));
+    next.audit = appendDemoEvent(next, "card:task_status", `Task updated -> ${op.status || "done"}`);
+  } else if (op.op === "review" && op.title) {
+    next.reviews.unshift({ id: `demo-r-${Date.now()}`, title: String(op.title).trim(), path: op.path || "", agent: op.agent || "claude", revision: "rev-1", status: "pending", at: now });
+    next.audit = appendDemoEvent(next, "card:review", `Review requested: ${op.title}`);
+  } else if ((op.op === "approve" || op.op === "reject") && op.id) {
+    next.reviews = next.reviews.map((r) => (r.id === op.id ? { ...r, status: op.op === "approve" ? "approved" : "rejected" } : r));
+    next.audit = appendDemoEvent(next, `card:${op.op}`, `Review ${op.op}d (sandbox)`);
+  } else if (op.op === "add_file" && op.name) {
+    next.files.unshift({ messageId: `demo-f-${Date.now()}`, name: op.name, sender: "you (sandbox)", at: now, preview: op.preview || "Local preview file (not uploaded to server in demo mode)." });
+    next.audit = appendDemoEvent(next, "card:control", `Previewed local file: ${op.name}`);
+  }
+  next.island = buildDemoIsland(next);
+  return next;
+}
+
 // useWorkflow loads and mutates the derived workflow state for one thread.
-export function useWorkflow(thread, enabled) {
+export function useWorkflow(thread, enabled, demoMode = false) {
   const [state, setState] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const loadDemoState = useCallback(() => {
+    try {
+      const saved = window.sessionStorage.getItem(DEMO_WF_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch { /* ignore */ }
+    return createInitialDemoWorkflow();
+  }, []);
+
   const refresh = useCallback(async () => {
     if (!enabled) return;
+    if (demoMode) {
+      setState((prev) => prev || loadDemoState());
+      setError("");
+      return;
+    }
     try {
       setState(await call(`/api/guild/workflow?thread=${encodeURIComponent(thread || "guild")}`));
       setError("");
     } catch (err) {
       setError(err.message);
     }
-  }, [thread, enabled]);
+  }, [thread, enabled, demoMode, loadDemoState]);
+
   useEffect(() => { refresh(); }, [refresh]);
+
   const act = useCallback(async (op) => {
+    if (demoMode) {
+      setState((prev) => {
+        const base = prev || loadDemoState();
+        const next = applyDemoOp(base, op);
+        try { window.sessionStorage.setItem(DEMO_WF_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+        return next;
+      });
+      setError("");
+      return true;
+    }
     setBusy(true);
     try {
       setState(await call("/api/guild/workflow", { method: "POST", body: JSON.stringify({ thread: thread || "guild", ...op }) }));
@@ -77,8 +231,17 @@ export function useWorkflow(thread, enabled) {
     } finally {
       setBusy(false);
     }
-  }, [thread]);
-  return { state, error, busy, refresh, act };
+  }, [thread, demoMode, loadDemoState]);
+
+  const resetDemo = useCallback(() => {
+    if (!demoMode) return;
+    const fresh = createInitialDemoWorkflow();
+    try { window.sessionStorage.setItem(DEMO_WF_KEY, JSON.stringify(fresh)); } catch { /* ignore */ }
+    setState(fresh);
+    setError("");
+  }, [demoMode]);
+
+  return { state, error, busy, refresh, act, demoSandbox: Boolean(demoMode), resetDemo };
 }
 
 // ---- Appearance (Settings) -------------------------------------------------
@@ -367,7 +530,7 @@ export function AuditApp({ wf }) {
         <Row title="Head" sub={audit ? `${audit.head.slice(0, 16)}… · ${audit.count} events` : "Loading…"} />
         <Row title="Verify in this browser" sub={check ? (check.ok ? "Chain intact" : `Broken at event ${check.index + 1}`) : "Not run yet"}
           right={<button type="button" className="pill-btn primary" disabled={!audit} onClick={async () => setCheck(await verifyLocally(audit.events))}>Verify</button>} />
-        <Row title="Signed terminal log" sub="agentterm /api/verify on Fly" right={<a className="pill-btn" href="/api/verify" target="_blank" rel="noreferrer">Open</a>} />
+        <Row title="Signed terminal log" sub="agentterm /api/verify on Fly" right={<a className="pill-btn" href="https://collaborate-asciidoc.fly.dev/api/verify" target="_blank" rel="noreferrer">Open</a>} />
       </Group>
       <Group title="Events">
         {events.length ? events.slice(0, 60).map((e) => <Row key={e.id} title={e.title || e.kind} sub={`${e.kind} · @${e.from} · ${timeLabel(e.at)} · ${e.hash.slice(0, 10)}`} />) : <Empty>No events yet.</Empty>}
@@ -378,10 +541,50 @@ export function AuditApp({ wf }) {
 
 export function FilesApp({ wf, uploadsNote }) {
   const files = (wf.state && wf.state.files) || [];
+  const [selected, setSelected] = useState(null);
   return (
-    <Group title={`Files in this chat (${files.length})`} footer={uploadsNote}>
-      {files.length ? files.map((f, i) => <Row key={`${f.messageId}-${i}`} title={f.name} sub={`${f.sender} · ${timeLabel(f.at)}`} />) : <Empty>No attachments yet. Use + in the composer to attach an image or PDF.</Empty>}
-    </Group>
+    <>
+      <Group title={`Files in this chat (${files.length})`} footer={uploadsNote}>
+        {files.length ? files.map((f, i) => (
+          <Row
+            key={`${f.messageId}-${i}`}
+            title={f.name}
+            sub={`${f.sender} · ${timeLabel(f.at)}`}
+            right={<button type="button" className="pill-btn" onClick={() => setSelected(selected && selected.name === f.name ? null : f)}>{selected && selected.name === f.name ? "Hide" : "Preview"}</button>}
+          />
+        )) : <Empty>No attachments yet. Use + in the composer to attach an image or PDF.</Empty>}
+      </Group>
+      {selected ? (
+        <Group title={`Preview · ${selected.name}`}>
+          <div style={{ padding: "10px 14px" }}>
+            <pre className="spec-code">{selected.preview || "Binary attachment stored in guild thread."}</pre>
+          </div>
+        </Group>
+      ) : null}
+      {wf.demoSandbox ? (
+        <Group title="Sandbox preview" footer="In public demo mode, local file previews stay strictly in your browser and never upload to the server.">
+          <div className="ios-row">
+            <div className="ios-row-main">
+              <div className="ios-row-title">Preview a local file</div>
+              <div className="ios-row-sub">Inspect filename &amp; size in this sandbox</div>
+            </div>
+            <label className="pill-btn primary" style={{ cursor: "pointer" }}>
+              Choose
+              <input
+                type="file"
+                style={{ display: "none" }}
+                onChange={(e) => {
+                  const file = e.target.files && e.target.files[0];
+                  if (!file) return;
+                  wf.act({ op: "add_file", name: file.name, preview: `Local sandbox file: ${file.name} (${(file.size / 1024).toFixed(1)} KB, ${file.type || "unknown type"})` });
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          </div>
+        </Group>
+      ) : null}
+    </>
   );
 }
 
@@ -408,9 +611,9 @@ export function RuntimeApp({ wf, role }) {
       </Group>
       <Group title="Emergency pause" footer="When on, the server refuses new claims, tasks and reviews for this chat until you turn it off. Chat itself keeps working.">
         <Row title={s && s.paused ? "Paused" : "Running"} sub={s && s.paused && s.pausedAt ? `Since ${timeLabel(s.pausedAt)}` : "Workflow actions allowed"}
-          right={role === "owner" ? (
+          right={role === "owner" || wf.demoSandbox ? (
             <label className="ios-switch">
-              <input type="checkbox" checked={!!(s && s.paused)} disabled={!s || wf.busy} onChange={(e) => { const on = e.target.checked; if (!on || window.confirm("Turn on the emergency pause? New claims, tasks and reviews will be refused.")) wf.act({ op: "pause", on }); }} aria-label="Emergency pause" />
+              <input type="checkbox" checked={!!(s && s.paused)} disabled={!s || wf.busy} onChange={(e) => { const on = e.target.checked; if (wf.demoSandbox || !on || window.confirm("Turn on the emergency pause? New claims, tasks and reviews will be refused.")) wf.act({ op: "pause", on }); }} aria-label="Emergency pause" />
               <span />
             </label>
           ) : <Badge status={s && s.paused ? "paused" : "active"} />} />
@@ -419,20 +622,62 @@ export function RuntimeApp({ wf, role }) {
   );
 }
 
-export function TerminalApp() {
+export function TerminalApp({ wf }) {
+  const [showLog, setShowLog] = useState(false);
+  const events = (wf && wf.state && wf.state.audit && wf.state.audit.events) || [];
   return (
-    <Group title="Agent terminal" footer="The terminal runs on Fly; this opens it in a new tab with the same sign-in.">
-      <Row title="Open terminal" sub="collaborate-asciidoc.fly.dev/terminal" right={<a className="pill-btn primary" href="/terminal" target="_blank" rel="noreferrer">Open</a>} />
-      <Row title="Signed log" sub="/api/log" right={<a className="pill-btn" href="/api/log" target="_blank" rel="noreferrer">View</a>} />
-    </Group>
+    <>
+      <Group title="Agent terminal" footer="The live agent terminal runs on Fly.io; Open launches it in a new tab. View inspects the SHA-256 signed log inline.">
+        <Row title="Open terminal" sub="collaborate-asciidoc.fly.dev/terminal" right={<a className="pill-btn primary" href="https://collaborate-asciidoc.fly.dev/terminal" target="_blank" rel="noreferrer">Open</a>} />
+        <Row title="Signed log" sub="SHA-256 hash-chained guild log" right={<button type="button" className="pill-btn" onClick={() => setShowLog((v) => !v)}>{showLog ? "Hide" : "View"}</button>} />
+        <Row title="Fly signed log API" sub="collaborate-asciidoc.fly.dev/api/log" right={<a className="pill-btn" href="https://collaborate-asciidoc.fly.dev/api/log" target="_blank" rel="noreferrer">Open</a>} />
+      </Group>
+      {showLog ? (
+        <Group title={`Signed Log (${events.length} events)`} footer={wf && wf.demoSandbox ? "Showing local demo sandbox hash chain. Production signed log is served on Fly." : "Live hash-chained transcript events."}>
+          <div className="terminal-log-box">
+            {events.length === 0 ? <Empty>No signed log events yet.</Empty> : [...events].reverse().slice(0, 30).map((e) => (
+              <div className="terminal-log-row" key={e.id}>
+                <strong>{e.title || e.kind}</strong>
+                <span>@{e.from} · {timeLabel(e.at)}</span>
+                <span className="terminal-log-hash">sha256:{e.hash.slice(0, 24)}…</span>
+              </div>
+            ))}
+          </div>
+        </Group>
+      ) : null}
+    </>
   );
 }
 
-export function SettingsApp({ appearance, setAppearance, onSignOut, role, ownerName }) {
+export function SettingsApp({ appearance, setAppearance, onSignOut, role, ownerName, demoMode, onResetDemo }) {
+  const [showAuthInfo, setShowAuthInfo] = useState(false);
+  const [showInstall, setShowInstall] = useState(false);
+  const [resetDone, setResetDone] = useState(false);
   return (
     <>
       <Group title="Account">
-        <Row title={ownerName || "Owner"} sub={role === "owner" ? "Guild owner" : `Signed in as ${role}`} />
+        <Row
+          title={ownerName || (demoMode ? "Demo Visitor" : "Owner")}
+          sub={role === "owner" ? "Guild owner" : "Public demo · interactive local sandbox"}
+          right={demoMode ? <button type="button" className="pill-btn" onClick={() => setShowAuthInfo((v) => !v)}>{showAuthInfo ? "Hide" : "Owner sign-in"}</button> : null}
+        />
+        {demoMode && showAuthInfo ? (
+          <div style={{ padding: "10px 14px", fontSize: 13, lineHeight: 1.45, color: "var(--muted)" }}>
+            <p style={{ margin: "0 0 8px" }}>
+              This deployment is currently running in <strong>Public Demo Mode</strong> (<code>GUILD_DEMO=1</code>). Controls, claims, tasks, and contacts run interactively in your browser session without touching the production database.
+            </p>
+            <p style={{ margin: 0 }}>
+              To sign in with your 6-digit Owner PIN, disable <code>GUILD_DEMO</code> on your Vercel deployment or deploy your own private copy.
+            </p>
+          </div>
+        ) : null}
+        {demoMode && onResetDemo ? (
+          <Row
+            title="Reset demo sandbox"
+            sub={resetDone ? "Sandbox state restored to defaults." : "Restore default claims, tasks, and controls."}
+            right={<button type="button" className="pill-btn" onClick={() => { onResetDemo(); setResetDone(true); setTimeout(() => setResetDone(false), 2000); }}>{resetDone ? "Reset ✓" : "Reset"}</button>}
+          />
+        ) : null}
         {onSignOut ? <Row title="Sign out" tone="red" onClick={onSignOut} /> : null}
       </Group>
       <Group title="Appearance" footer="Saved on this device only.">
@@ -446,8 +691,18 @@ export function SettingsApp({ appearance, setAppearance, onSignOut, role, ownerN
         <Toggle label="Reduce motion" checked={appearance.reduceMotion} onChange={(v) => setAppearance({ reduceMotion: v })} />
         <Toggle label="Haptics" checked={appearance.haptics} onChange={(v) => setAppearance({ haptics: v })} />
       </Group>
-      <Group title="Install" footer="In Safari, tap Share, then Add to Home Screen to run Dev Guild full screen like an app.">
-        <Row title="Add to Home Screen" sub="Opens full screen with no browser bars." />
+      <Group title="Install" footer="Runs Dev Guild full screen like a native app with no browser chrome.">
+        <Row
+          title="Add to Home Screen"
+          sub="Opens full screen with no browser bars."
+          right={<button type="button" className="pill-btn" onClick={() => setShowInstall((v) => !v)}>{showInstall ? "Hide" : "Steps"}</button>}
+        />
+        {showInstall ? (
+          <div style={{ padding: "10px 14px", fontSize: 13, lineHeight: 1.5, color: "var(--muted)" }}>
+            <p style={{ margin: "0 0 6px" }}><strong>iPhone / Safari:</strong> Tap the <strong>Share</strong> button, scroll down, and tap <strong>Add to Home Screen</strong>.</p>
+            <p style={{ margin: 0 }}><strong>Android / Chrome:</strong> Open the <strong>⋮</strong> menu and tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</p>
+          </div>
+        ) : null}
       </Group>
     </>
   );

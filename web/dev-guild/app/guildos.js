@@ -239,7 +239,8 @@ export function ControlCenter({ wf, role, onClose, onOpen, lastSync, onSync }) {
   const s = wf.state;
   const ctl = (s && s.control) || { network: "online", agentAccess: true, runtime: "hybrid", readOnly: false };
   const owner = role === "owner";
-  const lock = !owner || !s || wf.busy;
+  const sandbox = Boolean(wf && wf.demoSandbox);
+  const lock = (!owner && !sandbox) || !s || wf.busy;
   const set = (patch) => wf.act({ op: "control", ...patch });
   return (
     <div className="os-overlay cc" onClick={onClose} role="dialog" aria-label="Control Center">
@@ -265,7 +266,7 @@ export function ControlCenter({ wf, role, onClose, onOpen, lastSync, onSync }) {
             <span className="cc-note">{ctl.runtime === "local" ? "Local holds all agent execution." : "Agents may run (as chat replies)."}</span>
           </div>
           <button type="button" className={`cc-pause${s && s.paused ? " on" : ""}`} disabled={lock}
-            onClick={() => { const on = !(s && s.paused); if (!on || window.confirm("Turn on the emergency pause? Agents stop replying and new claims, tasks and reviews are refused.")) wf.act({ op: "pause", on }); }}>
+            onClick={() => { const on = !(s && s.paused); if (sandbox || !on || window.confirm("Turn on the emergency pause? Agents stop replying and new claims, tasks and reviews are refused.")) wf.act({ op: "pause", on }); }}>
             <span className="cc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5" /><rect x="14" y="5" width="4" height="14" rx="1.5" /></svg></span>
             <span className="cc-text"><strong>{s && s.paused ? "Paused" : "Emergency pause"}</strong><span>{s && s.paused ? "Tap to resume" : "Stops agents now"}</span></span>
           </button>
@@ -276,7 +277,7 @@ export function ControlCenter({ wf, role, onClose, onOpen, lastSync, onSync }) {
           <button type="button" className="cc-small" onClick={() => onOpen("runtime")}>Runtime Inspector</button>
           <button type="button" className="cc-small" onClick={() => onOpen("switcher")}>App switcher</button>
         </div>
-        {!owner ? <p className="cc-foot">Only the guild owner can change these controls.</p> : null}
+        {sandbox ? <p className="cc-foot">Demo sandbox mode · changes apply locally in this browser session.</p> : !owner ? <p className="cc-foot">Only the guild owner can change these controls.</p> : null}
         {wf.error ? <p className="cc-foot err">{wf.error}</p> : null}
         <p className="cc-foot">Offline is a simulated network state. It is enforced: while offline, paused or read-only the server refuses workflow actions and agents do not reply.</p>
       </div>
@@ -328,7 +329,7 @@ export function RuntimeInspector({ wf, role }) {
         <div className="ios-group-title">Mode</div>
         <div className="ri-seg" role="group" aria-label="Runtime mode">
           {["local", "hybrid", "cloud"].map((m) => (
-            <button type="button" key={m} className={ctl.runtime === m ? "active" : ""} disabled={role !== "owner" || !s || wf.busy} onClick={() => ctl.runtime !== m && wf.act({ op: "control", runtime: m })}>{m}</button>
+            <button type="button" key={m} className={ctl.runtime === m ? "active" : ""} disabled={(role !== "owner" && !(wf && wf.demoSandbox)) || !s || wf.busy} onClick={() => ctl.runtime !== m && wf.act({ op: "control", runtime: m })}>{m}</button>
           ))}
         </div>
         <div className="ios-group-footer">Local holds all agent execution. Hybrid and Cloud let agents reply. This selects a policy; it does not move servers.</div>
@@ -431,7 +432,7 @@ export function RepositoriesApp({ wfState, onOpen }) {
         <div className="ios-group-card">
           <div className="ios-row">
             <AppGlyph id="repositories" size={40} />
-            <div className="ios-row-main"><div className="ios-row-title">{REPO.slug}</div><div className="ios-row-sub">GitHub · read-only reference</div></div>
+            <div className="ios-row-main"><div className="ios-row-title repo-slug-title">DeontewattsV1/<wbr />Collaborate.asciidoc</div><div className="ios-row-sub">GitHub · read-only reference</div></div>
             <a className="pill-btn" href={REPO.url} target="_blank" rel="noreferrer">Open</a>
           </div>
         </div>
