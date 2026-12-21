@@ -147,6 +147,10 @@ export default function App() {
   const [customApiKey, setCustomApiKey] = useState("");
   const [customBusy, setCustomBusy] = useState(false);
   const [customMsg, setCustomMsg] = useState("");
+  const [composeFilter, setComposeFilter] = useState("");
+  const [chatFilter, setChatFilter] = useState("");
+  const [showChatFilter, setShowChatFilter] = useState(false);
+  const [filePreview, setFilePreview] = useState(null);
 
   const scroller = useRef(null);
   const sectionRefs = useRef({});
@@ -171,7 +175,7 @@ export default function App() {
 
   const groupMemberSet = useMemo(() => new Set((guildThread && guildThread.members) || []), [guildThread]);
   // Workflow and Control Center state is workspace-wide: always the guild thread.
-  const wf = useWorkflow("guild", authed && !demoMode);
+  const wf = useWorkflow("guild", authed, demoMode);
   const wfRefresh = wf.refresh;
   useEffect(() => { if (mobileList) wfRefresh(); }, [mobileList, sidebarTab, openApp, wfRefresh]);
   const workflowAgents = useMemo(() => {
@@ -900,10 +904,13 @@ export default function App() {
                 </button>
                 {sidebarTab === "chats" || sidebarTab === "contacts" ? (
                   <>
+                    {sidebarTab === "chats" ? (
+                      <button type="button" className="ios-icon-btn" onClick={() => setShowChatFilter((v) => !v)} aria-label="Filter messages">⌕</button>
+                    ) : null}
                     {!demoMode && role === "owner" ? (
                       <button type="button" className="ios-icon-btn" onClick={() => openGroupSheet("custom")} aria-label="Add custom agent">+</button>
                     ) : null}
-                    <button type="button" className="ios-icon-btn" onClick={() => { setSidebarTab("chats"); setComposing(!composing); }} aria-label="New message">✎</button>
+                    <button type="button" className="ios-icon-btn" onClick={() => { setSidebarTab("chats"); setComposing((v) => !v); setComposeFilter(""); }} aria-label="New message">✎</button>
                   </>
                 ) : null}
               </div>
@@ -915,9 +922,19 @@ export default function App() {
 
           {composing ? (
             <div className="list-scroll" onScroll={onListScroll}>
+              <div className="ios-search-wrap">
+                <div className="ios-search-box">
+                  <span aria-hidden="true">🔍</span>
+                  <input type="search" placeholder={`Search ${characters.length} contacts...`} aria-label="Search compose list" value={composeFilter} onChange={(e) => setComposeFilter(e.target.value)} />
+                </div>
+              </div>
               <div className="ios-section-title"><span>New 1:1 Message</span></div>
               <div className="ios-inset-card" style={{ margin: "0 12px" }}>
-                {characters.slice(0, 60).map((c) => (
+                {characters.filter((c) => {
+                  const q = composeFilter.trim().toLowerCase();
+                  if (!q) return true;
+                  return c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || (c.role || "").toLowerCase().includes(q);
+                }).slice(0, 80).map((c) => (
                   <button type="button" className="chat-row" key={c.id} onClick={() => openDM(c.id)}>
                     <Avatar avatar={c.avatar} emoji={c.emoji} color={c.color} name={c.name} />
                     <div className="chat-row-body">
@@ -934,7 +951,7 @@ export default function App() {
           ) : sidebarTab === "apps" ? (
             <div className="list-scroll app-scroll" onScroll={onListScroll}>
               {wf.error ? <div className="err-banner">{wf.error}</div> : null}
-              {demoMode ? <p className="ios-empty">Guild apps are off in the public demo. Sign in to your own guild to use claims, tasks and reviews.</p> : null}
+              {demoMode ? <p className="ios-empty">Demo sandbox: claims, tasks, reviews and Control Center stay on this device. Owner storage is unchanged.</p> : null}
               {!openApp ? (
                 <AppsHome
                   onOpen={openGuildApp}
@@ -947,12 +964,12 @@ export default function App() {
                     files: wf.state.files.length,
                   } : {}}
                 />
-              ) : openApp === "claims" ? <ClaimsApp wf={wf} agents={workflowAgents} readOnly={demoMode} />
-                : openApp === "tasks" ? <TasksApp wf={wf} agents={workflowAgents} readOnly={demoMode} />
-                : openApp === "reviews" ? <ReviewsApp wf={wf} agents={workflowAgents} role={role} readOnly={demoMode} />
+              ) : openApp === "claims" ? <ClaimsApp wf={wf} agents={workflowAgents} readOnly={false} />
+                : openApp === "tasks" ? <TasksApp wf={wf} agents={workflowAgents} readOnly={false} />
+                : openApp === "reviews" ? <ReviewsApp wf={wf} agents={workflowAgents} role={demoMode ? "owner" : role} readOnly={false} />
                 : openApp === "audit" ? <AuditApp wf={wf} />
-                : openApp === "files" ? <FilesApp wf={wf} uploadsNote="Uploads are scanned and fail closed: if the scanner or storage is down, nothing is stored." />
-                : openApp === "runtime" ? <><RuntimeInspector wf={wf} role={role} /><RuntimeApp wf={wf} role={role} /></>
+                : openApp === "files" ? <FilesApp wf={wf} demoMode={demoMode} preview={filePreview} onPreview={setFilePreview} uploadsNote={demoMode ? "Demo preview only. Uploads stay disabled in the public demo." : "Uploads are scanned and fail closed: if the scanner or storage is down, nothing is stored."} />
+                : openApp === "runtime" ? <><RuntimeInspector wf={wf} role={role} demoMode={demoMode} /><RuntimeApp wf={wf} role={demoMode ? "owner" : role} /></>
                 : openApp === "agents" ? <AgentsApp characters={characters} groupMemberSet={groupMemberSet} wfState={wf.state} onDM={openDM} onProfile={setProfile} />
                 : openApp === "repositories" ? <RepositoriesApp wfState={wf.state} onOpen={openGuildApp} />
                 : openApp === "terminal" ? <TerminalApp />
@@ -960,7 +977,7 @@ export default function App() {
             </div>
           ) : sidebarTab === "settings" ? (
             <div className="list-scroll app-scroll" onScroll={onListScroll}>
-              <SettingsApp appearance={appearance} setAppearance={setAppearance} onSignOut={demoMode ? null : signOut} role={role} ownerName={effectiveOwnerName} />
+              <SettingsApp appearance={appearance} setAppearance={setAppearance} onSignOut={demoMode ? null : signOut} role={role} ownerName={effectiveOwnerName} demoMode={demoMode} />
             </div>
           ) : sidebarTab === "contacts" ? (
             <>
@@ -1018,11 +1035,15 @@ export default function App() {
                                 </div>
                               </button>
                               <div className="contact-actions">
-                                {!demoMode ? (
+                                {demoMode ? (
+                                  <button type="button" className={DEMO_CAST_IDS.includes(c.id) ? "pill-btn on" : "pill-btn"} onClick={() => setError(DEMO_CAST_IDS.includes(c.id) ? `${c.name} is in the live demo group.` : `${c.name} stays out of the shared demo group. Tap Chat for a 1:1.`)}>
+                                    {DEMO_CAST_IDS.includes(c.id) ? "In" : "+"}
+                                  </button>
+                                ) : (
                                   <button type="button" className={inGroup ? "pill-btn on" : "pill-btn"} onClick={() => toggleGroupMember(c.id)}>
                                     {inGroup ? "In" : "+"}
                                   </button>
-                                ) : null}
+                                )}
                                 <button type="button" className="pill-btn primary" onClick={() => openDM(c.id)}>Chat</button>
                               </div>
                             </div>
@@ -1052,7 +1073,19 @@ export default function App() {
             </>
           ) : (
             <div className="list-scroll" onScroll={onListScroll}>
-              {threads.map((t) => {
+              {showChatFilter ? (
+                <div className="ios-search-wrap">
+                  <div className="ios-search-box">
+                    <span aria-hidden="true">🔍</span>
+                    <input type="search" placeholder="Filter conversations..." aria-label="Filter conversations" value={chatFilter} onChange={(e) => setChatFilter(e.target.value)} />
+                  </div>
+                </div>
+              ) : null}
+              {threads.filter((t) => {
+                const q = chatFilter.trim().toLowerCase();
+                if (!q) return true;
+                return `${t.title || ""} ${t.last || ""}`.toLowerCase().includes(q);
+              }).map((t) => {
                 const faceId = (t.members || []).find((id) => id !== "owner") || "claude";
                 const faceChar = byId[faceId];
                 return (
@@ -1129,9 +1162,9 @@ export default function App() {
           ) : null}
 
           {error ? <div className="err-banner">{error}</div> : null}
-          {!demoMode && (holdReasonOf(wf.state) || heldNote) ? (
+          {(holdReasonOf(wf.state) || heldNote) ? (
             <button type="button" className="held-banner" onClick={() => setCcOpen(true)}>
-              <span className="gi-dot tone-orange" />{holdReasonOf(wf.state) || heldNote} <u>Control Center</u>
+              <span className="gi-dot tone-orange" />{holdReasonOf(wf.state) || heldNote}{demoMode ? " (demo sandbox)" : ""} <u>Control Center</u>
             </button>
           ) : null}
 
@@ -1366,17 +1399,19 @@ export default function App() {
                 ))}
               </div>
             ) : null}
-            <label className={demoMode ? "plus-circle disabled" : "plus-circle"} title={demoMode ? "Attachments disabled in demo" : "Attach image or PDF"}>
-              +
-              {!demoMode ? (
-                <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" aria-label="Attach image or PDF" onChange={(e) => setFiles(Array.from(e.target.files || []))} />
-              ) : null}
-            </label>
-            {!demoMode ? (
-              <button type="button" className="plus-circle repo-btn" title="Attach a task, claim, review or audit event" aria-label="Attach repository item" onClick={() => { wfRefresh(); setRefPicker(true); }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="7" cy="6" r="2.5" /><circle cx="7" cy="18" r="2.5" /><circle cx="17" cy="9" r="2.5" /><path d="M7 8.5v7M17 11.5c0 3-4 3.5-8 5" /></svg>
+            {demoMode ? (
+              <button type="button" className="plus-circle" title="Preview a file in the demo sandbox" aria-label="Preview a file" onClick={() => { setError(""); openGuildApp("files"); }}>
+                +
               </button>
-            ) : null}
+            ) : (
+              <label className="plus-circle" title="Attach image or PDF">
+                +
+                <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" aria-label="Attach image or PDF" onChange={(e) => setFiles(Array.from(e.target.files || []))} />
+              </label>
+            )}
+            <button type="button" className="plus-circle repo-btn" title="Attach a task, claim, review or audit event" aria-label="Attach repository item" onClick={() => { wfRefresh(); setRefPicker(true); }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="7" cy="6" r="2.5" /><circle cx="7" cy="18" r="2.5" /><circle cx="17" cy="9" r="2.5" /><path d="M7 8.5v7M17 11.5c0 3-4 3.5-8 5" /></svg>
+            </button>
             {!demoMode && role === "owner" ? (
               <button type="button" className="plus-circle key-btn" title="Add secret" aria-label="Add secret" onClick={() => setSecretDraft({})}>
                 <span aria-hidden="true">🔑</span>
@@ -1398,7 +1433,7 @@ export default function App() {
         </section>
       )}
 
-      {ccOpen ? <ControlCenter wf={wf} role={role} onClose={() => setCcOpen(false)} onOpen={openGuildApp} lastSync={lastSync} onSync={syncNow} /> : null}
+      {ccOpen ? <ControlCenter wf={wf} role={role} demoMode={demoMode} onClose={() => setCcOpen(false)} onOpen={openGuildApp} lastSync={lastSync} onSync={syncNow} /> : null}
       {switcherOpen ? <AppSwitcher recent={recentApps} onOpen={openGuildApp} onClose={() => setSwitcherOpen(false)} /> : null}
       {refPicker ? <RefPicker s={wf.state} onClose={() => setRefPicker(false)} onPick={(r) => { setRefDraft((prev) => (prev.some((x) => x.type === r.type && x.id === r.id) ? prev : [...prev, r].slice(-3))); setRefPicker(false); }} /> : null}
       {secretDraft ? (
