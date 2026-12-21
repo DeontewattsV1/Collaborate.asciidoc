@@ -3,7 +3,7 @@
   "title": "Dev Tools Avatar Lifeline",
   "summary": "The contact on every avatar contact card: the Dev Tools Avatar lifeline, activated with a model API key only, listing the Dev Tools MCP tools and API schemas.",
   "activation": {
-    "requirement": "A model API key only",
+    "requirement": "A model provider credential or endpoint only",
     "primaryEnv": "GOOGLE_GENERATIVE_AI_API_KEY",
     "alternatives": [
       "GROQ_API_KEY",
