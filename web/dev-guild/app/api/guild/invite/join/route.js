@@ -18,11 +18,13 @@ import {
   registerInvitedParticipant,
   slugifyAgentId,
   updateGroupMember,
+  usesPostgres,
 } from "../../../../../lib/store.js";
+import { roomDb } from "../../../../../lib/rooms/http.js";
+import { linkGuildSessionIdentity } from "../../../../../lib/rooms/sessionIdentity.js";
+import { isDemoMode } from "../../../../../lib/demo.js";
 
 export const dynamic = "force-dynamic";
-
-import { isDemoMode } from "../../../../../lib/demo.js";
 
 export async function POST(request) {
   if (isDemoMode()) {
@@ -72,6 +74,18 @@ export async function POST(request) {
     invited: true,
     code: invite,
   };
+
+  try {
+    await linkGuildSessionIdentity({
+      id,
+      displayName: name,
+      ownerToken: token,
+      role: "member",
+      db: usesPostgres() ? roomDb() : undefined,
+    });
+  } catch {
+    return NextResponse.json({ error: "Could not link the invited identity." }, { status: 503 });
+  }
 
   await registerInvitedParticipant(participant);
   const nextPrefs = await updateGroupMember(id, "add", cookiePrefs);

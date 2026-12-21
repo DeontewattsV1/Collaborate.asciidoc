@@ -43,7 +43,7 @@ async function bodyBytes(body, limit) {
 }
 
 // commands lets tests inject fakes for PutObject/GetObject/DeleteObject.
-export function createObjectStorage({ client, bucket, commands }) {
+export function createObjectStorage({ client, bucket, commands, serverSideEncryption } = {}) {
   if (!client || !bucket || !commands) throw new Error("object storage needs client, bucket and commands");
   const { PutObjectCommand, GetObjectCommand, DeleteObjectCommand } = commands;
   return {
@@ -55,7 +55,7 @@ export function createObjectStorage({ client, bucket, commands }) {
       }
       if (sha256Hex(data) !== sha256) throw integrityError();
       const key = objectKey(roomId, fileId);
-      await client.send(new PutObjectCommand({
+      const input = {
         Bucket: bucket,
         Key: key,
         Body: data,
@@ -63,7 +63,11 @@ export function createObjectStorage({ client, bucket, commands }) {
         ContentType: "application/octet-stream",
         ChecksumSHA256: Buffer.from(sha256, "hex").toString("base64"),
         Metadata: { sha256 },
-      }));
+      };
+      // SSE-S3 is required for the optional AWS S3 path. R2 encrypts at rest
+      // without this header, so it is only set when the caller asks for it.
+      if (serverSideEncryption) input.ServerSideEncryption = serverSideEncryption;
+      await client.send(new PutObjectCommand(input));
       return key;
     },
     async get({ roomId, key, sha256, size }) {
@@ -79,31 +83,63 @@ export function createObjectStorage({ client, bucket, commands }) {
   };
 }
 
-export function storageConfigFromEnv(env = process.env) {
+function r2ConfigFromEnv(env) {
   const endpoint = String(env.R2_ENDPOINT || "").trim();
   const bucket = String(env.R2_BUCKET || "").trim();
   const accessKeyId = String(env.R2_ACCESS_KEY_ID || "").trim();
   const secretAccessKey = String(env.R2_SECRET_ACCESS_KEY || "").trim();
   if (!endpoint || !bucket || !accessKeyId || !secretAccessKey) return null;
   if (!endpoint.startsWith("https://")) return null;
-  return { endpoint, bucket, accessKeyId, secretAccessKey };
+  return { provider: "r2", endpoint, bucket, accessKeyId, secretAccessKey };
 }
 
-// storageFromEnv returns null when R2 is not configured; uploads then fail
-// closed with 503 instead of falling back to any local or public store.
+function s3FlagEnabled(env) {
+  return /^(1|true|yes)$/i.test(String(env.COLLAB_S3_UPLOADS || "").trim());
+}
+
+// Optional AWS S3: off unless COLLAB_S3_UPLOADS is an explicit truthy value
+// and a bucket and region are set. A bucket name alone never enables uploads.
+// Uses the default AWS credential chain (no access keys in env).
+function s3ConfigFromEnv(env) {
+  if (!s3FlagEnabled(env)) return null;
+  const bucket = String(env.COLLAB_S3_BUCKET || "").trim();
+  const region = String(env.AWS_DEFAULT_REGION || env.AWS_REGION || "").trim();
+  if (!bucket || !region) return null;
+  return { provider: "s3", bucket, region };
+}
+
+export function storageConfigFromEnv(env = process.env) {
+  // Live path is private R2. AWS S3 is a gated fallback only.
+  return r2ConfigFromEnv(env) || s3ConfigFromEnv(env);
+}
+
+// storageFromEnv returns null when no private bucket is configured; uploads
+// then fail closed with 503 instead of falling back to any local or public store.
 export async function storageFromEnv(env = process.env) {
   const cfg = storageConfigFromEnv(env);
   if (!cfg) return null;
   if (globalThis.__guildObjectStorage) return globalThis.__guildObjectStorage;
   const sdk = await import("@aws-sdk/client-s3");
-  const client = new sdk.S3Client({
-    region: "auto",
-    endpoint: cfg.endpoint,
-    credentials: { accessKeyId: cfg.accessKeyId, secretAccessKey: cfg.secretAccessKey },
-    // We verify SHA-256 ourselves; avoid SDK default CRC checksums R2 may not echo.
-    requestChecksumCalculation: "WHEN_REQUIRED",
-    responseChecksumValidation: "WHEN_REQUIRED",
+  const client = cfg.provider === "s3"
+    ? new sdk.S3Client({
+      region: cfg.region,
+      // We verify SHA-256 ourselves; avoid SDK default CRC checksums.
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
+    })
+    : new sdk.S3Client({
+      region: "auto",
+      endpoint: cfg.endpoint,
+      credentials: { accessKeyId: cfg.accessKeyId, secretAccessKey: cfg.secretAccessKey },
+      // We verify SHA-256 ourselves; avoid SDK default CRC checksums R2 may not echo.
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
+    });
+  globalThis.__guildObjectStorage = createObjectStorage({
+    client,
+    bucket: cfg.bucket,
+    commands: sdk,
+    serverSideEncryption: cfg.provider === "s3" ? "AES256" : undefined,
   });
-  globalThis.__guildObjectStorage = createObjectStorage({ client, bucket: cfg.bucket, commands: sdk });
   return globalThis.__guildObjectStorage;
 }

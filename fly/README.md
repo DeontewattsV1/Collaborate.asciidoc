@@ -7,9 +7,14 @@ The container runs three processes, all as the unprivileged `node` user (`entryp
 - `agentterm` on `127.0.0.1:8787`, with its data on the existing `/data` volume (`log.jsonl`, `server.key`)
 - a tiny Go proxy on `0.0.0.0:8080` (Fly's `http_service` port)
 
+The production web app also runs on Vercel Hobby
+(`https://collaborate-asciidoc.vercel.app`). This Fly app remains the
+source of truth for the agent terminal and the `/data` volume; it still
+serves the same web app as well. See [`docs/DEPLOYMENT.md`](../docs/DEPLOYMENT.md).
+
 Public routes:
 
-- `https://collaborate-asciidoc.fly.dev/` — the web app
+- `https://collaborate-asciidoc.fly.dev/` — the web app (also on Vercel)
 - `https://collaborate-asciidoc.fly.dev/api/health` — liveness
 - `https://collaborate-asciidoc.fly.dev/terminal/?token=…` — the agent terminal UI (reads need the `AGENTTERM_READ_TOKEN` Fly secret, as `?token=` or `Authorization: Bearer`)
 - agentterm APIs stay at `/api/info`, `/api/state`, `/api/log`, `/api/verify`, `/api/stream`, `/api/clock-in`, and `/api/entries`, so existing clients keep working

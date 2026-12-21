@@ -44,7 +44,8 @@ export async function applyMigrations({ client, dir = MIGRATIONS_DIR } = {}) {
 export async function migrate({ connectionString, dir = MIGRATIONS_DIR } = {}) {
   if (!connectionString) throw new Error("migrate requires a connection string");
   const { default: pg } = await import("pg");
-  const client = new pg.Client({ connectionString });
+  const { pgPoolOptions } = await import("../pgOptions.js");
+  const client = new pg.Client(pgPoolOptions(connectionString, { max: 1 }));
   await client.connect();
   try {
     return await applyMigrations({ client, dir });

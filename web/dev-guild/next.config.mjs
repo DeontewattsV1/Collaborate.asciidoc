@@ -36,6 +36,12 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   ...(process.env.NEXT_OUTPUT === "standalone" ? { output: "standalone" } : {}),
+  // Keep the public Supabase/AWS CA bundle inside each serverless function
+  // so lib/pgOptions.js can read it on Vercel (NODE_EXTRA_CA_CERTS is not
+  // reliable there). The Fly image still uses NODE_EXTRA_CA_CERTS on /data.
+  outputFileTracingIncludes: {
+    "*": ["./certs/supabase-ca.crt"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

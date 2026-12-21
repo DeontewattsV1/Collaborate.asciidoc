@@ -246,19 +246,28 @@ return 503; there is no bypass. Downloads re-hash the bytes and compare them to
 the recorded SHA-256 before returning them.
 
 Storage is a private Cloudflare R2 bucket used through the S3 API
-(`lib/rooms/storage.js`). R2 replaces the S3 bucket and CloudFormation
-template from the v5 staging package (`infra/private-bucket.yaml` is not part
-of this repository): R2 buckets are private unless a public URL is turned on,
-encrypt objects at rest, and are reached over HTTPS only. Keep the bucket's
-public r2.dev URL disabled.
+(`lib/rooms/storage.js`). R2 is the live attachment store. An optional Amazon
+S3 CloudFormation template lives at [`infra/private-bucket.yaml`](../infra/private-bucket.yaml)
+as a reference only; it is not deployed, and this repository must not
+provision AWS resources. R2 buckets are private unless a public URL is turned
+on, encrypt objects at rest, and are reached over HTTPS only. Keep the
+bucket's public r2.dev URL disabled.
 
-Not done yet: a real identity provider (Keycloak / OIDC) and session expiry
-for the browser UI (it still uses the shared owner passphrase and invite
-codes), a running ClamAV engine (clamd needs about 1–1.5 GB of RAM, so
-uploads stay fail-closed on the 256 MB Fly machine), a hosted Postgres
-database (`GUILD_STORE=postgres` is implemented but unused), and the native
-client in [`native/ios`](../native/ios/README.md), which has not been
-compiled. The free mobile path is the PWA.
+When `GUILD_STORE=postgres`, owner passphrase login and invite-join provision
+or look up a hashed identity and a membership in the `guild` room (see
+[`docs/INFRA-MILESTONE.md`](INFRA-MILESTONE.md)). That is a no-op without
+Postgres, and demo mode never touches identities. Adding a character persona
+still does not grant an identity.
+
+Not done yet: a real identity provider (Keycloak / OIDC) for the browser UI
+(it still uses the shared owner passphrase and invite codes, even though
+login and invite-join now link hashed identities when Postgres is on), a
+running ClamAV engine (clamd needs about 1–1.5 GB of RAM, so uploads stay
+fail-closed on the 256 MB Fly machine), and the native client in
+[`native/ios`](../native/ios/README.md), which has not been compiled. The
+free mobile path is the PWA. Hosted Postgres **is in use** on the live Fly
+app (a free Supabase project, not Fly managed Postgres); see
+[`DEPLOYMENT.md`](DEPLOYMENT.md).
 
 ## Current limits
 

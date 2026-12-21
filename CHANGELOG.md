@@ -1,6 +1,27 @@
-# Changelog
-
 ## Unreleased
+
+- **v5 staging reference.** Adds the local SQLite staging package
+  (`staging/`, 8 unit tests, mocked scanner and S3), a staging env
+  template, and `infra/iam-staging-storage-policy.json` (prefix-scoped,
+  HTTPS-only). The Next.js app already enforced the same role matrix and
+  200-message cursor pagination on Postgres; optional Amazon S3 uploads
+  stay behind `COLLAB_S3_UPLOADS` (off by default, R2 still preferred).
+  The CloudFormation template in `infra/private-bucket.yaml` is unchanged
+  and remains undeployed. See [`docs/v5-integration-plan.md`](docs/v5-integration-plan.md).
+
+
+- **Session identities on durable rooms.** When `GUILD_STORE=postgres`, owner
+  passphrase login and invite-join provision or look up a hashed identity and
+  a `guild` room membership. The calls are a no-op otherwise, and demo mode is
+  unchanged. Adds the optional, undeployed
+  [`infra/private-bucket.yaml`](infra/private-bucket.yaml) template and the
+  [`docs/INFRA-MILESTONE.md`](docs/INFRA-MILESTONE.md) register, and aligns
+  `docs/DEV-GUILD.md` with the live Supabase Postgres setup in
+  `docs/DEPLOYMENT.md`.
+- **CI repair.** Restore `.github/workflows/release.yml` after #111 renamed it
+  to a broken `Collaborate Check.yml` (invalid leading fragment, `go-verify`
+  failed on `main`). The workflow `name` remains Collaborate Check; tests and
+  `action.yml` still expect the `release.yml` path.
 
 - **Hardened coordination checker.** `github-check` now ends in one of four
   outcomes: `PASS`, `BLOCKED`, `INDETERMINATE`, or `ERROR`, with exit codes
