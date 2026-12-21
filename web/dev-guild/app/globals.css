@@ -1235,7 +1235,7 @@ button, a, label, select { touch-action: manipulation; }
 .root-bar-left { display: flex; align-items: center; min-width: 0; }
 .root-bar-right { display: flex; justify-content: flex-end; gap: 8px; }
 .ios-row-title.repo-slug { display: flex; flex-direction: column; overflow-wrap: normal; word-break: normal; line-height: 1.15; }
-.ios-row-title.repo-slug span { overflow-wrap: normal; word-break: keep-all; }
+.ios-row-title.repo-slug span, .ios-row-title.repo-slug span:last-child { overflow-wrap: normal; word-break: keep-all; }
 .root-bar-title { font-size: 17px; font-weight: 600; opacity: 0; transform: translateY(6px); transition: opacity 0.18s ease, transform 0.18s ease; white-space: nowrap; }
 .root-top h1 { font-size: 34px; letter-spacing: 0.2px; line-height: 41px; transition: font-size 0.2s ease, opacity 0.2s ease, max-height 0.2s ease; max-height: 48px; overflow: hidden; }
 .root-header.collapsed .root-bar-title { opacity: 1; transform: none; }
