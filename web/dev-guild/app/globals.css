@@ -1230,7 +1230,7 @@ button, a, label, select { touch-action: manipulation; }
 :root { --group: #1c1c1e; --chrome: rgba(18, 18, 20, 0.78); --press: scale(0.97); }
 
 .root-header { gap: 2px; padding: 6px 16px 8px; position: relative; z-index: 3; transition: padding 0.2s ease; }
-.root-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; min-height: 44px; position: relative; }
+.root-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; min-height: 44px; position: relative; text-align: center; }
 .root-bar-left, .root-bar-right { position: relative; z-index: 2; }
 .root-bar-left { display: flex; align-items: center; min-width: 0; }
 .root-bar-right { display: flex; justify-content: flex-end; gap: 8px; }
