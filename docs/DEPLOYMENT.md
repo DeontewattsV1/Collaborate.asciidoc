@@ -1,5 +1,7 @@
 # Current deployment
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 This is the hosted setup as of 27 November 2026 (updated after the
 audit fixes: Supabase Postgres and the secret vault are live). It is the source of truth
 for where Collaborate runs today. Optional and unused platforms are listed

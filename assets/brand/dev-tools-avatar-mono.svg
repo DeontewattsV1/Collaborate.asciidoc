@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="t">
+<title id="t">Dev Tools Avatar, single-color mark</title>
+<defs>
+  <mask id="m">
+    <rect width="512" height="512" fill="black"/>
+    <!-- ears -->
+    <path d="M118 176 L140 52 Q146 36 158 50 L226 124 Z" fill="white"/>
+    <path d="M394 176 L372 52 Q366 36 354 50 L286 124 Z" fill="white"/>
+    <!-- head with cheek tufts -->
+    <path d="M256 92 C318 92 362 116 380 156 L414 170 L384 190 L404 212 L376 226 C384 262 350 302 306 318 C290 324 222 324 206 318 C162 302 128 262 136 226 L108 212 L128 190 L98 170 L132 156 C150 116 194 92 256 92 Z" fill="white"/>
+    <!-- inner ears cut -->
+    <path d="M142 156 L156 80 L204 128 Z" fill="black"/>
+    <path d="M370 156 L356 80 L308 128 Z" fill="black"/>
+    <!-- muzzle cut -->
+    <path d="M256 226 C296 226 330 240 334 264 C336 292 302 310 256 310 C210 310 176 292 178 264 C182 240 216 226 256 226 Z" fill="black"/>
+    <path d="M244 246 Q256 238 268 246 Q266 258 256 262 Q246 258 244 246 Z" fill="white"/>
+    <path d="M256 262 V272 M256 272 Q246 282 236 274 M256 272 Q266 282 276 274" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>
+    <!-- eyes -->
+    <ellipse cx="204" cy="196" rx="15" ry="19" fill="black"/>
+    <ellipse cx="308" cy="196" rx="15" ry="19" fill="black"/>
+    <circle cx="199" cy="189" r="5" fill="white"/>
+    <circle cx="303" cy="189" r="5" fill="white"/>
+    <!-- spectacles (rings) -->
+    <circle cx="204" cy="196" r="40" fill="none" stroke="white" stroke-width="9"/>
+    <circle cx="308" cy="196" r="40" fill="none" stroke="white" stroke-width="9"/>
+    <path d="M244 192 Q256 182 268 192" fill="none" stroke="white" stroke-width="8" stroke-linecap="round"/>
+    <path d="M164 190 L136 182 M348 190 L376 182" stroke="white" stroke-width="8" stroke-linecap="round"/>
+    <!-- scarf collar -->
+    <path d="M176 326 C206 352 306 352 336 326 C346 346 340 368 324 378 C292 394 220 394 188 378 C172 368 166 346 176 326 Z" fill="white"/>
+    <path d="M186 360 C216 372 296 372 326 360" fill="none" stroke="black" stroke-width="5"/>
+    <!-- scarf tail -->
+    <path d="M180 336 C164 372 156 414 168 452 L196 442 C204 446 212 444 216 436 C204 404 206 370 218 344 Z" fill="white"/>
+    <!-- scroll -->
+    <g transform="rotate(-5 262 424)">
+      <rect x="214" y="386" width="100" height="76" rx="4" fill="white"/>
+      <rect x="206" y="378" width="116" height="16" rx="8" fill="white" stroke="black" stroke-width="5"/>
+      <rect x="206" y="454" width="116" height="16" rx="8" fill="white" stroke="black" stroke-width="5"/>
+      <text x="264" y="436" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-weight="700" font-size="34" fill="black">&lt;/&gt;</text>
+    </g>
+    <!-- paws -->
+    <ellipse cx="212" cy="428" rx="17" ry="21" fill="white" stroke="black" stroke-width="6"/>
+    <ellipse cx="314" cy="428" rx="17" ry="21" fill="white" stroke="black" stroke-width="6"/>
+  </mask>
+</defs>
+<rect width="512" height="512" fill="#8A8175" mask="url(#m)"/>
+</svg>

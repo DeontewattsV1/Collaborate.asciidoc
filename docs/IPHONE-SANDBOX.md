@@ -1,5 +1,7 @@
 # iPhone sandbox terminal (Secure ShellFish) -- Free ($0) Setup
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 > **This sandbox is optional and is not how the product is hosted.** The live
 > app is the Fly.io deployment at
 > [collaborate-asciidoc.fly.dev](https://collaborate-asciidoc.fly.dev).

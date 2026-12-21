@@ -1,5 +1,12 @@
 ## Unreleased
 
+- **Dev Tools Avatar brand kit.** `assets/brand/` adds the Dev Tools Avatar
+  (the Dev Guild fox from the app icons) with dark, light, mono, and badge
+  variants, README hero banners, an architecture diagram, and a social
+  preview. The root README gains an adaptive hero, architecture overview,
+  a Dev Tools Avatar Contact Card (Lifeline)
+  with a verified MCP tools and API schemas reference, and the docs carry a
+  small avatar header.
 - **GuildOS presentation layer.** After sign-in the app opens on a Home
   Screen: immersive wallpaper, a four-column grid of original full-colour
   icons, widget summaries, app search, notification badges and a translucent
