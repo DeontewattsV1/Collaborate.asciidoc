@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { contactSpecFor } from "../lib/contactSpecs";
+import lifeline from "../data/lifeline.json";
 
 export const REPO_DEPLOY_URL =
   "https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FDeontewattsV1%2FCollaborate.asciidoc&root-directory=web%2Fdev-guild&env=GOOGLE_GENERATIVE_AI_API_KEY,GUILD_OWNER_TOKEN&envDescription=Free%20Gemini%20API%20key%20from%20Google%20AI%20Studio%20and%20your%20private%20group%20chat%20passphrase.&envLink=https%3A%2F%2Fgithub.com%2FDeontewattsV1%2FCollaborate.asciidoc%2Fblob%2Fmain%2Fdocs%2FDEV-GUILD.md&project-name=dev-guild&repository-name=dev-guild";
@@ -94,129 +94,82 @@ export function PhoneFrame({ children }) {
 }
 
 export function ProfileSheet({ badge, profile, demoMode, groupMemberSet, onClose, onOpenDM, onToggleMember }) {
-  const [copied, setCopied] = useState("");
   if (!profile || !profile.kind) return null;
-  const spec = profile.kind !== "owner" ? contactSpecFor(profile) : null;
-  const traits = (profile.card && profile.card.traits) || profile.traits || [];
-
-  async function copyText(label, text) {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(label);
-      setTimeout(() => setCopied(""), 1600);
-    } catch {
-      setCopied("");
-    }
-  }
-
   return (
     <div className="sheet" onClick={onClose}>
       <article className="card" onClick={(e) => e.stopPropagation()}>
         <div className="grabber" />
-        <div className="sheet-head" style={{ marginBottom: 4 }}>
-          <span className="presence" style={{ margin: 0 }}>@{profile.id}</span>
-          <button type="button" className="ios-text-btn" onClick={onClose}>Done</button>
-        </div>
         <div className="hero">
           <Avatar avatar={profile.avatar} emoji={profile.emoji} color={profile.color} name={profile.name} size="lg" />
           <h2 style={{ margin: "4px 0 0" }}>{profile.name}</h2>
           {profile.card ? <p className="nameplate">{profile.card.title}</p>
-            : profile.house ? <p className="nameplate">House of {profile.house}{profile.motif ? ` · ${profile.motif}` : ""}</p> : null}
+            : profile.house ? <p className="nameplate">House of {profile.house}</p> : null}
           <p className="role">
             {String(profile.role || "").startsWith(profile.section || "\u0000")
               ? profile.role
               : `${profile.section || profile.kind} · ${profile.role}`}
           </p>
           {badge}
-          {traits.length > 0 ? (
-            <div className="trait-pills">
-              {traits.map((t) => <span className="trait-pill" key={t}>{t}</span>)}
-            </div>
-          ) : null}
           {profile.isPersona ? (
             <span className="badge persona">Persona voiced by Free Gemini · Not the official product</span>
           ) : null}
-          {profile.catchphrase ? <p className="catch">“{profile.catchphrase}”</p> : null}
+          <p className="catch">“{profile.catchphrase}”</p>
         </div>
         <div className="facts">
-          <details className="spec-section" open>
-            <summary>Persona &amp; Traits</summary>
-            <div className="spec-body">
-              {profile.card ? (
-                <p>
-                  <span className="house">House of {profile.card.house}</span>
-                  {` · ${profile.card.creature} · ${profile.card.item}`}
-                </p>
-              ) : null}
-              {profile.look ? <p><strong>Look:</strong> {profile.look}</p> : null}
-              {profile.voice ? <p><strong>Voice:</strong> {profile.voice}</p> : null}
-              {profile.quirk ? <p><strong>Quirk:</strong> {profile.quirk}</p> : null}
-              {profile.expertise ? <p><strong>Specialty:</strong> {profile.expertise}</p> : null}
+          {profile.card ? (
+            <div>
+              <h3>Guild card</h3>
+              <p>
+                <span className="house">House of {profile.card.house}</span>
+                {` · ${profile.card.creature} · ${profile.card.item} · ${profile.card.traits.join(", ")}`}
+              </p>
             </div>
-          </details>
-
-          {spec ? (
-            <>
-              <details className="spec-section" open>
-                <summary>API ({spec.api.endpoints.length} endpoints)</summary>
-                <div className="spec-body">
-                  <p><strong>Base URL:</strong> <code>{spec.api.baseUrl}</code></p>
-                  <p><strong>Auth:</strong> <code>{spec.api.auth}</code></p>
-                  <div className="spec-list">
-                    {spec.api.endpoints.map((ep) => <code key={ep} className="spec-ep">{ep}</code>)}
-                  </div>
-                  <div className="spec-code-head">
-                    <span>Example request</span>
-                    <button type="button" className="spec-copy-btn" onClick={() => copyText("api", spec.api.example)}>
-                      {copied === "api" ? "Copied" : "Copy"}
-                    </button>
-                  </div>
-                  <pre className="spec-code">{spec.api.example}</pre>
-                </div>
-              </details>
-
-              <details className="spec-section">
-                <summary>Schemas (JSON Schema)</summary>
-                <div className="spec-body">
-                  <div className="spec-code-head">
-                    <span>Request schema</span>
-                    <button type="button" className="spec-copy-btn" onClick={() => copyText("req", JSON.stringify(spec.schemas.request, null, 2))}>
-                      {copied === "req" ? "Copied" : "Copy"}
-                    </button>
-                  </div>
-                  <pre className="spec-code">{JSON.stringify(spec.schemas.request, null, 2)}</pre>
-                  <div className="spec-code-head">
-                    <span>Response schema</span>
-                    <button type="button" className="spec-copy-btn" onClick={() => copyText("res", JSON.stringify(spec.schemas.response, null, 2))}>
-                      {copied === "res" ? "Copied" : "Copy"}
-                    </button>
-                  </div>
-                  <pre className="spec-code">{JSON.stringify(spec.schemas.response, null, 2)}</pre>
-                </div>
-              </details>
-
-              <details className="spec-section">
-                <summary>MCP ({spec.mcp.tools.length} tools)</summary>
-                <div className="spec-body">
-                  <p><strong>Server:</strong> <code>{spec.mcp.server}</code> · {spec.mcp.transport}</p>
-                  <p><strong>Command:</strong> <code>{spec.mcp.command}</code></p>
-                  {spec.mcp.tools.map((tool) => (
-                    <div className="spec-tool" key={tool.name}>
-                      <div className="spec-code-head">
-                        <strong><code>{tool.name}</code></strong>
-                        <button type="button" className="spec-copy-btn" onClick={() => copyText(tool.name, JSON.stringify(tool.inputSchema, null, 2))}>
-                          {copied === tool.name ? "Copied" : "Copy schema"}
-                        </button>
-                      </div>
-                      <p className="spec-tool-desc">{tool.description}</p>
-                      <pre className="spec-code">{JSON.stringify(tool.inputSchema, null, 2)}</pre>
-                    </div>
-                  ))}
-                </div>
-              </details>
-            </>
           ) : null}
-
+          <div><h3>Look</h3><p>{profile.look}</p></div>
+          <div><h3>Voice</h3><p>{profile.voice}</p></div>
+          <div><h3>Quirk</h3><p>{profile.quirk}</p></div>
+          <div><h3>Expertise</h3><p>{profile.expertise}</p></div>
+          {profile.details ? (
+            <div className="contact-details">
+              <details open>
+                <summary>API</summary>
+                <p><strong>Base</strong> <code>{profile.details.api.baseUrl}</code></p>
+                <p><strong>Auth</strong> {profile.details.api.auth}</p>
+                {profile.details.api.note ? <p>{profile.details.api.note}</p> : null}
+                <pre>{JSON.stringify(profile.details.api.example, null, 2)}</pre>
+              </details>
+              <details>
+                <summary>Schemas</summary>
+                <p><strong>Request</strong></p>
+                <pre>{JSON.stringify(profile.details.schemas.request, null, 2)}</pre>
+                {profile.details.schemas.response ? (
+                  <>
+                    <p><strong>Response</strong></p>
+                    <pre>{JSON.stringify(profile.details.schemas.response, null, 2)}</pre>
+                  </>
+                ) : null}
+              </details>
+              <details>
+                <summary>MCP</summary>
+                <p><strong>{profile.details.mcp.server}</strong> · {profile.details.mcp.transport}</p>
+                {profile.details.mcp.command ? <p><code>{profile.details.mcp.command}</code></p> : null}
+                {(profile.details.mcp.tools || []).map((tool) => (
+                  <details key={tool.name} className="mcp-tool">
+                    <summary>{tool.name}</summary>
+                    <pre>{JSON.stringify(tool.inputSchema || { required: tool.required || [] }, null, 2)}</pre>
+                  </details>
+                ))}
+              </details>
+            </div>
+          ) : profile.kind !== "owner" && (!profile.lifeline || profile.lifeline === lifeline.id) ? (
+            <div className="lifeline">
+              <h3>{lifeline.title}</h3>
+              <p className="lifeline-activation">
+                <strong>Lifeline:</strong> activate with {lifeline.activation.requirement.toLowerCase()} ({lifeline.activation.primaryEnv}
+                {lifeline.activation.alternatives.length ? ", or " + lifeline.activation.alternatives.join(", ") : ""}).
+              </p>
+            </div>
+          ) : null}
           {profile.join ? (
             <div>
               <h3>How it joins</h3>
@@ -231,7 +184,7 @@ export function ProfileSheet({ badge, profile, demoMode, groupMemberSet, onClose
         <p className="presence">{profile.online ? "Active" : "Needs key"} — {profile.note || profile.enable}</p>
         {profile.id !== "owner" ? (
           <div className="sheet-actions">
-            <button type="button" className="pill-btn primary" onClick={() => { onClose(); onOpenDM(profile.id); }}>Message {profile.name}</button>
+            <button type="button" className="pill-btn primary" onClick={() => onOpenDM(profile.id)}>Message {profile.name}</button>
             {!demoMode ? (
               <button type="button" className="pill-btn" onClick={() => onToggleMember(profile.id)}>
                 {groupMemberSet.has(profile.id) ? "Remove from group" : "Add to group"}
@@ -245,8 +198,6 @@ export function ProfileSheet({ badge, profile, demoMode, groupMemberSet, onClose
 }
 
 export function DemoSheet({ characters, onClose, onOpenDM }) {
-  const coreDemo = characters.filter((c) => c.demoGroup || ["claude", "grok", "chatgpt", "gemini", "tay"].includes(c.id));
-  const list = coreDemo.length ? coreDemo : characters.slice(0, 5);
   return (
     <div className="sheet" onClick={onClose}>
       <article className="card form-stack" onClick={(e) => e.stopPropagation()}>
@@ -256,12 +207,11 @@ export function DemoSheet({ characters, onClose, onOpenDM }) {
           <button type="button" className="ios-text-btn" onClick={onClose}>Done</button>
         </div>
         <p className="presence" style={{ marginTop: 0 }}>
-          Chatting with {list.length} featured guild agents powered by free{" "}
-          <code>gemini-3.5-flash-lite</code>, plus {characters.length} total AI agents, presets, and dev tools browsable in Contacts.
-          Turns stay in your browser session and never persist across visitors.
+          {characters.length} contacts are listed. The demo group chat still speaks with the five live demo agents, powered by free{" "}
+          <code>gemini-3.5-flash-lite</code>. Turns stay in your browser session and never persist across visitors.
         </p>
         <div className="member-list">
-          {list.map((c) => (
+          {characters.slice(0, 40).map((c) => (
             <div className="member-item" key={c.id}>
               <Avatar avatar={c.avatar} emoji={c.emoji} color={c.color} name={c.name} size="sm" />
               <div className="member-meta">
@@ -275,7 +225,7 @@ export function DemoSheet({ characters, onClose, onOpenDM }) {
           ))}
         </div>
         <a className="pill-btn primary full" style={{ textAlign: "center", textDecoration: "none" }} href={REPO_DEPLOY_URL} target="_blank" rel="noreferrer">
-          Deploy Your Own Free Copy ({characters.length}+ Contacts &amp; Invites)
+          Deploy Your Own Free Copy (500+ Contacts &amp; Invites)
         </a>
       </article>
     </div>

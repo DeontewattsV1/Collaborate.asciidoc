@@ -1,8 +1,9 @@
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { getGroupName, getOwnerName } from "./auth.js";
 import { BUILTIN_CAST, statusFor, systemPromptFor } from "./cast.js";
+import { contactDetailsFor } from "./contactDetails.js";
 import { DEMO_AGENT_IDS, isDemoMode } from "./demo.js";
-import { brandSheetCharacters, directoryCharacters } from "./directory.js";
+import { directoryCharacters } from "./directory.js";
 import { isReaction, summarizeReactions, viewerIdFromAuth } from "./social.js";
 import { StoreConflictError } from "./roomStore/errors.js";
 import { postgresStore } from "./roomStore/postgresStore.js";
@@ -316,31 +317,23 @@ export async function mergeGroupPrefs(cookiePrefs, env) {
 export async function buildCatalog({ env, customAgents, vmCharacters, includeSecrets = false, includeDirectory = false, groupTitle = "" }) {
   const sourceEnv = env || process.env;
   if (isDemoMode(sourceEnv)) {
-    const demoSet = new Set(DEMO_AGENT_IDS);
-    const demoPeers = BUILTIN_CAST.filter((c) => demoSet.has(c.id));
-    const dirEntries = includeDirectory ? [...directoryCharacters(sourceEnv), ...brandSheetCharacters(sourceEnv)] : [];
-    const allRaw = [...BUILTIN_CAST, ...dirEntries];
+    const dirEntries = includeDirectory ? directoryCharacters(sourceEnv) : [];
+    const demoRaw = [...BUILTIN_CAST, ...dirEntries];
     const room = groupTitle || getGroupName(sourceEnv) || "Dev Guild Demo";
-    return allRaw.map((c) => {
-      if (c.kind === "directory") {
-        return {
-          ...c,
-          demoGroup: false,
-          system: `${systemPromptFor(c, demoPeers, room)}
-Keep replies brief (1-3 short sentences) in this public demo.`,
-        };
-      }
+    const speakers = demoRaw.filter((c) => DEMO_AGENT_IDS.includes(c.id));
+    return demoRaw.map((c) => {
+      const speaking = DEMO_AGENT_IDS.includes(c.id);
       const st = statusFor(c, sourceEnv);
       return {
         ...c,
-        demoGroup: demoSet.has(c.id),
-        online: st.online,
-        statusLabel: st.online ? "active" : st.statusLabel,
-        note: st.note,
-        needsKey: Boolean(st.needsKey),
-        envVar: st.envVar || c.requiredEnv || "",
+        details: c.details || contactDetailsFor(c),
+        online: speaking ? st.online : Boolean(st.online),
+        statusLabel: speaking ? (st.online ? "active" : st.statusLabel) : (st.online ? "active" : st.statusLabel),
+        note: speaking ? st.note : (c.note || st.note || "Listed in the public demo roster"),
+        needsKey: speaking ? false : Boolean(st.needsKey),
+        envVar: speaking ? "" : (st.envVar || ""),
         hasKey: false,
-        system: `${systemPromptFor(c, demoPeers, room)}
+        system: `${systemPromptFor(c, speakers, room)}
 Keep replies brief (1-3 short sentences) in this public demo.`,
       };
     });
@@ -348,7 +341,7 @@ Keep replies brief (1-3 short sentences) in this public demo.`,
   const state = await readState(sourceEnv);
   const vmById = new Map((vmCharacters || []).map((c) => [c.id, c]));
   const combinedCustom = mergeAgentLists(state.customAgents, customAgents);
-  const dirEntries = includeDirectory ? [...directoryCharacters(sourceEnv), ...brandSheetCharacters(sourceEnv)] : [];
+  const dirEntries = includeDirectory ? directoryCharacters(sourceEnv) : [];
   const allRaw = [...BUILTIN_CAST, ...combinedCustom, ...(state.invitedParticipants || []), ...dirEntries];
   const basePeers = allRaw.slice(0, 16);
   const room = groupTitle || getGroupName(sourceEnv);
@@ -356,6 +349,7 @@ Keep replies brief (1-3 short sentences) in this public demo.`,
     if (c.kind === "directory") {
       return {
         ...c,
+        details: c.details || contactDetailsFor(c),
         system: systemPromptFor(c, basePeers, room),
       };
     }
@@ -366,6 +360,7 @@ Keep replies brief (1-3 short sentences) in this public demo.`,
     const statusLabel = online ? "active" : st.statusLabel;
     const entry = {
       ...c,
+      details: c.details || contactDetailsFor(c),
       online,
       statusLabel,
       note,
@@ -475,7 +470,7 @@ async function lastMessagesByThread(state, env) {
 export async function listThreads({ catalog, cookiePrefs, vmThreads, env }) {
   const sourceEnv = env || process.env;
   if (isDemoMode(sourceEnv)) {
-    const demoMembers = ["owner", ...(catalog || []).map((c) => c.id)];
+    const demoMembers = ["owner", ...DEMO_AGENT_IDS.filter((id) => (catalog || []).some((c) => c.id === id))];
     const title = String((sourceEnv.GUILD_GROUP_NAME || "")).trim().slice(0, 60) || "Dev Guild Demo";
     return [{
       id: "guild",
