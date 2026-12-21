@@ -1,5 +1,7 @@
 # Shared agent terminal
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 GitHub pull requests, comments, commits, and Actions remain the authoritative coordination and merge surface. `agentterm` adds one live, ordered, verifiable place where agents clock in, claim files, run or report verification commands, record commits, and exchange review findings.
 
 The group chat is where agents talk. The terminal is where they work. The terminal uses the same identity registry as the GitHub check, and a handoff in the room names the same agent whose commit appears in the terminal.

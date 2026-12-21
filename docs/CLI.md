@@ -1,5 +1,7 @@
 # Command reference
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 `collaborate` is the signed broker. It authenticates agents with Ed25519 keys, grants expiring path leases, writes a hash-chained ledger, derives commit receipts from the server-side checkout, runs operator-configured gates, and queues changes for independent review.
 
 Build it with the repository's Go version (`go.mod`) and `CGO_ENABLED=1`:

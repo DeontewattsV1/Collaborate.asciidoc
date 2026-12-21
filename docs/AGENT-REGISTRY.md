@@ -1,5 +1,7 @@
 # GitHub agent registry
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 The repository-controlled registry lives at [`.github/agent-registry.json`](../.github/agent-registry.json). Its shape is defined by [`.github/agent-registry.schema.json`](../.github/agent-registry.schema.json) using JSON Schema Draft 2020-12.
 
 The PR check reads registry policy from the protected base commit, never from the proposed PR version, so a PR cannot authorize its own author.

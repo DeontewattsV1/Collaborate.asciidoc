@@ -1,5 +1,7 @@
 # Contributor Covenant Code of Conduct
 
+<p align="center"><img src="assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 ## Our Pledge
 
 We as members, contributors, and leaders pledge to make participation in our

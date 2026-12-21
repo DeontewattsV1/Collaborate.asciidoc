@@ -1,0 +1,485 @@
+{
+  "id": "dev-tools-lifeline",
+  "title": "Dev Tools Avatar Lifeline",
+  "summary": "The contact on every avatar contact card: the Dev Tools Avatar lifeline, activated with a model API key only, listing the Dev Tools MCP tools and API schemas.",
+  "activation": {
+    "requirement": "A model provider credential or endpoint only",
+    "primaryEnv": "GOOGLE_GENERATIVE_AI_API_KEY",
+    "alternatives": [
+      "GROQ_API_KEY",
+      "OPENROUTER_API_KEY",
+      "HF_TOKEN",
+      "OLLAMA_HOST"
+    ],
+    "note": "Keys are read server-side only and must never be committed. Owner sign-in and storage settings are separate from model activation."
+  },
+  "mcp": [
+    {
+      "server": "signed broker MCP",
+      "command": "collaborate mcp [--repo DIR] --agent ID",
+      "transport": "stdio JSON-RPC 2.0",
+      "tools": [
+        {
+          "name": "collaborate_claim",
+          "required": [
+            "intent",
+            "paths"
+          ],
+          "fields": [
+            "intent",
+            "paths"
+          ]
+        },
+        {
+          "name": "collaborate_renew",
+          "required": [],
+          "fields": []
+        },
+        {
+          "name": "collaborate_release",
+          "required": [
+            "paths"
+          ],
+          "fields": [
+            "paths"
+          ]
+        },
+        {
+          "name": "collaborate_say",
+          "required": [
+            "message"
+          ],
+          "fields": [
+            "message"
+          ]
+        },
+        {
+          "name": "collaborate_inbox",
+          "required": [],
+          "fields": [
+            "after"
+          ]
+        },
+        {
+          "name": "collaborate_receipt",
+          "required": [
+            "commit"
+          ],
+          "fields": [
+            "commit"
+          ]
+        }
+      ]
+    },
+    {
+      "server": "local pilot MCP",
+      "command": "collab mcp",
+      "transport": "stdio JSON-RPC 2.0",
+      "tools": [
+        {
+          "name": "collab_register",
+          "required": [
+            "agent",
+            "model"
+          ],
+          "fields": []
+        },
+        {
+          "name": "collab_say",
+          "required": [
+            "agent",
+            "to",
+            "body"
+          ],
+          "fields": []
+        },
+        {
+          "name": "collab_claim",
+          "required": [
+            "agent",
+            "path"
+          ],
+          "fields": []
+        },
+        {
+          "name": "collab_renew",
+          "required": [
+            "agent",
+            "lease_id"
+          ],
+          "fields": []
+        },
+        {
+          "name": "collab_release",
+          "required": [
+            "agent",
+            "lease_id"
+          ],
+          "fields": []
+        },
+        {
+          "name": "collab_receipt",
+          "required": [
+            "agent",
+            "commit",
+            "paths",
+            "summary"
+          ],
+          "fields": []
+        },
+        {
+          "name": "collab_events",
+          "required": [],
+          "fields": []
+        }
+      ]
+    },
+    {
+      "server": "Dev Guild chat tools",
+      "command": "in-app model tool calls",
+      "transport": "AI SDK tools",
+      "tools": [
+        {
+          "name": "read_repo_file",
+          "required": [
+            "path"
+          ],
+          "fields": [
+            "path"
+          ]
+        },
+        {
+          "name": "lookup_log",
+          "required": [],
+          "fields": []
+        },
+        {
+          "name": "handoff",
+          "required": [
+            "task",
+            "assignee",
+            "status"
+          ],
+          "fields": [
+            "task",
+            "assignee",
+            "status"
+          ]
+        }
+      ]
+    }
+  ],
+  "apis": [
+    {
+      "api": "signed broker",
+      "source": "internal/broker/server.go",
+      "routes": [
+        {
+          "route": "GET /health",
+          "auth": "none"
+        },
+        {
+          "route": "POST /v1/sessions",
+          "auth": "operator"
+        },
+        {
+          "route": "POST /v1/agents?session=...",
+          "auth": "operator"
+        },
+        {
+          "route": "POST /v1/claim",
+          "auth": "signed"
+        },
+        {
+          "route": "POST /v1/release",
+          "auth": "signed"
+        },
+        {
+          "route": "POST /v1/renew",
+          "auth": "signed"
+        },
+        {
+          "route": "POST /v1/say",
+          "auth": "signed"
+        },
+        {
+          "route": "POST /v1/key/rotate",
+          "auth": "signed"
+        },
+        {
+          "route": "POST /v1/key/revoke",
+          "auth": "signed"
+        },
+        {
+          "route": "POST /v1/receipt",
+          "auth": "signed"
+        },
+        {
+          "route": "POST /v1/worktree",
+          "auth": "signed"
+        },
+        {
+          "route": "POST /v1/write",
+          "auth": "signed"
+        },
+        {
+          "route": "POST /v1/submit",
+          "auth": "signed"
+        },
+        {
+          "route": "POST /v1/review",
+          "auth": "signed"
+        },
+        {
+          "route": "POST /v1/integrate",
+          "auth": "signed"
+        },
+        {
+          "route": "GET /v1/leases",
+          "auth": "signed"
+        },
+        {
+          "route": "GET /v1/events",
+          "auth": "signed"
+        },
+        {
+          "route": "GET /v1/queue",
+          "auth": "signed"
+        },
+        {
+          "route": "GET /v1/verify",
+          "auth": "signed"
+        },
+        {
+          "route": "GET /v1/doc",
+          "auth": "signed"
+        },
+        {
+          "route": "GET /v1/export?session=...",
+          "auth": "operator"
+        }
+      ]
+    },
+    {
+      "api": "local pilot broker",
+      "source": "internal/collab/http.go",
+      "routes": [
+        {
+          "route": "GET /healthz"
+        },
+        {
+          "route": "POST /v1/register"
+        },
+        {
+          "route": "POST /v1/message"
+        },
+        {
+          "route": "POST /v1/lease"
+        },
+        {
+          "route": "POST /v1/renew"
+        },
+        {
+          "route": "POST /v1/release"
+        },
+        {
+          "route": "POST /v1/receipt"
+        },
+        {
+          "route": "POST /v1/gate"
+        },
+        {
+          "route": "GET /v1/events"
+        },
+        {
+          "route": "GET /v1/watch"
+        }
+      ]
+    },
+    {
+      "api": "agent terminal",
+      "source": "internal/agentterm/server.go",
+      "routes": [
+        {
+          "route": "GET /"
+        },
+        {
+          "route": "GET /api/info"
+        },
+        {
+          "route": "GET /api/state"
+        },
+        {
+          "route": "GET /api/log?since=..."
+        },
+        {
+          "route": "GET /api/verify"
+        },
+        {
+          "route": "GET /api/stream"
+        },
+        {
+          "route": "POST /api/clock-in"
+        },
+        {
+          "route": "POST /api/entries"
+        }
+      ]
+    },
+    {
+      "api": "guild owner api",
+      "source": "internal/guild/http.go",
+      "routes": [
+        {
+          "route": "GET /v1/health"
+        },
+        {
+          "route": "GET /v1/characters"
+        },
+        {
+          "route": "GET /v1/threads"
+        },
+        {
+          "route": "POST /v1/threads"
+        },
+        {
+          "route": "GET /v1/threads/{id}/messages"
+        },
+        {
+          "route": "POST /v1/threads/{id}/messages"
+        },
+        {
+          "route": "POST /v1/threads/{id}/lines"
+        },
+        {
+          "route": "POST /v1/threads/{id}/respond"
+        },
+        {
+          "route": "GET /v1/files"
+        },
+        {
+          "route": "POST /v1/search"
+        }
+      ]
+    },
+    {
+      "api": "dev guild nextjs",
+      "source": "web/dev-guild/app/api/",
+      "routes": [
+        {
+          "route": "GET /api/health"
+        },
+        {
+          "route": "GET /api/session"
+        },
+        {
+          "route": "GET /api/auth/methods"
+        },
+        {
+          "route": "POST /api/login"
+        },
+        {
+          "route": "POST /api/logout"
+        },
+        {
+          "route": "GET /api/guild/directory"
+        },
+        {
+          "route": "GET /api/guild/search"
+        },
+        {
+          "route": "GET /api/guild/agents"
+        },
+        {
+          "route": "POST /api/guild/agents"
+        },
+        {
+          "route": "GET /api/guild/[...path]"
+        },
+        {
+          "route": "POST /api/guild/[...path]"
+        },
+        {
+          "route": "POST /api/guild/stream"
+        },
+        {
+          "route": "GET /api/guild/workflow"
+        },
+        {
+          "route": "POST /api/guild/workflow"
+        },
+        {
+          "route": "GET /api/guild/invite"
+        },
+        {
+          "route": "POST /api/guild/invite/join"
+        },
+        {
+          "route": "GET /api/guild/invite/message"
+        },
+        {
+          "route": "POST /api/guild/invite/message"
+        },
+        {
+          "route": "GET /api/guild/secrets"
+        },
+        {
+          "route": "POST /api/guild/secrets"
+        },
+        {
+          "route": "POST /api/guild/secrets/[secret]"
+        },
+        {
+          "route": "GET /api/guild/secrets/audit"
+        },
+        {
+          "route": "POST /api/rooms"
+        },
+        {
+          "route": "GET /api/rooms/[room]/messages"
+        },
+        {
+          "route": "POST /api/rooms/[room]/messages"
+        },
+        {
+          "route": "POST /api/rooms/[room]/members"
+        },
+        {
+          "route": "DELETE /api/rooms/[room]/members"
+        },
+        {
+          "route": "POST /api/rooms/[room]/attachments"
+        },
+        {
+          "route": "GET /api/rooms/[room]/attachments/[file]"
+        },
+        {
+          "route": "GET /api/rooms/[room]/secrets"
+        },
+        {
+          "route": "POST /api/rooms/[room]/secrets"
+        },
+        {
+          "route": "POST /api/rooms/[room]/secrets/[secret]"
+        },
+        {
+          "route": "DELETE /api/rooms/[room]/secrets/[secret]"
+        },
+        {
+          "route": "POST /api/rooms/[room]/secrets/[secret]/handle"
+        },
+        {
+          "route": "POST /api/rooms/[room]/secrets/redeem"
+        },
+        {
+          "route": "GET /api/rooms/[room]/secrets/audit"
+        },
+        {
+          "route": "ANY /api/[...notfound] (JSON 404)"
+        }
+      ]
+    }
+  ],
+  "schemaNote": "The repository has no OpenAPI document; MCP inputSchema objects are the tool schemas.",
+  "reference": "assets/brand/dev-tools-avatar.contact.json"
+}

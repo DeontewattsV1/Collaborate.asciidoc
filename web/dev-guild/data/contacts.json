@@ -11,7 +11,8 @@
     "avatar": "opencode.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "oh-my-pi",
@@ -25,7 +26,8 @@
     "avatar": "oh-my-pi.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "pi-coding-agent",
@@ -39,7 +41,8 @@
     "avatar": "pi-coding-agent.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "charm-crush",
@@ -53,7 +56,8 @@
     "avatar": "charm-crush.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "goose",
@@ -67,7 +71,8 @@
     "avatar": "goose.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "forgecode",
@@ -81,7 +86,8 @@
     "avatar": "forgecode.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "aider",
@@ -95,7 +101,8 @@
     "avatar": "aider.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "openai-codex-cli",
@@ -109,7 +116,8 @@
     "avatar": "openai-codex-cli.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "qwen-code",
@@ -123,7 +131,8 @@
     "avatar": "qwen-code.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cline-cli",
@@ -137,7 +146,8 @@
     "avatar": "cline-cli.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "continue-cli",
@@ -151,7 +161,8 @@
     "avatar": "continue-cli.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "plandex",
@@ -165,7 +176,8 @@
     "avatar": "plandex.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "nanocoder",
@@ -179,7 +191,8 @@
     "avatar": "nanocoder.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "kilo-code",
@@ -193,7 +206,8 @@
     "avatar": "kilo-code.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "kilo-cli",
@@ -207,7 +221,8 @@
     "avatar": "kilo-cli.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cline",
@@ -221,7 +236,8 @@
     "avatar": "cline.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "zed-editor",
@@ -235,7 +251,8 @@
     "avatar": "zed-editor.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "continue",
@@ -249,7 +266,8 @@
     "avatar": "continue.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "roo-code",
@@ -263,7 +281,8 @@
     "avatar": "roo-code.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "atlarix",
@@ -277,7 +296,8 @@
     "avatar": "atlarix.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "zentara-code",
@@ -291,7 +311,8 @@
     "avatar": "zentara-code.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "void-editor",
@@ -305,7 +326,8 @@
     "avatar": "void-editor.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "github-copilot-free",
@@ -319,7 +341,8 @@
     "avatar": "github-copilot-free.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "jetbrains-ai-assistant",
@@ -333,7 +356,8 @@
     "avatar": "jetbrains-ai-assistant.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "jetbrains-junie",
@@ -347,7 +371,8 @@
     "avatar": "jetbrains-junie.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "hermes-agent",
@@ -361,7 +386,8 @@
     "avatar": "hermes-agent.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "openhands",
@@ -375,7 +401,8 @@
     "avatar": "openhands.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "swe-agent",
@@ -389,7 +416,8 @@
     "avatar": "swe-agent.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "mini-swe-agent",
@@ -403,7 +431,8 @@
     "avatar": "mini-swe-agent.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "openclaw",
@@ -417,7 +446,8 @@
     "avatar": "openclaw.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "dyad",
@@ -431,7 +461,8 @@
     "avatar": "dyad.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "bolt-diy",
@@ -445,7 +476,8 @@
     "avatar": "bolt-diy.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "open-lovable",
@@ -459,7 +491,8 @@
     "avatar": "open-lovable.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "strix",
@@ -473,7 +506,8 @@
     "avatar": "strix.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "pr-agent",
@@ -487,7 +521,8 @@
     "avatar": "pr-agent.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "google-antigravity",
@@ -501,7 +536,8 @@
     "avatar": "google-antigravity.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "google-antigravity-cli",
@@ -515,7 +551,8 @@
     "avatar": "google-antigravity-cli.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "gemini-cli",
@@ -529,7 +566,8 @@
     "avatar": "gemini-cli.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "mistral-vibe",
@@ -543,7 +581,8 @@
     "avatar": "mistral-vibe.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "kimi-code-cli",
@@ -557,7 +596,8 @@
     "avatar": "kimi-code-cli.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "iflow-cli",
@@ -571,7 +611,8 @@
     "avatar": "iflow-cli.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "freebuff",
@@ -585,7 +626,8 @@
     "avatar": "freebuff.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "code-puppy",
@@ -599,7 +641,8 @@
     "avatar": "code-puppy.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "every-code",
@@ -613,7 +656,8 @@
     "avatar": "every-code.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "letta-code",
@@ -627,7 +671,8 @@
     "avatar": "letta-code.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "autohand-code",
@@ -641,7 +686,8 @@
     "avatar": "autohand-code.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "open-interpreter",
@@ -655,7 +701,8 @@
     "avatar": "open-interpreter.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "octofriend",
@@ -669,7 +716,8 @@
     "avatar": "octofriend.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "octomind",
@@ -683,7 +731,8 @@
     "avatar": "octomind.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "reasonix",
@@ -697,7 +746,8 @@
     "avatar": "reasonix.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "jcode",
@@ -711,7 +761,8 @@
     "avatar": "jcode.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "ante",
@@ -725,7 +776,8 @@
     "avatar": "ante.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "yolop",
@@ -739,7 +791,8 @@
     "avatar": "yolop.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "zero",
@@ -753,7 +806,8 @@
     "avatar": "zero.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "gptme",
@@ -767,7 +821,8 @@
     "avatar": "gptme.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "fx",
@@ -781,7 +836,8 @@
     "avatar": "fx.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "pochi",
@@ -795,7 +851,8 @@
     "avatar": "pochi.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "tabby",
@@ -809,7 +866,8 @@
     "avatar": "tabby.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "twinny",
@@ -823,7 +881,8 @@
     "avatar": "twinny.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "refact-ai",
@@ -837,7 +896,8 @@
     "avatar": "refact-ai.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "metagpt",
@@ -851,7 +911,8 @@
     "avatar": "metagpt.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "gpt-engineer",
@@ -865,7 +926,8 @@
     "avatar": "gpt-engineer.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "gpt-pilot",
@@ -879,7 +941,8 @@
     "avatar": "gpt-pilot.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "autogpt",
@@ -893,7 +956,8 @@
     "avatar": "autogpt.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "open-swe",
@@ -907,7 +971,8 @@
     "avatar": "open-swe.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "grok-build",
@@ -921,7 +986,8 @@
     "avatar": "grok-build.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "grok-cli",
@@ -935,7 +1001,8 @@
     "avatar": "grok-cli.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "deepseek-harness",
@@ -949,7 +1016,8 @@
     "avatar": "deepseek-harness.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "coro-code",
@@ -963,7 +1031,8 @@
     "avatar": "coro-code.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "mocode",
@@ -977,7 +1046,8 @@
     "avatar": "mocode.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "ucode",
@@ -991,7 +1061,8 @@
     "avatar": "ucode.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "zot",
@@ -1005,7 +1076,8 @@
     "avatar": "zot.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "oh-my-openagent",
@@ -1019,7 +1091,8 @@
     "avatar": "oh-my-openagent.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "qodo-cover",
@@ -1033,7 +1106,8 @@
     "avatar": "qodo-cover.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "chatgpt-codereview",
@@ -1047,7 +1121,8 @@
     "avatar": "chatgpt-codereview.webp",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "google-ai-studio-gemini",
@@ -1061,7 +1136,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "groq",
@@ -1075,7 +1151,8 @@
     "avatar": "",
     "requiredEnvKey": "GROQ_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "openrouter-free",
@@ -1089,7 +1166,8 @@
     "avatar": "",
     "requiredEnvKey": "OPENROUTER_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "hugging-face-inference",
@@ -1103,7 +1181,8 @@
     "avatar": "",
     "requiredEnvKey": "HF_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "ollama-2",
@@ -1117,7 +1196,8 @@
     "avatar": "",
     "requiredEnvKey": "OLLAMA_HOST",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "xai-grok-api",
@@ -1131,7 +1211,8 @@
     "avatar": "",
     "requiredEnvKey": "XAI_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "anthropic-api",
@@ -1145,7 +1226,8 @@
     "avatar": "",
     "requiredEnvKey": "ANTHROPIC_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "openai-api",
@@ -1159,7 +1241,8 @@
     "avatar": "",
     "requiredEnvKey": "OPENAI_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "mistral-la-plateforme",
@@ -1173,7 +1256,8 @@
     "avatar": "",
     "requiredEnvKey": "MISTRAL_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "together-ai",
@@ -1187,7 +1271,8 @@
     "avatar": "",
     "requiredEnvKey": "TOGETHER_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "fireworks-ai",
@@ -1201,7 +1286,8 @@
     "avatar": "",
     "requiredEnvKey": "FIREWORKS_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "deepseek-api",
@@ -1215,7 +1301,8 @@
     "avatar": "",
     "requiredEnvKey": "DEEPSEEK_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cohere",
@@ -1229,7 +1316,8 @@
     "avatar": "",
     "requiredEnvKey": "COHERE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "perplexity-sonar",
@@ -1243,7 +1331,8 @@
     "avatar": "",
     "requiredEnvKey": "PERPLEXITY_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cerebras-inference",
@@ -1257,7 +1346,8 @@
     "avatar": "",
     "requiredEnvKey": "CEREBRAS_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "sambanova-cloud",
@@ -1271,7 +1361,8 @@
     "avatar": "",
     "requiredEnvKey": "SAMBANOVA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cloudflare-workers-ai",
@@ -1285,7 +1376,8 @@
     "avatar": "",
     "requiredEnvKey": "CLOUDFLARE_API_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "github-models",
@@ -1299,7 +1391,8 @@
     "avatar": "",
     "requiredEnvKey": "GITHUB_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "nvidia-nim",
@@ -1313,7 +1406,8 @@
     "avatar": "",
     "requiredEnvKey": "NVIDIA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "replicate",
@@ -1327,7 +1421,8 @@
     "avatar": "",
     "requiredEnvKey": "REPLICATE_API_TOKEN",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "fal-ai",
@@ -1341,7 +1436,8 @@
     "avatar": "",
     "requiredEnvKey": "FAL_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "deepinfra",
@@ -1355,7 +1451,8 @@
     "avatar": "",
     "requiredEnvKey": "DEEPINFRA_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "baseten",
@@ -1369,7 +1466,8 @@
     "avatar": "",
     "requiredEnvKey": "BASETEN_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "hyperbolic",
@@ -1383,7 +1481,8 @@
     "avatar": "",
     "requiredEnvKey": "HYPERBOLIC_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "novita-ai",
@@ -1397,7 +1496,8 @@
     "avatar": "",
     "requiredEnvKey": "NOVITA_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "ai21-labs",
@@ -1411,7 +1511,8 @@
     "avatar": "",
     "requiredEnvKey": "AI21_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "amazon-bedrock",
@@ -1425,7 +1526,8 @@
     "avatar": "",
     "requiredEnvKey": "AWS_ACCESS_KEY_ID",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "azure-openai",
@@ -1439,7 +1541,8 @@
     "avatar": "",
     "requiredEnvKey": "AZURE_OPENAI_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "google-vertex-ai",
@@ -1453,7 +1556,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_CLOUD_PROJECT",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "exa-search",
@@ -1467,7 +1571,8 @@
     "avatar": "",
     "requiredEnvKey": "EXA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "tavily",
@@ -1481,7 +1586,8 @@
     "avatar": "",
     "requiredEnvKey": "TAVILY_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "firecrawl",
@@ -1495,7 +1601,8 @@
     "avatar": "",
     "requiredEnvKey": "FIRECRAWL_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "parallel-web",
@@ -1509,7 +1616,8 @@
     "avatar": "",
     "requiredEnvKey": "PARALLEL_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "serper",
@@ -1523,7 +1631,8 @@
     "avatar": "",
     "requiredEnvKey": "SERPER_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "brave-search-api",
@@ -1537,7 +1646,8 @@
     "avatar": "",
     "requiredEnvKey": "BRAVE_SEARCH_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "you-com-search",
@@ -1551,7 +1661,8 @@
     "avatar": "",
     "requiredEnvKey": "YOU_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "jina-reader",
@@ -1565,7 +1676,8 @@
     "avatar": "",
     "requiredEnvKey": "JINA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "apify",
@@ -1579,7 +1691,8 @@
     "avatar": "",
     "requiredEnvKey": "APIFY_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "diffbot",
@@ -1593,7 +1706,8 @@
     "avatar": "",
     "requiredEnvKey": "DIFFBOT_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "scrapingbee",
@@ -1607,7 +1721,8 @@
     "avatar": "",
     "requiredEnvKey": "SCRAPINGBEE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "browserless",
@@ -1621,7 +1736,8 @@
     "avatar": "",
     "requiredEnvKey": "BROWSERLESS_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "crawl4ai",
@@ -1635,7 +1751,8 @@
     "avatar": "",
     "requiredEnvKey": "CRAWL4AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "searxng",
@@ -1649,7 +1766,8 @@
     "avatar": "",
     "requiredEnvKey": "SEARXNG_URL",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "perigon",
@@ -1663,7 +1781,8 @@
     "avatar": "",
     "requiredEnvKey": "PERIGON_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "serpapi",
@@ -1677,7 +1796,8 @@
     "avatar": "",
     "requiredEnvKey": "SERPAPI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "linkup",
@@ -1691,7 +1811,8 @@
     "avatar": "",
     "requiredEnvKey": "LINKUP_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "duckduckgo-instant",
@@ -1705,7 +1826,8 @@
     "avatar": "",
     "requiredEnvKey": "SEARCH_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "bright-data",
@@ -1719,7 +1841,8 @@
     "avatar": "",
     "requiredEnvKey": "BRIGHTDATA_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "oxylabs",
@@ -1733,7 +1856,8 @@
     "avatar": "",
     "requiredEnvKey": "OXYLABS_USERNAME",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "google-custom-search",
@@ -1747,7 +1871,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_CSE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "bing-web-search",
@@ -1761,7 +1886,8 @@
     "avatar": "",
     "requiredEnvKey": "BING_SEARCH_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "e2b-sandboxes",
@@ -1775,7 +1901,8 @@
     "avatar": "",
     "requiredEnvKey": "E2B_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "browserbase",
@@ -1789,7 +1916,8 @@
     "avatar": "",
     "requiredEnvKey": "BROWSERBASE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "stagehand",
@@ -1803,7 +1931,8 @@
     "avatar": "",
     "requiredEnvKey": "BROWSERBASE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "steel-browser",
@@ -1817,7 +1946,8 @@
     "avatar": "",
     "requiredEnvKey": "STEEL_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "anchor-browser",
@@ -1831,7 +1961,8 @@
     "avatar": "",
     "requiredEnvKey": "ANCHOR_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "browser-use",
@@ -1845,7 +1976,8 @@
     "avatar": "",
     "requiredEnvKey": "BROWSER_USE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "skyvern",
@@ -1859,7 +1991,8 @@
     "avatar": "",
     "requiredEnvKey": "SKYVERN_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "daytona",
@@ -1873,7 +2006,8 @@
     "avatar": "",
     "requiredEnvKey": "DAYTONA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "modal-sandboxes",
@@ -1887,7 +2021,8 @@
     "avatar": "",
     "requiredEnvKey": "MODAL_TOKEN_ID",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "fly-machines",
@@ -1901,7 +2036,8 @@
     "avatar": "",
     "requiredEnvKey": "FLY_API_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "opensandbox",
@@ -1915,7 +2051,8 @@
     "avatar": "",
     "requiredEnvKey": "OPENSANDBOX_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "hyperbrowser",
@@ -1929,7 +2066,8 @@
     "avatar": "",
     "requiredEnvKey": "HYPERBROWSER_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "runloop",
@@ -1943,7 +2081,8 @@
     "avatar": "",
     "requiredEnvKey": "RUNLOOP_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "blaxel",
@@ -1957,7 +2096,8 @@
     "avatar": "",
     "requiredEnvKey": "BLAXEL_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "morph-cloud",
@@ -1971,7 +2111,8 @@
     "avatar": "",
     "requiredEnvKey": "MORPH_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "microsandbox",
@@ -1985,7 +2126,8 @@
     "avatar": "",
     "requiredEnvKey": "INFRA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "lavague",
@@ -1999,7 +2141,8 @@
     "avatar": "",
     "requiredEnvKey": "INFRA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "playwright-cloud",
@@ -2013,7 +2156,8 @@
     "avatar": "",
     "requiredEnvKey": "INFRA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "puppeteer",
@@ -2027,7 +2171,8 @@
     "avatar": "",
     "requiredEnvKey": "INFRA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "selenium-grid",
@@ -2041,7 +2186,8 @@
     "avatar": "",
     "requiredEnvKey": "INFRA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "airtop",
@@ -2055,7 +2201,8 @@
     "avatar": "",
     "requiredEnvKey": "AIRTOP_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "scrapybara",
@@ -2069,7 +2216,8 @@
     "avatar": "",
     "requiredEnvKey": "SCRAPYBARA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "vercel-ai-sdk",
@@ -2083,7 +2231,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "langgraph",
@@ -2097,7 +2246,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "langchain-2",
@@ -2111,7 +2261,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "crewai",
@@ -2125,7 +2276,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "autogen",
@@ -2139,7 +2291,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "pydanticai",
@@ -2153,7 +2306,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "mastra",
@@ -2167,7 +2321,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "llamaindex",
@@ -2181,7 +2336,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "smolagents",
@@ -2195,7 +2351,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "agno",
@@ -2209,7 +2366,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "haystack",
@@ -2223,7 +2381,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "semantic-kernel",
@@ -2237,7 +2396,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "dspy",
@@ -2251,7 +2411,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "openai-agents-sdk",
@@ -2265,7 +2426,8 @@
     "avatar": "",
     "requiredEnvKey": "OPENAI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "anthropic-agent-sdk",
@@ -2279,7 +2441,8 @@
     "avatar": "",
     "requiredEnvKey": "ANTHROPIC_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "google-adk",
@@ -2293,7 +2456,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "strands-agents",
@@ -2307,7 +2471,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "voltagent",
@@ -2321,7 +2486,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "motia",
@@ -2335,7 +2501,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "camel-ai",
@@ -2349,7 +2516,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "swarm",
@@ -2363,7 +2531,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "pocketflow",
@@ -2377,7 +2546,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "mem0",
@@ -2391,7 +2561,8 @@
     "avatar": "",
     "requiredEnvKey": "MEM0_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "zep",
@@ -2405,7 +2576,8 @@
     "avatar": "",
     "requiredEnvKey": "ZEP_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "letta-memgpt",
@@ -2419,7 +2591,8 @@
     "avatar": "",
     "requiredEnvKey": "LETTA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "pinecone",
@@ -2433,7 +2606,8 @@
     "avatar": "",
     "requiredEnvKey": "PINECONE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "qdrant",
@@ -2447,7 +2621,8 @@
     "avatar": "",
     "requiredEnvKey": "QDRANT_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "weaviate",
@@ -2461,7 +2636,8 @@
     "avatar": "",
     "requiredEnvKey": "WEAVIATE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "turbopuffer",
@@ -2475,7 +2651,8 @@
     "avatar": "",
     "requiredEnvKey": "TURBOPUFFER_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "chroma",
@@ -2489,7 +2666,8 @@
     "avatar": "",
     "requiredEnvKey": "CHROMA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "milvus-zilliz",
@@ -2503,7 +2681,8 @@
     "avatar": "",
     "requiredEnvKey": "ZILLIZ_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "pgvector",
@@ -2517,7 +2696,8 @@
     "avatar": "",
     "requiredEnvKey": "MEMORY_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "supermemory",
@@ -2531,7 +2711,8 @@
     "avatar": "",
     "requiredEnvKey": "SUPERMEMORY_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cognee",
@@ -2545,7 +2726,8 @@
     "avatar": "",
     "requiredEnvKey": "MEMORY_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "graphiti",
@@ -2559,7 +2741,8 @@
     "avatar": "",
     "requiredEnvKey": "MEMORY_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "neo4j-aura",
@@ -2573,7 +2756,8 @@
     "avatar": "",
     "requiredEnvKey": "NEO4J_URI",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "lancedb",
@@ -2587,7 +2771,8 @@
     "avatar": "",
     "requiredEnvKey": "MEMORY_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "typesense",
@@ -2601,7 +2786,8 @@
     "avatar": "",
     "requiredEnvKey": "TYPESENSE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "meilisearch",
@@ -2615,7 +2801,8 @@
     "avatar": "",
     "requiredEnvKey": "MEILISEARCH_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "elasticsearch",
@@ -2629,7 +2816,8 @@
     "avatar": "",
     "requiredEnvKey": "ELASTIC_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "opensearch",
@@ -2643,7 +2831,8 @@
     "avatar": "",
     "requiredEnvKey": "OPENSEARCH_URL",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "vespa",
@@ -2657,7 +2846,8 @@
     "avatar": "",
     "requiredEnvKey": "MEMORY_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "chonkie",
@@ -2671,7 +2861,8 @@
     "avatar": "",
     "requiredEnvKey": "MEMORY_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "zotero-web-api",
@@ -2685,7 +2876,8 @@
     "avatar": "",
     "requiredEnvKey": "ZOTERO_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "github-api",
@@ -2699,7 +2891,8 @@
     "avatar": "",
     "requiredEnvKey": "GITHUB_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "gitguardian",
@@ -2713,7 +2906,8 @@
     "avatar": "",
     "requiredEnvKey": "GITGUARDIAN_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "codeql",
@@ -2727,7 +2921,8 @@
     "avatar": "",
     "requiredEnvKey": "GITHUB_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "snyk",
@@ -2741,7 +2936,8 @@
     "avatar": "",
     "requiredEnvKey": "SNYK_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "semgrep",
@@ -2755,7 +2951,8 @@
     "avatar": "",
     "requiredEnvKey": "SEMGREP_APP_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "sonarqube-cloud",
@@ -2769,7 +2966,8 @@
     "avatar": "",
     "requiredEnvKey": "SONAR_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "dependabot",
@@ -2783,7 +2981,8 @@
     "avatar": "",
     "requiredEnvKey": "GITHUB_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "renovate",
@@ -2797,7 +2996,8 @@
     "avatar": "",
     "requiredEnvKey": "GITHUB_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "trivy",
@@ -2811,7 +3011,8 @@
     "avatar": "",
     "requiredEnvKey": "GITHUB_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "socket-dev",
@@ -2825,7 +3026,8 @@
     "avatar": "",
     "requiredEnvKey": "SOCKET_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "coderabbit",
@@ -2839,7 +3041,8 @@
     "avatar": "",
     "requiredEnvKey": "GITHUB_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cubic-dev",
@@ -2853,7 +3056,8 @@
     "avatar": "",
     "requiredEnvKey": "GITHUB_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "greptile",
@@ -2867,7 +3071,8 @@
     "avatar": "",
     "requiredEnvKey": "GREPTILE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "sourcery",
@@ -2881,7 +3086,8 @@
     "avatar": "",
     "requiredEnvKey": "SOURCERY_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "ellipsis",
@@ -2895,7 +3101,8 @@
     "avatar": "",
     "requiredEnvKey": "GITHUB_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "graphite",
@@ -2909,7 +3116,8 @@
     "avatar": "",
     "requiredEnvKey": "GITHUB_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "codacy",
@@ -2923,7 +3131,8 @@
     "avatar": "",
     "requiredEnvKey": "CODACY_API_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "aikido-security",
@@ -2937,7 +3146,8 @@
     "avatar": "",
     "requiredEnvKey": "AIKIDO_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "gitleaks",
@@ -2951,7 +3161,8 @@
     "avatar": "",
     "requiredEnvKey": "GITHUB_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "osv-scanner",
@@ -2965,7 +3176,8 @@
     "avatar": "",
     "requiredEnvKey": "GITHUB_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cursor-origin",
@@ -2979,7 +3191,8 @@
     "avatar": "",
     "requiredEnvKey": "GITHUB_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "gitlab-api",
@@ -2993,7 +3206,8 @@
     "avatar": "",
     "requiredEnvKey": "GITLAB_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "vercel",
@@ -3007,7 +3221,8 @@
     "avatar": "",
     "requiredEnvKey": "VERCEL_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cloudflare-workers",
@@ -3021,7 +3236,8 @@
     "avatar": "",
     "requiredEnvKey": "CLOUDFLARE_API_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "render",
@@ -3035,7 +3251,8 @@
     "avatar": "",
     "requiredEnvKey": "RENDER_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "fly-io",
@@ -3049,7 +3266,8 @@
     "avatar": "",
     "requiredEnvKey": "FLY_API_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "railway",
@@ -3063,7 +3281,8 @@
     "avatar": "",
     "requiredEnvKey": "RAILWAY_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "digitalocean",
@@ -3077,7 +3296,8 @@
     "avatar": "",
     "requiredEnvKey": "DIGITALOCEAN_ACCESS_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "netlify",
@@ -3091,7 +3311,8 @@
     "avatar": "",
     "requiredEnvKey": "NETLIFY_AUTH_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "oracle-cloud-always-free",
@@ -3105,7 +3326,8 @@
     "avatar": "",
     "requiredEnvKey": "OCI_CLI_KEY_FILE",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "hetzner-cloud",
@@ -3119,7 +3341,8 @@
     "avatar": "",
     "requiredEnvKey": "HCLOUD_TOKEN",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "deno-deploy",
@@ -3133,7 +3356,8 @@
     "avatar": "",
     "requiredEnvKey": "DENO_DEPLOY_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "koyeb",
@@ -3147,7 +3371,8 @@
     "avatar": "",
     "requiredEnvKey": "KOYEB_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "northflank",
@@ -3161,7 +3386,8 @@
     "avatar": "",
     "requiredEnvKey": "NORTHFLANK_API_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "modal",
@@ -3175,7 +3401,8 @@
     "avatar": "",
     "requiredEnvKey": "MODAL_TOKEN_ID",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "aws-free-tier",
@@ -3189,7 +3416,8 @@
     "avatar": "",
     "requiredEnvKey": "AWS_ACCESS_KEY_ID",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "google-cloud-run",
@@ -3203,7 +3431,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_CLOUD_PROJECT",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "azure-container-apps",
@@ -3217,7 +3446,8 @@
     "avatar": "",
     "requiredEnvKey": "AZURE_SUBSCRIPTION_ID",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "coolify",
@@ -3231,7 +3461,8 @@
     "avatar": "",
     "requiredEnvKey": "CLOUD_API_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "dokploy",
@@ -3245,7 +3476,8 @@
     "avatar": "",
     "requiredEnvKey": "CLOUD_API_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "glitch-val-town",
@@ -3259,7 +3491,8 @@
     "avatar": "",
     "requiredEnvKey": "VALTOWN_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cloudflare-pages",
@@ -3273,7 +3506,8 @@
     "avatar": "",
     "requiredEnvKey": "CLOUDFLARE_API_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "hugging-face-spaces",
@@ -3287,7 +3521,8 @@
     "avatar": "",
     "requiredEnvKey": "HF_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "github-pages",
@@ -3301,7 +3536,8 @@
     "avatar": "",
     "requiredEnvKey": "CLOUD_API_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "supabase-2",
@@ -3315,7 +3551,8 @@
     "avatar": "",
     "requiredEnvKey": "SUPABASE_SERVICE_ROLE_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "neon-postgres",
@@ -3329,7 +3566,8 @@
     "avatar": "",
     "requiredEnvKey": "NEON_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "planetscale",
@@ -3343,7 +3581,8 @@
     "avatar": "",
     "requiredEnvKey": "PLANETSCALE_TOKEN",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "turso-libsql",
@@ -3357,7 +3596,8 @@
     "avatar": "",
     "requiredEnvKey": "TURSO_AUTH_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "upstash-redis",
@@ -3371,7 +3611,8 @@
     "avatar": "",
     "requiredEnvKey": "UPSTASH_REDIS_REST_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "mongodb-atlas",
@@ -3385,7 +3626,8 @@
     "avatar": "",
     "requiredEnvKey": "MONGODB_URI",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "firebase-firestore",
@@ -3399,7 +3641,8 @@
     "avatar": "",
     "requiredEnvKey": "FIREBASE_PROJECT_ID",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "appwrite",
@@ -3413,7 +3656,8 @@
     "avatar": "",
     "requiredEnvKey": "APPWRITE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "convex",
@@ -3427,7 +3671,8 @@
     "avatar": "",
     "requiredEnvKey": "CONVEX_DEPLOY_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "pocketbase",
@@ -3441,7 +3686,8 @@
     "avatar": "",
     "requiredEnvKey": "DATABASE_URL",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cloudflare-r2",
@@ -3455,7 +3701,8 @@
     "avatar": "",
     "requiredEnvKey": "R2_ACCESS_KEY_ID",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cloudflare-d1",
@@ -3469,7 +3716,8 @@
     "avatar": "",
     "requiredEnvKey": "CLOUDFLARE_API_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "backblaze-b2",
@@ -3483,7 +3731,8 @@
     "avatar": "",
     "requiredEnvKey": "B2_APPLICATION_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "minio",
@@ -3497,7 +3746,8 @@
     "avatar": "",
     "requiredEnvKey": "DATABASE_URL",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "clickhouse-cloud",
@@ -3511,7 +3761,8 @@
     "avatar": "",
     "requiredEnvKey": "CLICKHOUSE_URL",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cockroachdb-serverless",
@@ -3525,7 +3776,8 @@
     "avatar": "",
     "requiredEnvKey": "COCKROACH_URL",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "tigris-data",
@@ -3539,7 +3791,8 @@
     "avatar": "",
     "requiredEnvKey": "TIGRIS_ACCESS_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "valkey",
@@ -3553,7 +3806,8 @@
     "avatar": "",
     "requiredEnvKey": "DATABASE_URL",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "neki-sharded-sql",
@@ -3567,7 +3821,8 @@
     "avatar": "",
     "requiredEnvKey": "DATABASE_URL",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "motherduck",
@@ -3581,7 +3836,8 @@
     "avatar": "",
     "requiredEnvKey": "MOTHERDUCK_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "xata",
@@ -3595,7 +3851,8 @@
     "avatar": "",
     "requiredEnvKey": "XATA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "fauna-edgedb",
@@ -3609,7 +3866,8 @@
     "avatar": "",
     "requiredEnvKey": "DATABASE_URL",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "postman",
@@ -3623,7 +3881,8 @@
     "avatar": "",
     "requiredEnvKey": "POSTMAN_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "insomnia",
@@ -3637,7 +3896,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "bruno",
@@ -3651,7 +3911,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "hoppscotch",
@@ -3665,7 +3926,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "scalar-openapi",
@@ -3679,7 +3941,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "swagger-openapi",
@@ -3693,7 +3956,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "mintlify",
@@ -3707,7 +3971,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "k6-load-testing",
@@ -3721,7 +3986,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "artillery",
@@ -3735,7 +4001,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "pact-contract-testing",
@@ -3749,7 +4016,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "stoplight-prism",
@@ -3763,7 +4031,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "wiremock",
@@ -3777,7 +4046,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "mockoon",
@@ -3791,7 +4061,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "httpie",
@@ -3805,7 +4076,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "newman",
@@ -3819,7 +4091,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "playwright-api",
@@ -3833,7 +4106,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "supertest",
@@ -3847,7 +4121,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "schemathesis",
@@ -3861,7 +4136,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "hurl",
@@ -3875,7 +4151,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "step-ci",
@@ -3889,7 +4166,8 @@
     "avatar": "",
     "requiredEnvKey": "API_TEST_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "langfuse",
@@ -3903,7 +4181,8 @@
     "avatar": "",
     "requiredEnvKey": "LANGFUSE_SECRET_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "braintrust",
@@ -3917,7 +4196,8 @@
     "avatar": "",
     "requiredEnvKey": "BRAINTRUST_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "helicone",
@@ -3931,7 +4211,8 @@
     "avatar": "",
     "requiredEnvKey": "HELICONE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "arize-phoenix",
@@ -3945,7 +4226,8 @@
     "avatar": "",
     "requiredEnvKey": "PHOENIX_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "langsmith",
@@ -3959,7 +4241,8 @@
     "avatar": "",
     "requiredEnvKey": "LANGSMITH_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "w-b-weave",
@@ -3973,7 +4256,8 @@
     "avatar": "",
     "requiredEnvKey": "WANDB_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "posthog-llm-analytics",
@@ -3987,7 +4271,8 @@
     "avatar": "",
     "requiredEnvKey": "POSTHOG_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "sentry-ai-monitoring",
@@ -4001,7 +4286,8 @@
     "avatar": "",
     "requiredEnvKey": "SENTRY_DSN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "datadog-llm",
@@ -4015,7 +4301,8 @@
     "avatar": "",
     "requiredEnvKey": "DD_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "openlit",
@@ -4029,7 +4316,8 @@
     "avatar": "",
     "requiredEnvKey": "OBS_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "traceloop-openllmetry",
@@ -4043,7 +4331,8 @@
     "avatar": "",
     "requiredEnvKey": "TRACELOOP_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "portkey",
@@ -4057,7 +4346,8 @@
     "avatar": "",
     "requiredEnvKey": "PORTKEY_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "agentops",
@@ -4071,7 +4361,8 @@
     "avatar": "",
     "requiredEnvKey": "AGENTOPS_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "galileo",
@@ -4085,7 +4376,8 @@
     "avatar": "",
     "requiredEnvKey": "GALILEO_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "patronus-ai",
@@ -4099,7 +4391,8 @@
     "avatar": "",
     "requiredEnvKey": "PATRONUS_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "pydantic-logfire",
@@ -4113,7 +4406,8 @@
     "avatar": "",
     "requiredEnvKey": "LOGFIRE_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "grafana-cloud",
@@ -4127,7 +4421,8 @@
     "avatar": "",
     "requiredEnvKey": "GRAFANA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "axiom",
@@ -4141,7 +4436,8 @@
     "avatar": "",
     "requiredEnvKey": "AXIOM_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "honeycomb",
@@ -4155,7 +4451,8 @@
     "avatar": "",
     "requiredEnvKey": "HONEYCOMB_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "signoz",
@@ -4169,7 +4466,8 @@
     "avatar": "",
     "requiredEnvKey": "OBS_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "temporal",
@@ -4183,7 +4481,8 @@
     "avatar": "",
     "requiredEnvKey": "TEMPORAL_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "inngest",
@@ -4197,7 +4496,8 @@
     "avatar": "",
     "requiredEnvKey": "INNGEST_EVENT_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "trigger-dev",
@@ -4211,7 +4511,8 @@
     "avatar": "",
     "requiredEnvKey": "TRIGGER_SECRET_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "n8n",
@@ -4225,7 +4526,8 @@
     "avatar": "",
     "requiredEnvKey": "N8N_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "zapier-mcp",
@@ -4239,7 +4541,8 @@
     "avatar": "",
     "requiredEnvKey": "ZAPIER_MCP_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "make-com",
@@ -4253,7 +4556,8 @@
     "avatar": "",
     "requiredEnvKey": "MAKE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "activepieces",
@@ -4267,7 +4571,8 @@
     "avatar": "",
     "requiredEnvKey": "ACTIVEPIECES_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "pipedream",
@@ -4281,7 +4586,8 @@
     "avatar": "",
     "requiredEnvKey": "PIPEDREAM_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "prefect",
@@ -4295,7 +4601,8 @@
     "avatar": "",
     "requiredEnvKey": "PREFECT_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "dagster",
@@ -4309,7 +4616,8 @@
     "avatar": "",
     "requiredEnvKey": "DAGSTER_CLOUD_API_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "windmill",
@@ -4323,7 +4631,8 @@
     "avatar": "",
     "requiredEnvKey": "WINDMILL_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "hatchet",
@@ -4337,7 +4646,8 @@
     "avatar": "",
     "requiredEnvKey": "HATCHET_CLIENT_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "restate",
@@ -4351,7 +4661,8 @@
     "avatar": "",
     "requiredEnvKey": "CI_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "buildkite",
@@ -4365,7 +4676,8 @@
     "avatar": "",
     "requiredEnvKey": "BUILDKITE_API_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "circleci",
@@ -4379,7 +4691,8 @@
     "avatar": "",
     "requiredEnvKey": "CIRCLE_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "dagger",
@@ -4393,7 +4706,8 @@
     "avatar": "",
     "requiredEnvKey": "CI_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "depot",
@@ -4407,7 +4721,8 @@
     "avatar": "",
     "requiredEnvKey": "DEPOT_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "act-local-actions",
@@ -4421,7 +4736,8 @@
     "avatar": "",
     "requiredEnvKey": "CI_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "taskfile",
@@ -4435,7 +4751,8 @@
     "avatar": "",
     "requiredEnvKey": "CI_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "earthly",
@@ -4449,7 +4766,8 @@
     "avatar": "",
     "requiredEnvKey": "CI_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "clerk",
@@ -4463,7 +4781,8 @@
     "avatar": "",
     "requiredEnvKey": "CLERK_SECRET_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "workos",
@@ -4477,7 +4796,8 @@
     "avatar": "",
     "requiredEnvKey": "WORKOS_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "auth0",
@@ -4491,7 +4811,8 @@
     "avatar": "",
     "requiredEnvKey": "AUTH0_CLIENT_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "better-auth",
@@ -4505,7 +4826,8 @@
     "avatar": "",
     "requiredEnvKey": "BETTER_AUTH_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "supabase-auth",
@@ -4519,7 +4841,8 @@
     "avatar": "",
     "requiredEnvKey": "SUPABASE_ANON_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "stytch",
@@ -4533,7 +4856,8 @@
     "avatar": "",
     "requiredEnvKey": "STYTCH_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "descope",
@@ -4547,7 +4871,8 @@
     "avatar": "",
     "requiredEnvKey": "DESCOPE_PROJECT_ID",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "keycloak",
@@ -4561,7 +4886,8 @@
     "avatar": "",
     "requiredEnvKey": "AUTH_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "ory-kratos",
@@ -4575,7 +4901,8 @@
     "avatar": "",
     "requiredEnvKey": "AUTH_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "1password-sdk",
@@ -4589,7 +4916,8 @@
     "avatar": "",
     "requiredEnvKey": "OP_SERVICE_ACCOUNT_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "doppler",
@@ -4603,7 +4931,8 @@
     "avatar": "",
     "requiredEnvKey": "DOPPLER_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "infisical",
@@ -4617,7 +4946,8 @@
     "avatar": "",
     "requiredEnvKey": "INFISICAL_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "hashicorp-vault",
@@ -4631,7 +4961,8 @@
     "avatar": "",
     "requiredEnvKey": "VAULT_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "aws-secrets-manager",
@@ -4645,7 +4976,8 @@
     "avatar": "",
     "requiredEnvKey": "AWS_ACCESS_KEY_ID",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "auth-js-nextauth",
@@ -4659,7 +4991,8 @@
     "avatar": "",
     "requiredEnvKey": "AUTH_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "kinde",
@@ -4673,7 +5006,8 @@
     "avatar": "",
     "requiredEnvKey": "KINDE_CLIENT_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "hanko",
@@ -4687,7 +5021,8 @@
     "avatar": "",
     "requiredEnvKey": "HANKO_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "passkeys-webauthn",
@@ -4701,7 +5036,8 @@
     "avatar": "",
     "requiredEnvKey": "AUTH_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "vaultwarden",
@@ -4715,7 +5051,8 @@
     "avatar": "",
     "requiredEnvKey": "AUTH_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "age-encryption",
@@ -4729,7 +5066,8 @@
     "avatar": "",
     "requiredEnvKey": "AUTH_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "resend",
@@ -4743,7 +5081,8 @@
     "avatar": "",
     "requiredEnvKey": "RESEND_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "postmark",
@@ -4757,7 +5096,8 @@
     "avatar": "",
     "requiredEnvKey": "POSTMARK_SERVER_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "sendgrid",
@@ -4771,7 +5111,8 @@
     "avatar": "",
     "requiredEnvKey": "SENDGRID_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "mailgun",
@@ -4785,7 +5126,8 @@
     "avatar": "",
     "requiredEnvKey": "MAILGUN_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "twilio",
@@ -4799,7 +5141,8 @@
     "avatar": "",
     "requiredEnvKey": "TWILIO_AUTH_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "slack-web-api",
@@ -4813,7 +5156,8 @@
     "avatar": "",
     "requiredEnvKey": "SLACK_BOT_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "discord-bot-api",
@@ -4827,7 +5171,8 @@
     "avatar": "",
     "requiredEnvKey": "DISCORD_BOT_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "telegram-bot-api",
@@ -4841,7 +5186,8 @@
     "avatar": "",
     "requiredEnvKey": "TELEGRAM_BOT_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "whatsapp-cloud-api",
@@ -4855,7 +5201,8 @@
     "avatar": "",
     "requiredEnvKey": "WHATSAPP_ACCESS_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "microsoft-teams-graph",
@@ -4869,7 +5216,8 @@
     "avatar": "",
     "requiredEnvKey": "TEAMS_CLIENT_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "livekit",
@@ -4883,7 +5231,8 @@
     "avatar": "",
     "requiredEnvKey": "LIVEKIT_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "daily-co",
@@ -4897,7 +5246,8 @@
     "avatar": "",
     "requiredEnvKey": "DAILY_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "ably-realtime",
@@ -4911,7 +5261,8 @@
     "avatar": "",
     "requiredEnvKey": "ABLY_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "pusher",
@@ -4925,7 +5276,8 @@
     "avatar": "",
     "requiredEnvKey": "PUSHER_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "knock",
@@ -4939,7 +5291,8 @@
     "avatar": "",
     "requiredEnvKey": "KNOCK_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "novu",
@@ -4953,7 +5306,8 @@
     "avatar": "",
     "requiredEnvKey": "NOVU_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "stream-chat",
@@ -4967,7 +5321,8 @@
     "avatar": "",
     "requiredEnvKey": "STREAM_API_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "matrix-element",
@@ -4981,7 +5336,8 @@
     "avatar": "",
     "requiredEnvKey": "COMMS_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "ntfy",
@@ -4995,7 +5351,8 @@
     "avatar": "",
     "requiredEnvKey": "COMMS_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "vonage",
@@ -5009,7 +5366,8 @@
     "avatar": "",
     "requiredEnvKey": "VONAGE_API_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "coinbase-developer-platform",
@@ -5023,7 +5381,8 @@
     "avatar": "",
     "requiredEnvKey": "CDP_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "alchemy",
@@ -5037,7 +5396,8 @@
     "avatar": "",
     "requiredEnvKey": "ALCHEMY_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "infura",
@@ -5051,7 +5411,8 @@
     "avatar": "",
     "requiredEnvKey": "INFURA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "quicknode",
@@ -5065,7 +5426,8 @@
     "avatar": "",
     "requiredEnvKey": "QUICKNODE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "helius-solana",
@@ -5079,7 +5441,8 @@
     "avatar": "",
     "requiredEnvKey": "HELIUS_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "moralis",
@@ -5093,7 +5456,8 @@
     "avatar": "",
     "requiredEnvKey": "MORALIS_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "thirdweb",
@@ -5107,7 +5471,8 @@
     "avatar": "",
     "requiredEnvKey": "THIRDWEB_SECRET_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "the-graph",
@@ -5121,7 +5486,8 @@
     "avatar": "",
     "requiredEnvKey": "THEGRAPH_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "dune-analytics",
@@ -5135,7 +5501,8 @@
     "avatar": "",
     "requiredEnvKey": "DUNE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "etherscan",
@@ -5149,7 +5516,8 @@
     "avatar": "",
     "requiredEnvKey": "ETHERSCAN_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "solana-json-rpc",
@@ -5163,7 +5531,8 @@
     "avatar": "",
     "requiredEnvKey": "WEB3_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "viem-wagmi",
@@ -5177,7 +5546,8 @@
     "avatar": "",
     "requiredEnvKey": "WEB3_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "walletconnect-reown",
@@ -5191,7 +5561,8 @@
     "avatar": "",
     "requiredEnvKey": "REOWN_PROJECT_ID",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "privy",
@@ -5205,7 +5576,8 @@
     "avatar": "",
     "requiredEnvKey": "PRIVY_APP_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "dynamic",
@@ -5219,7 +5591,8 @@
     "avatar": "",
     "requiredEnvKey": "DYNAMIC_ENV_ID",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "crossmint",
@@ -5233,7 +5606,8 @@
     "avatar": "",
     "requiredEnvKey": "CROSSMINT_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "circle-programmable-wallets",
@@ -5247,7 +5621,8 @@
     "avatar": "",
     "requiredEnvKey": "CIRCLE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "chainlink-functions",
@@ -5261,7 +5636,8 @@
     "avatar": "",
     "requiredEnvKey": "WEB3_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "x-money",
@@ -5275,7 +5651,8 @@
     "avatar": "",
     "requiredEnvKey": "WEB3_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "zora-api",
@@ -5289,7 +5666,8 @@
     "avatar": "",
     "requiredEnvKey": "WEB3_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "arxiv-api",
@@ -5303,7 +5681,8 @@
     "avatar": "",
     "requiredEnvKey": "SCI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "semantic-scholar",
@@ -5317,7 +5696,8 @@
     "avatar": "",
     "requiredEnvKey": "SEMANTIC_SCHOLAR_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "openalex",
@@ -5331,7 +5711,8 @@
     "avatar": "",
     "requiredEnvKey": "SCI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "pubmed-ncbi-e-utilities",
@@ -5345,7 +5726,8 @@
     "avatar": "",
     "requiredEnvKey": "NCBI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "crossref",
@@ -5359,7 +5741,8 @@
     "avatar": "",
     "requiredEnvKey": "SCI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "europe-pmc",
@@ -5373,7 +5756,8 @@
     "avatar": "",
     "requiredEnvKey": "SCI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "biorxiv-medrxiv",
@@ -5387,7 +5771,8 @@
     "avatar": "",
     "requiredEnvKey": "SCI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "zenodo",
@@ -5401,7 +5786,8 @@
     "avatar": "",
     "requiredEnvKey": "ZENODO_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "orcid",
@@ -5415,7 +5801,8 @@
     "avatar": "",
     "requiredEnvKey": "ORCID_CLIENT_ID",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "hugging-face-datasets",
@@ -5429,7 +5816,8 @@
     "avatar": "",
     "requiredEnvKey": "HF_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "kaggle-api",
@@ -5443,7 +5831,8 @@
     "avatar": "",
     "requiredEnvKey": "KAGGLE_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "nasa-open-apis",
@@ -5457,7 +5846,8 @@
     "avatar": "",
     "requiredEnvKey": "NASA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "noaa-climate-data",
@@ -5471,7 +5861,8 @@
     "avatar": "",
     "requiredEnvKey": "NOAA_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "alphafold-db",
@@ -5485,7 +5876,8 @@
     "avatar": "",
     "requiredEnvKey": "SCI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "uniprot",
@@ -5499,7 +5891,8 @@
     "avatar": "",
     "requiredEnvKey": "SCI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "chembl",
@@ -5513,7 +5906,8 @@
     "avatar": "",
     "requiredEnvKey": "SCI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "wolfram-alpha",
@@ -5527,7 +5921,8 @@
     "avatar": "",
     "requiredEnvKey": "WOLFRAM_APP_ID",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "gbif-biodiversity",
@@ -5541,7 +5936,8 @@
     "avatar": "",
     "requiredEnvKey": "SCI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "core-open-research",
@@ -5555,7 +5951,8 @@
     "avatar": "",
     "requiredEnvKey": "CORE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "dryad-data",
@@ -5569,7 +5966,8 @@
     "avatar": "",
     "requiredEnvKey": "SCI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "elevenlabs",
@@ -5583,7 +5981,8 @@
     "avatar": "",
     "requiredEnvKey": "ELEVENLABS_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cartesia-sonic",
@@ -5597,7 +5996,8 @@
     "avatar": "",
     "requiredEnvKey": "CARTESIA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "deepgram",
@@ -5611,7 +6011,8 @@
     "avatar": "",
     "requiredEnvKey": "DEEPGRAM_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "assemblyai",
@@ -5625,7 +6026,8 @@
     "avatar": "",
     "requiredEnvKey": "ASSEMBLYAI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "openai-whisper",
@@ -5639,7 +6041,8 @@
     "avatar": "",
     "requiredEnvKey": "OPENAI_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "black-forest-labs-flux",
@@ -5653,7 +6056,8 @@
     "avatar": "",
     "requiredEnvKey": "BFL_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "runway",
@@ -5667,7 +6071,8 @@
     "avatar": "",
     "requiredEnvKey": "RUNWAYML_API_SECRET",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "luma-dream-machine",
@@ -5681,7 +6086,8 @@
     "avatar": "",
     "requiredEnvKey": "LUMAAI_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "ideogram",
@@ -5695,7 +6101,8 @@
     "avatar": "",
     "requiredEnvKey": "IDEOGRAM_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "recraft",
@@ -5709,7 +6116,8 @@
     "avatar": "",
     "requiredEnvKey": "RECRAFT_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "stability-ai",
@@ -5723,7 +6131,8 @@
     "avatar": "",
     "requiredEnvKey": "STABILITY_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "docling",
@@ -5737,7 +6146,8 @@
     "avatar": "",
     "requiredEnvKey": "MEDIA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "unstructured",
@@ -5751,7 +6161,8 @@
     "avatar": "",
     "requiredEnvKey": "UNSTRUCTURED_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "llamaparse",
@@ -5765,7 +6176,8 @@
     "avatar": "",
     "requiredEnvKey": "LLAMA_CLOUD_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "reducto",
@@ -5779,7 +6191,8 @@
     "avatar": "",
     "requiredEnvKey": "REDUCTO_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cloudinary",
@@ -5793,7 +6206,8 @@
     "avatar": "",
     "requiredEnvKey": "CLOUDINARY_URL",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "mux-video",
@@ -5807,7 +6221,8 @@
     "avatar": "",
     "requiredEnvKey": "MUX_TOKEN_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "pdf-co",
@@ -5821,7 +6236,8 @@
     "avatar": "",
     "requiredEnvKey": "PDFCO_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "mistral-ocr",
@@ -5835,7 +6251,8 @@
     "avatar": "",
     "requiredEnvKey": "MISTRAL_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "poppler-utils",
@@ -5849,7 +6266,8 @@
     "avatar": "",
     "requiredEnvKey": "MEDIA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "moonshot-kimi-api",
@@ -5863,7 +6281,8 @@
     "avatar": "",
     "requiredEnvKey": "MOONSHOT_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "zhipu-glm-api",
@@ -5877,7 +6296,8 @@
     "avatar": "",
     "requiredEnvKey": "ZHIPU_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "alibaba-qwen-dashscope",
@@ -5891,7 +6311,8 @@
     "avatar": "",
     "requiredEnvKey": "DASHSCOPE_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "kagi-search-api",
@@ -5905,7 +6326,8 @@
     "avatar": "",
     "requiredEnvKey": "KAGI_API_KEY",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "dataforseo",
@@ -5919,7 +6341,8 @@
     "avatar": "",
     "requiredEnvKey": "DATAFORSEO_LOGIN",
     "freeTier": false,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "browserless-bql",
@@ -5933,7 +6356,8 @@
     "avatar": "",
     "requiredEnvKey": "BROWSERLESS_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "modal-gpu-sandboxes",
@@ -5947,7 +6371,8 @@
     "avatar": "",
     "requiredEnvKey": "MODAL_TOKEN_ID",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "llamaindex-workflows",
@@ -5961,7 +6386,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "letta-agents",
@@ -5975,7 +6401,8 @@
     "avatar": "",
     "requiredEnvKey": "LETTA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "redis-vector",
@@ -5989,7 +6416,8 @@
     "avatar": "",
     "requiredEnvKey": "REDIS_URL",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "sqlite-vec",
@@ -6003,7 +6431,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "codecov",
@@ -6017,7 +6446,8 @@
     "avatar": "",
     "requiredEnvKey": "CODECOV_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "fossa",
@@ -6031,7 +6461,8 @@
     "avatar": "",
     "requiredEnvKey": "FOSSA_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cloudflare-tunnel",
@@ -6045,7 +6476,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "tailscale-funnel",
@@ -6059,7 +6491,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "upstash-qstash",
@@ -6073,7 +6506,8 @@
     "avatar": "",
     "requiredEnvKey": "QSTASH_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cloudflare-kv",
@@ -6087,7 +6521,8 @@
     "avatar": "",
     "requiredEnvKey": "CLOUDFLARE_API_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "vitest-ui",
@@ -6101,7 +6536,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "playwright-trace",
@@ -6115,7 +6551,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "opentelemetry-collector",
@@ -6129,7 +6566,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "braintrust-eval",
@@ -6143,7 +6581,8 @@
     "avatar": "",
     "requiredEnvKey": "BRAINTRUST_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "github-merge-queue",
@@ -6157,7 +6596,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "cloudflare-workflows",
@@ -6171,7 +6611,8 @@
     "avatar": "",
     "requiredEnvKey": "CLOUDFLARE_API_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "github-oauth",
@@ -6185,7 +6626,8 @@
     "avatar": "",
     "requiredEnvKey": "GITHUB_CLIENT_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "google-oauth",
@@ -6199,7 +6641,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_CLIENT_SECRET",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "postmark-inbound",
@@ -6213,7 +6656,8 @@
     "avatar": "",
     "requiredEnvKey": "POSTMARK_SERVER_TOKEN",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "webpush-vapid",
@@ -6227,7 +6671,8 @@
     "avatar": "",
     "requiredEnvKey": "VAPID_PRIVATE_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "base-rpc",
@@ -6241,7 +6686,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "arbitrum-rpc",
@@ -6255,7 +6701,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "doi-org",
@@ -6269,7 +6716,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "chemspider",
@@ -6283,7 +6731,8 @@
     "avatar": "",
     "requiredEnvKey": "CHEMSPIDER_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "ffmpeg",
@@ -6297,7 +6746,8 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   },
   {
     "id": "sharp-image",
@@ -6311,6 +6761,7 @@
     "avatar": "",
     "requiredEnvKey": "GOOGLE_GENERATIVE_AI_API_KEY",
     "freeTier": true,
-    "isPersona": true
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline"
   }
 ]

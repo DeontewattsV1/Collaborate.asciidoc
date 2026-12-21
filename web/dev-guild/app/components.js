@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import lifeline from "../data/lifeline.json";
 
 export const REPO_DEPLOY_URL =
   "https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FDeontewattsV1%2FCollaborate.asciidoc&root-directory=web%2Fdev-guild&env=GOOGLE_GENERATIVE_AI_API_KEY,GUILD_OWNER_TOKEN&envDescription=Free%20Gemini%20API%20key%20from%20Google%20AI%20Studio%20and%20your%20private%20group%20chat%20passphrase.&envLink=https%3A%2F%2Fgithub.com%2FDeontewattsV1%2FCollaborate.asciidoc%2Fblob%2Fmain%2Fdocs%2FDEV-GUILD.md&project-name=dev-guild&repository-name=dev-guild";
@@ -128,6 +129,33 @@ export function ProfileSheet({ badge, profile, demoMode, groupMemberSet, onClose
           <div><h3>Voice</h3><p>{profile.voice}</p></div>
           <div><h3>Quirk</h3><p>{profile.quirk}</p></div>
           <div><h3>Expertise</h3><p>{profile.expertise}</p></div>
+          {profile.kind !== "owner" && (!profile.lifeline || profile.lifeline === lifeline.id) ? (
+            <div className="lifeline">
+              <h3>{lifeline.title}</h3>
+              <p className="lifeline-activation">
+                <strong>Lifeline:</strong> activate with {lifeline.activation.requirement.toLowerCase()} ({lifeline.activation.primaryEnv}
+                {lifeline.activation.alternatives.length ? ", or " + lifeline.activation.alternatives.join(", ") : ""}).
+              </p>
+              <details>
+                <summary>Dev Tools MCP tools</summary>
+                {lifeline.mcp.map((server) => (
+                  <p key={server.server}>
+                    <strong>{server.server}</strong> <code>{server.command}</code>:{" "}
+                    {server.tools.map((t) => t.name + (t.required.length ? "(" + t.required.join(", ") + ")" : "()")).join(", ")}
+                  </p>
+                ))}
+              </details>
+              <details>
+                <summary>Dev Tools API routes</summary>
+                {lifeline.apis.map((api) => (
+                  <p key={api.api}>
+                    <strong>{api.api}</strong>: {api.routes.map((r) => r.route).join(" · ")}
+                  </p>
+                ))}
+                {lifeline.schemaNote ? <p className="lifeline-note">{lifeline.schemaNote}</p> : null}
+              </details>
+            </div>
+          ) : null}
           {profile.join ? (
             <div>
               <h3>How it joins</h3>

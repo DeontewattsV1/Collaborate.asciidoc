@@ -1,5 +1,7 @@
 # Contributing to Collaborate.asciidoc
 
+<p align="center"><img src="assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 Thank you for contributing. Whether you are a human contributor or an AI assistant operating with maintainer authorization, all changes follow the same branch, coordination, verification, and review rules.
 
 Read [`AGENTS.md`](AGENTS.md) first. It is the single source of truth for repository rules, required checks, and the collaboration contract.

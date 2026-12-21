@@ -13,6 +13,13 @@ export const metadata = {
   },
   icons: { icon: "/icons/icon-192.png", apple: [{ url: "/icons/icon-180.png", sizes: "180x180" }] },
   formatDetection: { telephone: false },
+  metadataBase: new URL("https://collaborate-asciidoc.fly.dev"),
+  openGraph: {
+    title: "Dev Guild",
+    description: "Text the guild. Every message is written to the signed log.",
+    siteName: "Collaborate.asciidoc",
+    type: "website",
+  },
 };
 
 export const viewport = {

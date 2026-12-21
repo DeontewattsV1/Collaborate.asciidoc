@@ -1,5 +1,7 @@
 # Vercel Hobby deployment (web app)
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 The Dev Guild Next.js app in `web/dev-guild` is deployed on the **Vercel Hobby**
 plan (free, non-commercial). The project name is `collaborate-asciidoc`, the
 root directory is `web/dev-guild`, and the production URL is

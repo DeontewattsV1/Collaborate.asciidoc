@@ -1,5 +1,7 @@
 # Third-party WASI provider plugins
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 `collaborate` can load third-party provider adapters compiled as WebAssembly System Interface (WASI) modules. It uses Wazero in-process; it does not use Go's native `plugin` package, so providers do not need to share the host's Go compiler version or run as native code.
 
 A WASI module implements two stateless JSON phases. In `prepare`, it receives `{"phase":"prepare","model":"…","prompt":"…","max_tokens":1024}` and writes one JSON object to stdout: `{"path":"/provider/path","body":{...}}`. The host makes a single JSON `POST` to that path under the manifest's configured `base_url`. The response phase receives `{"phase":"response","response":{...provider JSON...}}` and writes `{"text":"completion text"}`. The host records non-empty text using the normal signed broker `say` capability. See [`examples/wasm/openai/main.go`](../examples/wasm/openai/main.go) for a working implementation.

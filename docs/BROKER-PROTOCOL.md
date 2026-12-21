@@ -1,5 +1,7 @@
 # Broker event ledger
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 The `collaborate` broker records every coordination action in an append-only ledger. The ledger is the shared history of a session: claims, messages, writes, receipts, reviews, and merges. It is not a Git log, and it is not a substitute for CI.
 
 ## Event shape
