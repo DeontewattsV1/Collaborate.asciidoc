@@ -173,7 +173,7 @@ export function HomeScreen({ apps, counts = {}, island, wfState, onOpen, onContr
               <button type="button" className={`os-widget status tone-${island ? island.tone : "gray"}`} onClick={() => onOpen(island && island.app !== "home" ? island.app : "runtime")}>
                 <span className="os-widget-kicker">Status</span>
                 <strong>{island ? island.title : demoMode ? "Demo" : "Loading"}</strong>
-                <span>{island ? island.body : demoMode ? "Workflow apps are off in the public demo." : "Reading shared state…"}</span>
+                <span>{island ? island.body : demoMode ? "Demo sandbox controls stay on this device." : "Reading shared state…"}</span>
               </button>
               <button type="button" className="os-widget work" onClick={() => onOpen(pendingReviews ? "reviews" : held ? "claims" : "tasks")}>
                 <span className="os-widget-kicker">Work</span>
@@ -235,10 +235,10 @@ function Tile({ on, label, sub, onClick, disabled, tone = "blue", wide, icon }) 
   );
 }
 
-export function ControlCenter({ wf, role, onClose, onOpen, lastSync, onSync, sandbox = false }) {
+export function ControlCenter({ wf, role, demoMode, onClose, onOpen, lastSync, onSync }) {
   const s = wf.state;
   const ctl = (s && s.control) || { network: "online", agentAccess: true, runtime: "hybrid", readOnly: false };
-  const owner = role === "owner" || sandbox;
+  const owner = role === "owner" || demoMode;
   const lock = !owner || !s || wf.busy;
   const set = (patch) => wf.act({ op: "control", ...patch });
   return (
@@ -276,7 +276,8 @@ export function ControlCenter({ wf, role, onClose, onOpen, lastSync, onSync, san
           <button type="button" className="cc-small" onClick={() => onOpen("runtime")}>Runtime Inspector</button>
           <button type="button" className="cc-small" onClick={() => onOpen("switcher")}>App switcher</button>
         </div>
-        {sandbox ? <p className="cc-foot">Demo sandbox on this device. These switches do not change the server.</p> : !owner ? <p className="cc-foot">Only the guild owner can change these controls.</p> : null}
+        {demoMode ? <p className="cc-foot">Demo sandbox: these controls work on this device only and never change the owner guild.</p> : null}
+        {!owner ? <p className="cc-foot">Only the guild owner can change these controls.</p> : null}
         {wf.error ? <p className="cc-foot err">{wf.error}</p> : null}
         <p className="cc-foot">Offline is a simulated network state. It is enforced: while offline, paused or read-only the server refuses workflow actions and agents do not reply.</p>
       </div>
@@ -301,7 +302,7 @@ function simulatedLatency(id, tick) {
   return 12 + ((h + tick * 7) % 40);
 }
 
-export function RuntimeInspector({ wf, role }) {
+export function RuntimeInspector({ wf, role, demoMode }) {
   const health = useHealth();
   const [sel, setSel] = useState("core");
   const [tick, setTick] = useState(0);
@@ -328,7 +329,7 @@ export function RuntimeInspector({ wf, role }) {
         <div className="ios-group-title">Mode</div>
         <div className="ri-seg" role="group" aria-label="Runtime mode">
           {["local", "hybrid", "cloud"].map((m) => (
-            <button type="button" key={m} className={ctl.runtime === m ? "active" : ""} disabled={!(role === "owner" || (s && s.sandbox)) || !s || wf.busy} onClick={() => ctl.runtime !== m && wf.act({ op: "control", runtime: m })}>{m}</button>
+            <button type="button" key={m} className={ctl.runtime === m ? "active" : ""} disabled={(role !== "owner" && !demoMode) || !s || wf.busy} onClick={() => ctl.runtime !== m && wf.act({ op: "control", runtime: m })}>{m}</button>
           ))}
         </div>
         <div className="ios-group-footer">Local holds all agent execution. Hybrid and Cloud let agents reply. This selects a policy; it does not move servers.</div>
@@ -415,7 +416,6 @@ export function AgentsApp({ characters, groupMemberSet, wfState, onDM, onProfile
 
 // ---- Repositories -------------------------------------------------------------------
 export function RepositoriesApp({ wfState, onOpen }) {
-  const [inspect, setInspect] = useState(false);
   const s = wfState;
   const paths = new Map();
   const touch = (p) => { if (!p) return null; if (!paths.has(p)) paths.set(p, { path: p, claims: [], tasks: [], reviews: [] }); return paths.get(p); };
@@ -432,24 +432,9 @@ export function RepositoriesApp({ wfState, onOpen }) {
         <div className="ios-group-card">
           <div className="ios-row">
             <AppGlyph id="repositories" size={40} />
-            <div className="ios-row-main repo-slug">
-              <div className="ios-row-title"><span className="repo-owner">DeontewattsV1</span><span className="repo-name">Collaborate.asciidoc</span></div>
-              <div className="ios-row-sub">GitHub · read-only reference</div>
-            </div>
-            <div className="ios-row-right">
-              <button type="button" className="pill-btn" aria-expanded={inspect} onClick={() => setInspect((v) => !v)}>Inspect</button>
-              <a className="pill-btn primary" href={REPO.url} target="_blank" rel="noreferrer">Open</a>
-            </div>
+            <div className="ios-row-main"><div className="ios-row-title repo-slug"><span>DeontewattsV1/</span><span>Collaborate.asciidoc</span></div><div className="ios-row-sub">GitHub · read-only reference</div></div>
+            <a className="pill-btn" href={REPO.url} target="_blank" rel="noreferrer">Open</a>
           </div>
-          {inspect ? (
-            <div className="ios-row">
-              <div className="ios-row-main">
-                <div className="ios-row-title">Repository</div>
-                <div className="ios-row-sub">Open jumps to GitHub in a new tab. Claims and reviews in this demo stay in the sandbox and never merge.</div>
-                <a className="pill-btn primary" href={REPO.url} target="_blank" rel="noreferrer">Open on GitHub</a>
-              </div>
-            </div>
-          ) : null}
         </div>
         <div className="ios-group-footer">Dev Guild coordinates work on this repository (claims, tasks, reviews). It does not clone, edit, push or merge anything; humans merge on GitHub.</div>
       </section>

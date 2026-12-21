@@ -23,11 +23,9 @@ export const BOTID_PROTECTED_ROUTES = [
   { path: "/api/guild/secrets/*", method: "POST" },
   // Catch-all proxy: POST /api/guild/v1/threads, /v1/group,
   // /v1/group/members, /v1/threads/:id/messages and reactions.
+  // /api/guild/* also covers the catch-all file's sampled path
+  // (/api/guild/sample) so browser requests to that handler carry BotID
+  // headers. Invite join/message routes do not call rejectBot.
   { path: "/api/guild/v1/*", method: "POST" },
-  // app/api/guild/[...path]/route.js calls rejectBot on every POST. The
-  // coverage test rewrites the `[...path]` segment to `sample`, which is
-  // /api/guild/sample and does not match /api/guild/v1/*. This pattern
-  // covers that file. Invite route handlers still do not call rejectBot,
-  // so non-browser clients of those routes are unchanged.
   { path: "/api/guild/*", method: "POST" },
 ];

@@ -44,10 +44,6 @@ export const SECTION_HOUSES = {
   "AI media & document APIs": "Media Artisans",
 };
 
-export function documentedBaseUrl(id) {
-  return OPENAI_COMPATIBLE[id] || "";
-}
-
 export function houseFor(section) {
   const house = SECTION_HOUSES[section];
   return GUILD_HOUSES.includes(house) ? house : "";
