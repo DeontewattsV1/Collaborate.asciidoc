@@ -17,10 +17,14 @@ import { usesPostgres } from "../../../lib/store.js";
 import { OWNER_IDENTITY_ID } from "../../../lib/rooms/authz.js";
 import { linkGuildSessionIdentity } from "../../../lib/rooms/sessionIdentity.js";
 import { GuardError, assertSameOrigin } from "../../../lib/secrets/guard.js";
+import { rejectBot } from "../../../lib/botid.js";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request) {
+  // Vercel BotID: reject automated browser traffic before doing any work.
+  const botBlocked = await rejectBot(request);
+  if (botBlocked) return botBlocked;
   if (isDemoMode()) {
     return NextResponse.json({ error: "Sign-in is disabled in public demo mode." }, { status: 401 });
   }

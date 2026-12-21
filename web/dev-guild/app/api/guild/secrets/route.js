@@ -4,6 +4,7 @@ import { addAndAnnounce } from "../../../../lib/secrets/actions.js";
 import { readJsonLimited } from "../../../../lib/secrets/guard.js";
 import { json, ownerContext, secretError } from "../../../../lib/secrets/http.js";
 import { listSecrets, publicCard } from "../../../../lib/secrets/vault.js";
+import { rejectBot } from "../../../../lib/botid.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,6 +21,9 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  // Vercel BotID: reject automated browser traffic before doing any work.
+  const botBlocked = await rejectBot(request);
+  if (botBlocked) return botBlocked;
   try {
     const { db, auth, roomId } = ownerContext(request, await cookies(), "secrets-write", { limit: 20 });
     const body = await readJsonLimited(request);
