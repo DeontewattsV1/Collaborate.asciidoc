@@ -1,5 +1,6 @@
 import "./globals.css";
 import "./guildos.css";
+import "./iphone-pro-max.css";
 
 export const metadata = {
   title: "Dev Guild",
