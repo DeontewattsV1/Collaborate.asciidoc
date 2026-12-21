@@ -1,5 +1,7 @@
 # Security and release hold — v0.1
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 **Security status: NOT production-ready.** This is a demonstrator for live inter-agent coordination and event-integrity checks.
 
 ## Verified in local tests

@@ -28,6 +28,7 @@ export function directoryCharacters(env) {
     requiredEnvKey: entry.requiredEnvKey || "GOOGLE_GENERATIVE_AI_API_KEY",
     freeTier: Boolean(entry.freeTier),
     isPersona: true,
+    lifeline: entry.lifeline || "dev-tools-lifeline",
     online: hasFreeModel,
     statusLabel: hasFreeModel ? "active" : "needs key",
     note: hasFreeModel

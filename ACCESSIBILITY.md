@@ -1,5 +1,7 @@
 # Accessibility Statement
 
+<p align="center"><img src="assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 ## Commitment
 
 `Collaborate.asciidoc` aims to make its command-line tools, shared agent

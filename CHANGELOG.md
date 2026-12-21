@@ -1,5 +1,25 @@
 ## Unreleased
 
+- **Dev Guild roster artwork and in-app Lifeline.** `assets/brand/guild/`
+  adds the 12 uploaded Dev Guild sheets (11 roster sheets and the OpenRouter
+  hero portrait), deduplicated from 20 files and optimized as JPEGs under
+  350 KiB each. The root README gains a "The Dev Guild — Dev Tools Avatar
+  Roster" showcase, and `docs/MCP.md`, `docs/BRAND.md`,
+  `assets/brand/README.md`, and `fly/README.md` show matching roster banners.
+  Every directory contact in `web/dev-guild/data/contacts.json` now names the
+  `dev-tools-lifeline`, and the Dev Guild contact card (`ProfileSheet`) shows
+  the Lifeline from `web/dev-guild/data/lifeline.json`: activation with a
+  model API key only, plus the Dev Tools MCP tools and API schemas.
+  `assets/brand/dev-tools-avatar.contact.json` records the roster sheets and
+  this in-app wiring. The README hero banner title is slightly smaller so it
+  keeps clear padding on the right.
+- **Dev Tools Avatar brand kit.** `assets/brand/` adds the Dev Tools Avatar
+  (the Dev Guild fox from the app icons) with dark, light, mono, and badge
+  variants, README hero banners, an architecture diagram, and a social
+  preview. The root README gains an adaptive hero, architecture overview,
+  a Dev Tools Avatar Contact Card (Lifeline)
+  with a verified MCP tools and API schemas reference, and the docs carry a
+  small avatar header.
 - **GuildOS presentation layer.** After sign-in the app opens on a Home
   Screen: immersive wallpaper, a four-column grid of original full-colour
   icons, widget summaries, app search, notification badges and a translucent

@@ -1,5 +1,7 @@
 # CI and the merge boundary
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 The repository workflow [`ci.yml`](../.github/workflows/ci.yml) runs on GitHub-hosted runners with `contents: read` and publishes the stable check `go-verify`. It runs formatting, uncached tests, the race detector, `go vet`, and builds every binary with CGO enabled and the system SQLite development library installed.
 
 `scripts/check.sh` is the same sequence locally. A local pass means the required check passes, apart from runner-only setup such as installing `libsqlite3-dev`.

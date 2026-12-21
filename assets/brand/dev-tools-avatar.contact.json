@@ -1,0 +1,799 @@
+{
+  "$schema_note": "Self-contained Dev Tools Avatar Contact Card (Lifeline). Descriptive reference only; it contains no secrets. The app shows the same Lifeline on every avatar contact card from web/dev-guild/data/lifeline.json.",
+  "card_type": "avatar-contact-card",
+  "card_version": 1,
+  "identity": {
+    "id": "dev-tools-avatar",
+    "name": "Dev Tools Avatar",
+    "character": "The Dev Guild fox: an indigo-blue fox in gold spectacles and a tan scarf, holding a scroll",
+    "role": "Brand mascot and lifeline contact for Collaborate.asciidoc developer tools",
+    "project": "Collaborate.asciidoc",
+    "organization": "GoodShyt Group Inc.",
+    "tagline": "Different agents. One codebase."
+  },
+  "avatar": {
+    "canonical_svg": "assets/brand/dev-tools-avatar.svg",
+    "png_1024": "assets/brand/dev-tools-avatar.png",
+    "dark": "assets/brand/dev-tools-avatar-dark.svg",
+    "light": "assets/brand/dev-tools-avatar-light.svg",
+    "mono": "assets/brand/dev-tools-avatar-mono.svg",
+    "badge_dark": "assets/brand/dev-tools-avatar-badge.svg",
+    "badge_light": "assets/brand/dev-tools-avatar-badge-light.svg",
+    "contact_card_svg": "assets/brand/dev-tools-avatar-contact-card.svg",
+    "source_artwork": "web/dev-guild/public/icons/icon-512.png",
+    "raw_urls": {
+      "canonical_svg": "https://raw.githubusercontent.com/DeontewattsV1/Collaborate.asciidoc/main/assets/brand/dev-tools-avatar.svg",
+      "png_1024": "https://raw.githubusercontent.com/DeontewattsV1/Collaborate.asciidoc/main/assets/brand/dev-tools-avatar.png"
+    },
+    "raw_urls_note": "Resolve after this brand kit is merged to main."
+  },
+  "links": {
+    "repository": "https://github.com/DeontewattsV1/Collaborate.asciidoc",
+    "live_app": "https://collaborate-asciidoc.vercel.app",
+    "agent_terminal": "https://collaborate-asciidoc.fly.dev/terminal",
+    "playground": "https://deontewattsv1.github.io/Collaborate.asciidoc/playground.html"
+  },
+  "activation": {
+    "lifeline": "Activate with a model API key, plus owner token and PIN for sign-in",
+    "summary": "The Dev Guild chat replies through a model provider. Setting one supported model key (or host) on the server is all that is needed for model-backed replies. Keys are read server-side only and must never be committed.",
+    "primary_model_key": {
+      "env": "GOOGLE_GENERATIVE_AI_API_KEY",
+      "provider": "Google Gemini (free key from https://aistudio.google.com/apikey)",
+      "source": "web/dev-guild/.env.example, web/dev-guild/lib/models.js"
+    },
+    "alternative_model_keys": [
+      {
+        "env": "GROQ_API_KEY",
+        "provider": "Groq free tier",
+        "used_as": "fallback after Gemini, or its own preset"
+      },
+      {
+        "env": "OPENROUTER_API_KEY",
+        "provider": "OpenRouter free models (ids ending in :free)",
+        "used_as": "fallback after Gemini and Groq, or its own preset"
+      },
+      {
+        "env": "HF_TOKEN",
+        "provider": "Hugging Face router",
+        "used_as": "preset"
+      },
+      {
+        "env": "OLLAMA_HOST",
+        "provider": "Self-hosted Ollama (a host, not a key)",
+        "used_as": "preset"
+      }
+    ],
+    "bridge_provider_keys": {
+      "note": "The optional guild bridge on a VM maps GitHub Environment secret MODEL_API_KEY to these names (docs/LIVE-SETUP.md).",
+      "env": [
+        "OPENAI_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "GEMINI_API_KEY",
+        "XAI_API_KEY"
+      ]
+    },
+    "separate_from_activation": "Owner sign-in (GUILD_OWNER_TOKEN, GUILD_PIN_HASH) and durable storage (GUILD_STORE, DATABASE_URL) control access and persistence; they are not model activation.",
+    "steps": [
+      "git clone https://github.com/DeontewattsV1/Collaborate.asciidoc && cd Collaborate.asciidoc/web/dev-guild",
+      "cp .env.example .env.local",
+      "Set GOOGLE_GENERATIVE_AI_API_KEY (or one alternative model key) in .env.local, plus GUILD_OWNER_TOKEN and GUILD_PIN_HASH for owner sign-in",
+      "npm install && npm run dev",
+      "Open the local app, or use the live app at https://collaborate-asciidoc.vercel.app"
+    ]
+  },
+  "mcp": {
+    "servers": [
+      {
+        "name": "signed broker MCP",
+        "command": "collaborate mcp [--repo DIR] --agent ID",
+        "transport": "stdio JSON-RPC 2.0",
+        "source": "internal/mcpserver/server.go",
+        "methods": [
+          "initialize",
+          "ping",
+          "notifications/initialized",
+          "tools/list",
+          "tools/call"
+        ],
+        "tools": [
+          {
+            "name": "collaborate_claim",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "intent",
+                "paths"
+              ],
+              "properties": {
+                "intent": {
+                  "type": "string"
+                },
+                "paths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "collaborate_renew",
+            "inputSchema": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "collaborate_release",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "paths"
+              ],
+              "properties": {
+                "paths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "collaborate_say",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "message"
+              ],
+              "properties": {
+                "message": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "collaborate_inbox",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "after": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "collaborate_receipt",
+            "inputSchema": {
+              "type": "object",
+              "required": [
+                "commit"
+              ],
+              "properties": {
+                "commit": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        ],
+        "result_shape": {
+          "content": [
+            {
+              "type": "text",
+              "text": "string"
+            }
+          ],
+          "isError": "true on failure"
+        }
+      },
+      {
+        "name": "local pilot MCP",
+        "command": "collab mcp",
+        "transport": "stdio JSON-RPC 2.0",
+        "source": "cmd/collab/mcp.go",
+        "methods": [
+          "initialize",
+          "ping",
+          "tools/list",
+          "tools/call"
+        ],
+        "tools": [
+          {
+            "name": "collab_register",
+            "required": [
+              "agent",
+              "model"
+            ]
+          },
+          {
+            "name": "collab_say",
+            "required": [
+              "agent",
+              "to",
+              "body"
+            ]
+          },
+          {
+            "name": "collab_claim",
+            "required": [
+              "agent",
+              "path"
+            ],
+            "optional": [
+              "ttl_seconds"
+            ]
+          },
+          {
+            "name": "collab_renew",
+            "required": [
+              "agent",
+              "lease_id"
+            ],
+            "optional": [
+              "ttl_seconds"
+            ]
+          },
+          {
+            "name": "collab_release",
+            "required": [
+              "agent",
+              "lease_id"
+            ]
+          },
+          {
+            "name": "collab_receipt",
+            "required": [
+              "agent",
+              "commit",
+              "paths",
+              "summary"
+            ]
+          },
+          {
+            "name": "collab_events",
+            "required": [],
+            "optional": [
+              "after"
+            ]
+          }
+        ]
+      }
+    ],
+    "dev_guild_chat_tools": {
+      "source": "web/dev-guild/lib/tools.js",
+      "tools": [
+        {
+          "name": "read_repo_file",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "lookup_log",
+          "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "handoff",
+          "inputSchema": {
+            "type": "object",
+            "required": [
+              "task",
+              "assignee",
+              "status"
+            ],
+            "properties": {
+              "task": {
+                "type": "string"
+              },
+              "assignee": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "handed-off",
+                  "done"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  },
+  "api": {
+    "signed_broker": {
+      "source": "internal/broker/server.go",
+      "signed_headers": [
+        "X-Collab-Agent",
+        "X-Collab-Session",
+        "X-Collab-Timestamp",
+        "X-Collab-Nonce",
+        "X-Collab-Signature"
+      ],
+      "operator_header": "X-Collab-Admin-Token",
+      "routes": [
+        {
+          "route": "GET /health",
+          "auth": "none"
+        },
+        {
+          "route": "POST /v1/sessions",
+          "auth": "operator",
+          "body": [
+            "id",
+            "repo",
+            "trunk"
+          ]
+        },
+        {
+          "route": "POST /v1/agents?session=...",
+          "auth": "operator",
+          "body": [
+            "agent",
+            "model",
+            "pubkey"
+          ]
+        },
+        {
+          "route": "POST /v1/claim",
+          "auth": "signed",
+          "body": [
+            "intent",
+            "paths"
+          ]
+        },
+        {
+          "route": "POST /v1/release",
+          "auth": "signed",
+          "body": [
+            "paths"
+          ]
+        },
+        {
+          "route": "POST /v1/renew",
+          "auth": "signed"
+        },
+        {
+          "route": "POST /v1/say",
+          "auth": "signed",
+          "body": [
+            "body"
+          ]
+        },
+        {
+          "route": "POST /v1/key/rotate",
+          "auth": "signed",
+          "body": [
+            "pubkey"
+          ]
+        },
+        {
+          "route": "POST /v1/key/revoke",
+          "auth": "signed",
+          "body": [
+            "version"
+          ]
+        },
+        {
+          "route": "POST /v1/receipt",
+          "auth": "signed",
+          "body": [
+            "commit"
+          ]
+        },
+        {
+          "route": "POST /v1/worktree",
+          "auth": "signed",
+          "body": [
+            "branch"
+          ]
+        },
+        {
+          "route": "POST /v1/write",
+          "auth": "signed",
+          "body": [
+            "path",
+            "content"
+          ]
+        },
+        {
+          "route": "POST /v1/submit",
+          "auth": "signed",
+          "body": [
+            "commit",
+            "branch"
+          ]
+        },
+        {
+          "route": "POST /v1/review",
+          "auth": "signed",
+          "body": [
+            "queue_id",
+            "verdict",
+            "reason"
+          ]
+        },
+        {
+          "route": "POST /v1/integrate",
+          "auth": "signed",
+          "body": [
+            "queue_id"
+          ]
+        },
+        {
+          "route": "GET /v1/leases",
+          "auth": "signed"
+        },
+        {
+          "route": "GET /v1/events",
+          "auth": "signed"
+        },
+        {
+          "route": "GET /v1/queue",
+          "auth": "signed"
+        },
+        {
+          "route": "GET /v1/verify",
+          "auth": "signed"
+        },
+        {
+          "route": "GET /v1/doc",
+          "auth": "signed"
+        },
+        {
+          "route": "GET /v1/export?session=...",
+          "auth": "operator"
+        }
+      ]
+    },
+    "local_pilot_broker": {
+      "source": "internal/collab/http.go",
+      "auth": "shared bearer token",
+      "routes": [
+        "GET /healthz",
+        "POST /v1/register",
+        "POST /v1/message",
+        "POST /v1/lease",
+        "POST /v1/renew",
+        "POST /v1/release",
+        "POST /v1/receipt",
+        "POST /v1/gate",
+        "GET /v1/events",
+        "GET /v1/watch"
+      ]
+    },
+    "agent_terminal": {
+      "source": "internal/agentterm/server.go",
+      "routes": [
+        "GET /",
+        "GET /api/info",
+        "GET /api/state",
+        "GET /api/log?since=...",
+        "GET /api/verify",
+        "GET /api/stream",
+        "POST /api/clock-in",
+        "POST /api/entries"
+      ],
+      "entry_fields": [
+        "seq",
+        "time",
+        "prev",
+        "kind",
+        "session",
+        "agent",
+        "nonce",
+        "body",
+        "agent_sig",
+        "hash",
+        "server_sig"
+      ]
+    },
+    "guild_owner_api": {
+      "source": "internal/guild/http.go",
+      "routes": [
+        "GET /v1/health",
+        "GET /v1/characters",
+        "GET /v1/threads",
+        "POST /v1/threads",
+        "GET /v1/threads/{id}/messages",
+        "POST /v1/threads/{id}/messages",
+        "POST /v1/threads/{id}/lines",
+        "POST /v1/threads/{id}/respond",
+        "GET /v1/files",
+        "POST /v1/search"
+      ]
+    },
+    "dev_guild_nextjs": {
+      "source": "web/dev-guild/app/api/",
+      "routes": [
+        "GET /api/health",
+        "GET /api/session",
+        "GET /api/auth/methods",
+        "POST /api/login",
+        "POST /api/logout",
+        "GET /api/guild/directory",
+        "GET /api/guild/search",
+        "GET /api/guild/agents",
+        "POST /api/guild/agents",
+        "GET /api/guild/[...path]",
+        "POST /api/guild/[...path]",
+        "POST /api/guild/stream",
+        "GET /api/guild/workflow",
+        "POST /api/guild/workflow",
+        "GET /api/guild/invite",
+        "POST /api/guild/invite/join",
+        "GET /api/guild/invite/message",
+        "POST /api/guild/invite/message",
+        "GET /api/guild/secrets",
+        "POST /api/guild/secrets",
+        "POST /api/guild/secrets/[secret]",
+        "GET /api/guild/secrets/audit",
+        "POST /api/rooms",
+        "GET /api/rooms/[room]/messages",
+        "POST /api/rooms/[room]/messages",
+        "POST /api/rooms/[room]/members",
+        "DELETE /api/rooms/[room]/members",
+        "POST /api/rooms/[room]/attachments",
+        "GET /api/rooms/[room]/attachments/[file]",
+        "GET /api/rooms/[room]/secrets",
+        "POST /api/rooms/[room]/secrets",
+        "POST /api/rooms/[room]/secrets/[secret]",
+        "DELETE /api/rooms/[room]/secrets/[secret]",
+        "POST /api/rooms/[room]/secrets/[secret]/handle",
+        "POST /api/rooms/[room]/secrets/redeem",
+        "GET /api/rooms/[room]/secrets/audit",
+        "ANY /api/[...notfound] (JSON 404)"
+      ],
+      "request_shapes": {
+        "POST /api/rooms": {
+          "title": "string"
+        },
+        "POST /api/rooms/[room]/messages": {
+          "text": "string",
+          "files": "optional array",
+          "header_optional": "Idempotency-Key"
+        },
+        "GET /api/rooms/[room]/messages": {
+          "query": "after=<seq>"
+        },
+        "GET /api/health response": {
+          "ok": "boolean",
+          "store": "string",
+          "db": "string",
+          "uploads": "string"
+        },
+        "GET /api/auth/methods response": {
+          "pin": "boolean"
+        }
+      }
+    }
+  },
+  "schemas": {
+    "openapi": null,
+    "json_schema_files": [
+      ".github/agent-registry.schema.json"
+    ],
+    "note": "The repository has no OpenAPI document; MCP inputSchema objects are the tool schemas."
+  },
+  "roster_sheets": {
+    "title": "The Dev Guild — Dev Tools Avatar Roster",
+    "directory": "assets/brand/guild/",
+    "note": "Uploaded Guild artwork, deduplicated from 20 files to 12 unique images (11 roster sheets picturing about 102 developer tools, model providers, and coding agents, plus the solo OpenRouter hero portrait). Optimized as progressive JPEGs, each under 350 KB. Artwork only; the sheets do not add directory contacts.",
+    "showcase": "README.md#the-dev-guild--dev-tools-avatar-roster",
+    "sheets": [
+      {
+        "file": "assets/brand/guild/guild-01-ai-search-data-browser-automation.jpg",
+        "title": "Sheet 1 · AI · Search · Data · Browser Automation",
+        "characters": [
+          "Context7",
+          "Context.dev",
+          "DataForSEO",
+          "SearchAPI.io",
+          "E2B",
+          "Daytona",
+          "Browserbase",
+          "Browserless",
+          "Browser Use",
+          "Steel.dev"
+        ]
+      },
+      {
+        "file": "assets/brand/guild/guild-02-api-providers.jpg",
+        "title": "Sheet 2 · API Providers",
+        "characters": [
+          "DeepSeek API",
+          "Together AI",
+          "Fireworks AI",
+          "Cerebras Inference",
+          "SambaNova Cloud",
+          "NVIDIA NIM",
+          "Hugging Face",
+          "Cloudflare Workers AI",
+          "GitHub Models",
+          "Cohere"
+        ]
+      },
+      {
+        "file": "assets/brand/guild/guild-03-ai-tools-apis.jpg",
+        "title": "Sheet 3 · AI Tools & APIs",
+        "characters": [
+          "Moonshot AI",
+          "MiniMax",
+          "DeepInfra",
+          "Nebius Token Factory",
+          "Tavily",
+          "Exa",
+          "Firecrawl",
+          "Brave Search API",
+          "SerpAPI",
+          "Serper"
+        ]
+      },
+      {
+        "file": "assets/brand/guild/guild-04-web-data-research-tools.jpg",
+        "title": "Sheet 4 · Web Data & Research Tools",
+        "characters": [
+          "Jina AI",
+          "Apify",
+          "ScrapingBee",
+          "ScraperAPI",
+          "ZenRows",
+          "Crawl4AI",
+          "Diffbot",
+          "Parallel AI",
+          "Linkup",
+          "You.com API"
+        ]
+      },
+      {
+        "file": "assets/brand/guild/guild-05-model-api-providers.jpg",
+        "title": "Sheet 5 · Model & API Providers",
+        "characters": [
+          "xAI API",
+          "Perplexity API",
+          "AI21 Studio",
+          "SiliconFlow",
+          "Novita AI",
+          "Hyperbolic",
+          "Replicate",
+          "fal.ai",
+          "Alibaba Model Studio",
+          "Zhipu AI"
+        ]
+      },
+      {
+        "file": "assets/brand/guild/guild-06-agent-infrastructure-automation.jpg",
+        "title": "Sheet 6 · AI Agent Infrastructure & Automation",
+        "characters": [
+          "AgentQL",
+          "Anchor Browser",
+          "Stagehand",
+          "Kernel",
+          "Skyvern",
+          "TinyFish",
+          "Modal",
+          "Composio",
+          "Arcade.dev",
+          "Pipedream"
+        ]
+      },
+      {
+        "file": "assets/brand/guild/guild-07-ml-frameworks-iv.jpg",
+        "title": "Dev Guild IV · Machine learning frameworks and notebooks",
+        "characters": [
+          "Hugging Face",
+          "PyTorch",
+          "TensorFlow",
+          "Jupyter",
+          "Ollama",
+          "LangChain"
+        ]
+      },
+      {
+        "file": "assets/brand/guild/guild-08-core-dev-tools.jpg",
+        "title": "Core developer tools",
+        "characters": [
+          "Docker",
+          "Git",
+          "Python",
+          "Rust",
+          "PostgreSQL",
+          "Codex"
+        ]
+      },
+      {
+        "file": "assets/brand/guild/guild-09-web-runtimes-v.jpg",
+        "title": "Dev Guild V · Web languages, runtimes, and backends",
+        "characters": [
+          "JavaScript",
+          "Node.js",
+          "npm",
+          "Vite",
+          "Vue",
+          "Svelte",
+          "Deno",
+          "Bun",
+          "GraphQL",
+          "Supabase"
+        ]
+      },
+      {
+        "file": "assets/brand/guild/guild-10-testing-pipelines-data-vi.jpg",
+        "title": "Dev Guild VI · Testing, pipelines, and data",
+        "characters": [
+          "Playwright",
+          "Selenium",
+          "Jest",
+          "Vitest",
+          "Cypress",
+          "GitHub Actions",
+          "Apache Airflow",
+          "Apache Kafka",
+          "DuckDB",
+          "SQLite"
+        ]
+      },
+      {
+        "file": "assets/brand/guild/guild-11-coding-agents-vii.jpg",
+        "title": "Dev Guild VII · AI coding agents",
+        "characters": [
+          "MetaGPT",
+          "GPT Engineer",
+          "GPT Pilot",
+          "AutoGPT",
+          "Open SWE",
+          "Grok Build",
+          "Grok CLI",
+          "DeepSeek Harness",
+          "Coro Code",
+          "MoCode"
+        ]
+      },
+      {
+        "file": "assets/brand/guild/guild-openrouter.jpg",
+        "title": "OpenRouter hero portrait",
+        "characters": [
+          "OpenRouter"
+        ]
+      }
+    ]
+  },
+  "in_app_contact_card": {
+    "lifeline_data": "web/dev-guild/data/lifeline.json",
+    "contacts": "web/dev-guild/data/contacts.json",
+    "contacts_field": "lifeline = \"dev-tools-lifeline\" on all 451 directory contacts",
+    "loader": "web/dev-guild/lib/directory.js passes the lifeline id through to each directory character",
+    "ui": "ProfileSheet in web/dev-guild/app/components.js renders the Dev Tools Avatar Lifeline block (model-API-key-only activation, collapsible Dev Tools MCP tools and Dev Tools API schemas) on every contact card except the owner's",
+    "note": "lifeline.json is a compact copy of the activation, MCP tools, and API routes on this card."
+  }
+}
