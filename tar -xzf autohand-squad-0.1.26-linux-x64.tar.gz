@@ -1,0 +1,5 @@
+tar -xzf autohand-squad-0.1.26-linux-x64.tar.gz
+
+cd autohand-squad-0.1.26-linux-x64
+
+node server.mjs --port 1982
