@@ -53,6 +53,7 @@ import {
   mergeGroupPrefs,
   vmFetch,
 } from "../../../../lib/store.js";
+import { rejectBot } from "../../../../lib/botid.js";
 
 export const dynamic = "force-dynamic";
 
@@ -137,6 +138,10 @@ function buildStandaloneTools({ threadId, from, known, catalog, token, send }) {
 }
 
 export async function POST(request) {
+  // Vercel BotID: reject automated browser traffic. Owner-token scripts
+  // that send Authorization: Bearer skip the browser-only challenge.
+  const botBlocked = await rejectBot(request, { allowBearer: true });
+  if (botBlocked) return botBlocked;
   const token = getOwnerToken();
   const jar = await cookies();
   const auth = checkGuildAuth({
