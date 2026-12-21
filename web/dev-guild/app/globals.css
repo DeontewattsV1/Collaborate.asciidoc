@@ -1234,8 +1234,7 @@ button, a, label, select { touch-action: manipulation; }
 .root-bar-left, .root-bar-right { position: relative; z-index: 2; }
 .root-bar-left { display: flex; align-items: center; min-width: 0; }
 .root-bar-right { display: flex; justify-content: flex-end; gap: 8px; }
-.ios-row-title.repo-slug { display: flex; flex-direction: column; overflow-wrap: normal; word-break: normal; line-height: 1.15; }
-.ios-row-title.repo-slug span { overflow-wrap: normal; word-break: keep-all; }
+.ios-row-title.repo-slug { overflow-wrap: normal; word-break: normal; }
 .root-bar-title { font-size: 17px; font-weight: 600; opacity: 0; transform: translateY(6px); transition: opacity 0.18s ease, transform 0.18s ease; white-space: nowrap; }
 .root-top h1 { font-size: 34px; letter-spacing: 0.2px; line-height: 41px; transition: font-size 0.2s ease, opacity 0.2s ease, max-height 0.2s ease; max-height: 48px; overflow: hidden; }
 .root-header.collapsed .root-bar-title { opacity: 1; transform: none; }
@@ -1422,7 +1421,7 @@ html[data-theme="light"] {
 .facts .lifeline-note { color: var(--muted); }
 
 .repo-slug { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
-.repo-slug span:last-child { font-weight: 700; overflow-wrap: anywhere; }
+.repo-slug span:last-child { font-weight: 700; overflow-wrap: normal; word-break: keep-all; }
 .contact-details { display: flex; flex-direction: column; gap: 8px; }
 .contact-details details { border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 8px 10px; }
 .contact-details summary { cursor: pointer; font-weight: 650; }
