@@ -5,6 +5,13 @@
 # auto-stop without mixing with agentterm's files.
 set -euo pipefail
 
+# Fly exposes terminal reads through the public proxy. Without a token
+# agentterm allows anonymous reads, so stop before touching the volume.
+if [[ ! ${AGENTTERM_READ_TOKEN:-} =~ [^[:space:]] ]]; then
+  echo "Fly startup requires a nonblank AGENTTERM_READ_TOKEN" >&2
+  exit 1
+fi
+
 # Start as root only long enough to make the Fly volume writable for the
 # unprivileged `node` user, then re-exec this script as that user.
 if [ "$(id -u)" = "0" ]; then
