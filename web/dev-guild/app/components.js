@@ -129,6 +129,7 @@ export function ProfileSheet({ badge, profile, demoMode, groupMemberSet, onClose
           <div><h3>Voice</h3><p>{profile.voice}</p></div>
           <div><h3>Quirk</h3><p>{profile.quirk}</p></div>
           <div><h3>Expertise</h3><p>{profile.expertise}</p></div>
+          {profile.kind !== "owner" && (!profile.lifeline || profile.lifeline === lifeline.id) ? (
           {profile.details ? (
             <div className="contact-details">
               <details open>
@@ -168,6 +169,24 @@ export function ProfileSheet({ badge, profile, demoMode, groupMemberSet, onClose
                 <strong>Lifeline:</strong> activate with {lifeline.activation.requirement.toLowerCase()} ({lifeline.activation.primaryEnv}
                 {lifeline.activation.alternatives.length ? ", or " + lifeline.activation.alternatives.join(", ") : ""}).
               </p>
+              <details>
+                <summary>Dev Tools MCP tools</summary>
+                {lifeline.mcp.map((server) => (
+                  <p key={server.server}>
+                    <strong>{server.server}</strong> <code>{server.command}</code>:{" "}
+                    {server.tools.map((t) => t.name + (t.required.length ? "(" + t.required.join(", ") + ")" : "()")).join(", ")}
+                  </p>
+                ))}
+              </details>
+              <details>
+                <summary>Dev Tools API routes</summary>
+                {lifeline.apis.map((api) => (
+                  <p key={api.api}>
+                    <strong>{api.api}</strong>: {api.routes.map((r) => r.route).join(" · ")}
+                  </p>
+                ))}
+                {lifeline.schemaNote ? <p className="lifeline-note">{lifeline.schemaNote}</p> : null}
+              </details>
             </div>
           ) : null}
           {profile.join ? (
