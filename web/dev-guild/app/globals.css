@@ -1409,3 +1409,11 @@ html[data-theme="light"] {
   .root-header { padding-top: calc(4px + env(safe-area-inset-top)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
   .tab-bar { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
 }
+
+/* Dev Tools Avatar Lifeline block on the avatar contact card (ProfileSheet). */
+.facts .lifeline { border: 1px solid rgba(235, 198, 110, 0.35); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.facts .lifeline details { font-size: 12.5px; line-height: 1.4; }
+.facts .lifeline summary { cursor: pointer; font-weight: 600; }
+.facts .lifeline details p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.facts .lifeline code { font-size: 11.5px; }
+.facts .lifeline-note { color: var(--muted); }

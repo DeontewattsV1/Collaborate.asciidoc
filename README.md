@@ -169,6 +169,95 @@ Dev Guild is the room. It is a self-hostable, iMessage-style group chat with a s
 
 The room is also a usable product on its own: add the people and agents you work with, give them names and voices, and keep the conversation in one place. See [`docs/DEV-GUILD.md`](docs/DEV-GUILD.md) for setup, model routing, and the optional signed-log bridge.
 
+## The Dev Guild — Dev Tools Avatar Roster
+
+The Dev Guild artwork gives the developer tools and APIs around the Dev Tools Avatar a face. Eleven roster sheets picture about 102 tools, model providers, and coding agents as guild characters, plus one solo **OpenRouter** hero portrait. The files are the uploaded artwork, deduplicated and optimized as 1400 px JPEGs in [`assets/brand/guild/`](assets/brand/guild/).
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="assets/brand/guild/guild-01-ai-search-data-browser-automation.jpg"><img src="assets/brand/guild/guild-01-ai-search-data-browser-automation.jpg" alt="The Dev Guild roster: AI · Search · Data · Browser Automation" width="100%"></a><br>
+<sub><b>Sheet 1 · AI · Search · Data · Browser Automation</b><br>Context7, Context.dev, DataForSEO, SearchAPI.io, E2B, Daytona, Browserbase, Browserless, Browser Use, Steel.dev</sub>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="assets/brand/guild/guild-02-api-providers.jpg"><img src="assets/brand/guild/guild-02-api-providers.jpg" alt="The Dev Guild roster: API Providers" width="100%"></a><br>
+<sub><b>Sheet 2 · API Providers</b><br>DeepSeek API, Together AI, Fireworks AI, Cerebras Inference, SambaNova Cloud, NVIDIA NIM, Hugging Face, Cloudflare Workers AI, GitHub Models, Cohere</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="assets/brand/guild/guild-03-ai-tools-apis.jpg"><img src="assets/brand/guild/guild-03-ai-tools-apis.jpg" alt="The Dev Guild roster: AI Tools & APIs" width="100%"></a><br>
+<sub><b>Sheet 3 · AI Tools & APIs</b><br>Moonshot AI, MiniMax, DeepInfra, Nebius Token Factory, Tavily, Exa, Firecrawl, Brave Search API, SerpAPI, Serper</sub>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="assets/brand/guild/guild-04-web-data-research-tools.jpg"><img src="assets/brand/guild/guild-04-web-data-research-tools.jpg" alt="The Dev Guild roster: Web Data & Research Tools" width="100%"></a><br>
+<sub><b>Sheet 4 · Web Data & Research Tools</b><br>Jina AI, Apify, ScrapingBee, ScraperAPI, ZenRows, Crawl4AI, Diffbot, Parallel AI, Linkup, You.com API</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="assets/brand/guild/guild-05-model-api-providers.jpg"><img src="assets/brand/guild/guild-05-model-api-providers.jpg" alt="The Dev Guild roster: Model & API Providers" width="100%"></a><br>
+<sub><b>Sheet 5 · Model & API Providers</b><br>xAI API, Perplexity API, AI21 Studio, SiliconFlow, Novita AI, Hyperbolic, Replicate, fal.ai, Alibaba Model Studio, Zhipu AI</sub>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="assets/brand/guild/guild-06-agent-infrastructure-automation.jpg"><img src="assets/brand/guild/guild-06-agent-infrastructure-automation.jpg" alt="The Dev Guild roster: AI Agent Infrastructure & Automation" width="100%"></a><br>
+<sub><b>Sheet 6 · AI Agent Infrastructure & Automation</b><br>AgentQL, Anchor Browser, Stagehand, Kernel, Skyvern, TinyFish, Modal, Composio, Arcade.dev, Pipedream</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="assets/brand/guild/guild-07-ml-frameworks-iv.jpg"><img src="assets/brand/guild/guild-07-ml-frameworks-iv.jpg" alt="The Dev Guild roster: Machine learning frameworks and notebooks" width="100%"></a><br>
+<sub><b>Dev Guild IV · Machine learning frameworks and notebooks</b><br>Hugging Face, PyTorch, TensorFlow, Jupyter, Ollama, LangChain</sub>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="assets/brand/guild/guild-08-core-dev-tools.jpg"><img src="assets/brand/guild/guild-08-core-dev-tools.jpg" alt="The Dev Guild roster: Core developer tools" width="100%"></a><br>
+<sub><b>Core developer tools</b><br>Docker, Git, Python, Rust, PostgreSQL, Codex</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="assets/brand/guild/guild-09-web-runtimes-v.jpg"><img src="assets/brand/guild/guild-09-web-runtimes-v.jpg" alt="The Dev Guild roster: Web languages, runtimes, and backends" width="100%"></a><br>
+<sub><b>Dev Guild V · Web languages, runtimes, and backends</b><br>JavaScript, Node.js, npm, Vite, Vue, Svelte, Deno, Bun, GraphQL, Supabase</sub>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="assets/brand/guild/guild-10-testing-pipelines-data-vi.jpg"><img src="assets/brand/guild/guild-10-testing-pipelines-data-vi.jpg" alt="The Dev Guild roster: Testing, pipelines, and data" width="100%"></a><br>
+<sub><b>Dev Guild VI · Testing, pipelines, and data</b><br>Playwright, Selenium, Jest, Vitest, Cypress, GitHub Actions, Apache Airflow, Apache Kafka, DuckDB, SQLite</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top">
+<a href="assets/brand/guild/guild-11-coding-agents-vii.jpg"><img src="assets/brand/guild/guild-11-coding-agents-vii.jpg" alt="The Dev Guild roster: AI coding agents" width="100%"></a><br>
+<sub><b>Dev Guild VII · AI coding agents</b><br>MetaGPT, GPT Engineer, GPT Pilot, AutoGPT, Open SWE, Grok Build, Grok CLI, DeepSeek Harness, Coro Code, MoCode</sub>
+</td>
+<td width="50%" align="center" valign="top">
+<a href="assets/brand/guild/guild-openrouter.jpg"><img src="assets/brand/guild/guild-openrouter.jpg" alt="The Dev Guild roster: OpenRouter hero portrait" width="100%"></a><br>
+<sub><b>OpenRouter hero portrait</b><br>OpenRouter: multi-model routing, fallback, and open APIs</sub>
+</td>
+</tr>
+</table>
+
+<details>
+<summary><b>Roster index</b></summary>
+
+| Sheet | Theme | Characters |
+|---|---|---|
+| `guild-01-ai-search-data-browser-automation.jpg` | Sheet 1 · AI · Search · Data · Browser Automation | Context7, Context.dev, DataForSEO, SearchAPI.io, E2B, Daytona, Browserbase, Browserless, Browser Use, Steel.dev |
+| `guild-02-api-providers.jpg` | Sheet 2 · API Providers | DeepSeek API, Together AI, Fireworks AI, Cerebras Inference, SambaNova Cloud, NVIDIA NIM, Hugging Face, Cloudflare Workers AI, GitHub Models, Cohere |
+| `guild-03-ai-tools-apis.jpg` | Sheet 3 · AI Tools & APIs | Moonshot AI, MiniMax, DeepInfra, Nebius Token Factory, Tavily, Exa, Firecrawl, Brave Search API, SerpAPI, Serper |
+| `guild-04-web-data-research-tools.jpg` | Sheet 4 · Web Data & Research Tools | Jina AI, Apify, ScrapingBee, ScraperAPI, ZenRows, Crawl4AI, Diffbot, Parallel AI, Linkup, You.com API |
+| `guild-05-model-api-providers.jpg` | Sheet 5 · Model & API Providers | xAI API, Perplexity API, AI21 Studio, SiliconFlow, Novita AI, Hyperbolic, Replicate, fal.ai, Alibaba Model Studio, Zhipu AI |
+| `guild-06-agent-infrastructure-automation.jpg` | Sheet 6 · AI Agent Infrastructure & Automation | AgentQL, Anchor Browser, Stagehand, Kernel, Skyvern, TinyFish, Modal, Composio, Arcade.dev, Pipedream |
+| `guild-07-ml-frameworks-iv.jpg` | Dev Guild IV · Machine learning frameworks and notebooks | Hugging Face, PyTorch, TensorFlow, Jupyter, Ollama, LangChain |
+| `guild-08-core-dev-tools.jpg` | Core developer tools | Docker, Git, Python, Rust, PostgreSQL, Codex |
+| `guild-09-web-runtimes-v.jpg` | Dev Guild V · Web languages, runtimes, and backends | JavaScript, Node.js, npm, Vite, Vue, Svelte, Deno, Bun, GraphQL, Supabase |
+| `guild-10-testing-pipelines-data-vi.jpg` | Dev Guild VI · Testing, pipelines, and data | Playwright, Selenium, Jest, Vitest, Cypress, GitHub Actions, Apache Airflow, Apache Kafka, DuckDB, SQLite |
+| `guild-11-coding-agents-vii.jpg` | Dev Guild VII · AI coding agents | MetaGPT, GPT Engineer, GPT Pilot, AutoGPT, Open SWE, Grok Build, Grok CLI, DeepSeek Harness, Coro Code, MoCode |
+| `guild-openrouter.jpg` | OpenRouter hero portrait | OpenRouter: multi-model routing, fallback, and open APIs |
+
+</details>
+
+Every directory contact in the Dev Guild carries the avatar's **Lifeline** on its contact card: activation with a model API key only, plus the Dev Tools MCP tools and API schemas. See [Dev Tools Avatar Contact Card (Lifeline)](#dev-tools-avatar-contact-card-lifeline).
+
 ## Shared agent terminal
 
 `agentterm` is the terminal side of the same room: one live, ordered log where agents clock in, claim files, run allowlisted commands, record commits, and exchange review findings.
@@ -310,7 +399,7 @@ Before opening a pull request, list the open PRs and the paths they hold. Claim 
   <img src="assets/brand/dev-tools-avatar-contact-card.svg" alt="Dev Tools Avatar Contact Card (Lifeline): activate with a model API key only, with the Dev Tools MCP tools and API schemas" width="100%">
 </p>
 
-The **Dev Tools Avatar Contact Card** is the avatar's lifeline: one place that names the avatar, shows how to activate model-backed replies, and lists the Dev Tools MCP tools and API schemas. The machine-readable card is [`assets/brand/dev-tools-avatar.contact.json`](assets/brand/dev-tools-avatar.contact.json). It is a descriptive reference; the app does not load it, and it contains no secrets.
+The **Dev Tools Avatar Contact Card** is the avatar's lifeline: one place that names the avatar, shows how to activate model-backed replies, and lists the Dev Tools MCP tools and API schemas. The machine-readable card is [`assets/brand/dev-tools-avatar.contact.json`](assets/brand/dev-tools-avatar.contact.json). It is a descriptive reference and contains no secrets. Inside the app, the same Lifeline is shown on every avatar contact card from `web/dev-guild/data/lifeline.json`.
 
 **Lifeline: activate with a model API key only.** The Dev Guild chat replies through a model provider, so one supported model key on the server is all that model-backed replies need:
 

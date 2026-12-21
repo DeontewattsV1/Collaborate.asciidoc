@@ -4,6 +4,13 @@
 
 <p align="center"><a href="../assets/brand/README.md#dev-tools-avatar-contact-card-lifeline">Dev Tools Avatar Contact Card (Lifeline)</a></p>
 
+<p align="center">
+  <a href="../assets/brand/guild/guild-08-core-dev-tools.jpg"><img src="../assets/brand/guild/guild-08-core-dev-tools.jpg" alt="The Dev Guild roster: core developer tools" width="80%"></a>
+  <br><sub>The Dev Guild roster: core developer tools (Docker, Git, Python, Rust, PostgreSQL, Codex). See the <a href="../README.md#the-dev-guild--dev-tools-avatar-roster">full roster</a>.</sub>
+</p>
+
+
+
 One existing Fly app, one `shared-cpu-1x` / 256 MB machine, one 1 GB volume.
 The container runs three processes, all as the unprivileged `node` user (`entrypoint.sh` starts as root only to `chown -R node:node /data`, then re-execs itself with `setpriv`):
 

@@ -63,13 +63,19 @@ The **Dev Tools Avatar** is the Dev Guild fox: an indigo-blue fox in gold specta
   <img src="../assets/brand/dev-tools-avatar-mono.svg" alt="Dev Tools Avatar, single-color mark" width="140">
 </p>
 
+<p align="center">
+  <a href="../assets/brand/guild/guild-01-ai-search-data-browser-automation.jpg"><img src="../assets/brand/guild/guild-01-ai-search-data-browser-automation.jpg" alt="The Dev Guild roster: AI, search, data, and browser automation" width="49%"></a>
+  <a href="../assets/brand/guild/guild-05-model-api-providers.jpg"><img src="../assets/brand/guild/guild-05-model-api-providers.jpg" alt="The Dev Guild roster: model and API providers" width="49%"></a>
+  <br><sub>The Dev Guild — Dev Tools Avatar Roster: two of the eleven roster sheets. All 12 sheets are shown in the <a href="../README.md#the-dev-guild--dev-tools-avatar-roster">README roster showcase</a>.</sub>
+</p>
+
 ## Dev Tools Avatar Contact Card (Lifeline)
 
 <p align="center">
   <img src="../assets/brand/dev-tools-avatar-contact-card.svg" alt="Dev Tools Avatar Contact Card (Lifeline): activate with a model API key only, with the Dev Tools MCP tools and API schemas" width="100%">
 </p>
 
-The **Dev Tools Avatar Contact Card** is the avatar's lifeline: one place that names the avatar, shows how to activate model-backed replies, and lists the Dev Tools MCP tools and API schemas. The machine-readable card is [`assets/brand/dev-tools-avatar.contact.json`](../assets/brand/dev-tools-avatar.contact.json). It is a descriptive reference; the app does not load it, and it contains no secrets.
+The **Dev Tools Avatar Contact Card** is the avatar's lifeline: one place that names the avatar, shows how to activate model-backed replies, and lists the Dev Tools MCP tools and API schemas. The machine-readable card is [`assets/brand/dev-tools-avatar.contact.json`](../assets/brand/dev-tools-avatar.contact.json). It is a descriptive reference and contains no secrets. Inside the app, the same Lifeline is shown on every avatar contact card from `../web/dev-guild/data/lifeline.json`.
 
 **Lifeline: activate with a model API key only.** The Dev Guild chat replies through a model provider, so one supported model key on the server is all that model-backed replies need:
 

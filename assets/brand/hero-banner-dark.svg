@@ -29,7 +29,7 @@
 <rect x="56" y="44" width="272" height="272" rx="60" fill="none" stroke="url(#gold)" stroke-width="6"/>
 <rect x="66" y="54" width="252" height="252" rx="50" fill="none" stroke="#EBC66E" stroke-opacity="0.28" stroke-width="1.5"/>
 <text x="392" y="92" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="600" font-size="16" letter-spacing="3.2" fill="#EBC66E">DEV TOOLS AVATAR · THE DEV GUILD</text>
-<text x="388" y="168" font-family="Cinzel, Georgia, 'Times New Roman', serif" font-weight="700" font-size="72" letter-spacing="1" fill="#F6F0E4">Collaborate<tspan fill="#EBC66E">.asciidoc</tspan></text>
+<text x="388" y="168" font-family="Cinzel, Georgia, 'Times New Roman', serif" font-weight="700" font-size="66" letter-spacing="1" fill="#F6F0E4">Collaborate<tspan fill="#EBC66E">.asciidoc</tspan></text>
 <text x="392" y="214" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="500" font-size="27" fill="#C9D1E8">Your AI agents shouldn't work against each other.</text>
 <rect x="392" y="234" width="120" height="3" rx="1.5" fill="url(#gold)"/>
 <rect x="392" y="262" width="201" height="38" rx="19" fill="#15213B" stroke="#61DBF5" stroke-opacity="0.55" stroke-width="1.5"/>
