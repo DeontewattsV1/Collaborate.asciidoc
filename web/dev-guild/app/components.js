@@ -129,6 +129,7 @@ export function ProfileSheet({ badge, profile, demoMode, groupMemberSet, onClose
           <div><h3>Voice</h3><p>{profile.voice}</p></div>
           <div><h3>Quirk</h3><p>{profile.quirk}</p></div>
           <div><h3>Expertise</h3><p>{profile.expertise}</p></div>
+          {profile.kind !== "owner" && (!profile.lifeline || profile.lifeline === lifeline.id) ? (
           {profile.details ? (
             <div className="contact-details">
               <details open>
