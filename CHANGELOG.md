@@ -3,7 +3,7 @@
 - **Dev Guild roster artwork and in-app Lifeline.** `assets/brand/guild/`
   adds the 12 uploaded Dev Guild sheets (11 roster sheets and the OpenRouter
   hero portrait), deduplicated from 20 files and optimized as JPEGs under
-  350 KB each. The root README gains a "The Dev Guild — Dev Tools Avatar
+  350 KiB each. The root README gains a "The Dev Guild — Dev Tools Avatar
   Roster" showcase, and `docs/MCP.md`, `docs/BRAND.md`,
   `assets/brand/README.md`, and `fly/README.md` show matching roster banners.
   Every directory contact in `web/dev-guild/data/contacts.json` now names the
