@@ -1417,3 +1417,13 @@ html[data-theme="light"] {
 .facts .lifeline details p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; }
 .facts .lifeline code { font-size: 11.5px; }
 .facts .lifeline-note { color: var(--muted); }
+
+.repo-slug { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
+.repo-slug span:last-child { font-weight: 700; overflow-wrap: anywhere; }
+.contact-details { display: flex; flex-direction: column; gap: 8px; }
+.contact-details details { border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 8px 10px; }
+.contact-details summary { cursor: pointer; font-weight: 650; }
+.contact-details p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.contact-details pre, .log-preview { margin: 6px 0 0; padding: 8px; border-radius: 10px; background: rgba(0,0,0,0.35); font-size: 11px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow: auto; }
+.contact-details .mcp-tool { margin-top: 6px; }
+.log-preview { margin: 8px 16px 16px; }

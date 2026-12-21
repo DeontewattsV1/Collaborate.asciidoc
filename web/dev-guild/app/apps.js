@@ -5,6 +5,12 @@
 // the real backend (/api/guild/workflow, /api/health, the Fly terminal).
 import { useCallback, useEffect, useState } from "react";
 import { timeLabel } from "./components";
+import {
+  applyDemoOp,
+  readDemoWorkflowMessages,
+  snapshotDemoWorkflow,
+  writeDemoWorkflowMessages,
+} from "../lib/demoWorkflow.js";
 
 const P = {
   messages: "M7.9 20A9 9 0 1 0 4 16.1L2 22Z",
@@ -51,23 +57,35 @@ async function call(path, options) {
 }
 
 // useWorkflow loads and mutates the derived workflow state for one thread.
-export function useWorkflow(thread, enabled) {
+export function useWorkflow(thread, enabled, demoSandbox = false) {
   const [state, setState] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const refresh = useCallback(async () => {
     if (!enabled) return;
+    if (demoSandbox) {
+      setState(snapshotDemoWorkflow(readDemoWorkflowMessages()));
+      setError("");
+      return;
+    }
     try {
       setState(await call(`/api/guild/workflow?thread=${encodeURIComponent(thread || "guild")}`));
       setError("");
     } catch (err) {
       setError(err.message);
     }
-  }, [thread, enabled]);
+  }, [thread, enabled, demoSandbox]);
   useEffect(() => { refresh(); }, [refresh]);
   const act = useCallback(async (op) => {
     setBusy(true);
     try {
+      if (demoSandbox) {
+        const next = applyDemoOp(readDemoWorkflowMessages(), op);
+        writeDemoWorkflowMessages(next);
+        setState(snapshotDemoWorkflow(next));
+        setError("");
+        return true;
+      }
       setState(await call("/api/guild/workflow", { method: "POST", body: JSON.stringify({ thread: thread || "guild", ...op }) }));
       setError("");
       return true;
@@ -77,7 +95,7 @@ export function useWorkflow(thread, enabled) {
     } finally {
       setBusy(false);
     }
-  }, [thread]);
+  }, [thread, demoSandbox]);
   return { state, error, busy, refresh, act };
 }
 
@@ -376,12 +394,29 @@ export function AuditApp({ wf }) {
   );
 }
 
-export function FilesApp({ wf, uploadsNote }) {
+export function FilesApp({ wf, uploadsNote, demoMode, preview, onPreview }) {
   const files = (wf.state && wf.state.files) || [];
   return (
-    <Group title={`Files in this chat (${files.length})`} footer={uploadsNote}>
-      {files.length ? files.map((f, i) => <Row key={`${f.messageId}-${i}`} title={f.name} sub={`${f.sender} · ${timeLabel(f.at)}`} />) : <Empty>No attachments yet. Use + in the composer to attach an image or PDF.</Empty>}
-    </Group>
+    <>
+      <Group title={`Files in this chat (${files.length})`} footer={uploadsNote}>
+        {files.length ? files.map((f, i) => <Row key={`${f.messageId}-${i}`} title={f.name} sub={`${f.sender} · ${timeLabel(f.at)}`} />) : <Empty>{demoMode ? "No demo attachments yet. Preview a local file below; uploads stay off in the public demo." : "No attachments yet. Use + in the composer to attach an image or PDF."}</Empty>}
+      </Group>
+      {demoMode ? (
+        <Group title="Demo preview" footer="This preview stays in your browser. The public demo never stores uploads.">
+          <div className="ios-row">
+            <div className="ios-row-main">
+              <div className="ios-row-title">Preview a local file</div>
+              <div className="ios-row-sub">{preview ? preview.name : "Choose an image or PDF to inspect it here."}</div>
+            </div>
+            <label className="pill-btn primary">
+              Choose
+              <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" hidden onChange={(e) => onPreview && onPreview(e.target.files && e.target.files[0])} />
+            </label>
+          </div>
+          {preview ? <Row title={preview.name} sub={`${preview.type || "file"} · ${Math.max(1, Math.round((preview.size || 0) / 1024))} KB · local preview only`} /> : null}
+        </Group>
+      ) : null}
+    </>
   );
 }
 
@@ -420,19 +455,72 @@ export function RuntimeApp({ wf, role }) {
 }
 
 export function TerminalApp() {
+  const [logPreview, setLogPreview] = useState("");
+  const [termNote, setTermNote] = useState("");
+  const flyTerminal = "https://collaborate-asciidoc.fly.dev/terminal";
+  const flyLog = "https://collaborate-asciidoc.fly.dev/api/log";
+  async function inspectLog() {
+    setTermNote("Checking the signed log…");
+    try {
+      const local = await fetch("/api/log");
+      const text = await local.text();
+      if (local.ok) {
+        setLogPreview(text.slice(0, 1200) || "(empty log)");
+        setTermNote("Loaded /api/log from this host.");
+        return;
+      }
+      setLogPreview(text.slice(0, 400));
+      setTermNote(`This host returned ${local.status}. The signed log lives on Fly and needs the terminal read token.`);
+    } catch (err) {
+      setTermNote(err.message || "Could not read the signed log.");
+    }
+  }
+  async function inspectTerminal() {
+    setTermNote("Checking the terminal…");
+    try {
+      const local = await fetch("/terminal");
+      if (local.ok) {
+        setTermNote("This host served /terminal.");
+        window.open("/terminal", "_blank", "noreferrer");
+        return;
+      }
+      setTermNote(`This host returned ${local.status} for /terminal. Opening the Fly terminal in a new tab.`);
+      window.open(flyTerminal, "_blank", "noreferrer");
+    } catch {
+      setTermNote("Opening the Fly terminal in a new tab.");
+      window.open(flyTerminal, "_blank", "noreferrer");
+    }
+  }
   return (
-    <Group title="Agent terminal" footer="The terminal runs on Fly; this opens it in a new tab with the same sign-in.">
-      <Row title="Open terminal" sub="collaborate-asciidoc.fly.dev/terminal" right={<a className="pill-btn primary" href="/terminal" target="_blank" rel="noreferrer">Open</a>} />
-      <Row title="Signed log" sub="/api/log" right={<a className="pill-btn" href="/api/log" target="_blank" rel="noreferrer">View</a>} />
-    </Group>
+    <>
+      <Group title="Agent terminal" footer="The terminal and signed log run on Fly. If this host asks for a read token, the buttons still open the Fly pages and show the response here.">
+        <Row title="Open terminal" sub="collaborate-asciidoc.fly.dev/terminal" right={<button type="button" className="pill-btn primary" onClick={inspectTerminal}>Open</button>} />
+        <Row title="Signed log" sub="/api/log" right={<button type="button" className="pill-btn" onClick={inspectLog}>View</button>} />
+        <Row title="Fly terminal" sub={flyTerminal} right={<a className="pill-btn" href={flyTerminal} target="_blank" rel="noreferrer">Open Fly</a>} />
+        <Row title="Fly signed log" sub={flyLog} right={<a className="pill-btn" href={flyLog} target="_blank" rel="noreferrer">Open Fly</a>} />
+      </Group>
+      {termNote ? <p className="ios-group-footer">{termNote}</p> : null}
+      {logPreview ? <pre className="log-preview">{logPreview}</pre> : null}
+    </>
   );
 }
 
-export function SettingsApp({ appearance, setAppearance, onSignOut, role, ownerName }) {
+export function SettingsApp({ appearance, setAppearance, onSignOut, role, ownerName, demoMode, onInstallHelp }) {
+  const [installNote, setInstallNote] = useState("");
+  async function addToHome() {
+    if (onInstallHelp) onInstallHelp();
+    const standalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+    if (standalone) {
+      setInstallNote("Already running from the Home Screen.");
+      return;
+    }
+    setInstallNote("In Safari, tap Share, then Add to Home Screen. Dev Guild then opens full screen.");
+  }
   return (
     <>
       <Group title="Account">
-        <Row title={ownerName || "Owner"} sub={role === "owner" ? "Guild owner" : `Signed in as ${role}`} />
+        <Row title={ownerName || "Owner"} sub={demoMode ? "Signed in as the public demo visitor" : (role === "owner" ? "Guild owner" : `Signed in as ${role}`)} />
+        {demoMode ? <Row title="Owner sign-in" sub="The public demo has no PIN. Deploy your own guild to sign in as owner." right={<a className="pill-btn" href="https://github.com/DeontewattsV1/Collaborate.asciidoc/blob/main/docs/DEV-GUILD.md" target="_blank" rel="noreferrer">How</a>} /> : null}
         {onSignOut ? <Row title="Sign out" tone="red" onClick={onSignOut} /> : null}
       </Group>
       <Group title="Appearance" footer="Saved on this device only.">
@@ -446,8 +534,8 @@ export function SettingsApp({ appearance, setAppearance, onSignOut, role, ownerN
         <Toggle label="Reduce motion" checked={appearance.reduceMotion} onChange={(v) => setAppearance({ reduceMotion: v })} />
         <Toggle label="Haptics" checked={appearance.haptics} onChange={(v) => setAppearance({ haptics: v })} />
       </Group>
-      <Group title="Install" footer="In Safari, tap Share, then Add to Home Screen to run Dev Guild full screen like an app.">
-        <Row title="Add to Home Screen" sub="Opens full screen with no browser bars." />
+      <Group title="Install" footer={installNote || "In Safari, tap Share, then Add to Home Screen to run Dev Guild full screen like an app."}>
+        <Row title="Add to Home Screen" sub="Shows the Safari install steps." onClick={addToHome} right={<span className="pill-btn">Show</span>} />
       </Group>
     </>
   );
