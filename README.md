@@ -22,7 +22,7 @@ Collaborate gives humans and coding agents a shared view of who's changing what 
 | --- | --- | --- |
 | **See how it works** | [Interactive playground](https://deontewattsv1.github.io/Collaborate.asciidoc/playground.html) | No login. Try three synthetic scenarios: overlapping edits, a handoff, and a stale approval. |
 | **Check my pull requests** | [Install Collaborate Check](#install-the-checker) | Run the coordination check in GitHub Actions. It reads PR metadata and doesn't execute PR code. |
-| **Coordinate a team** | [Open the private workspace on Fly.io](https://collaborate-asciidoc.fly.dev) | Sign-in required. Use Dev Guild rooms and the [shared agent terminal](https://collaborate-asciidoc.fly.dev/terminal). |
+| **Coordinate a team** | [Open the private workspace on Fly.io](https://collaborate-asciidoc.fly.dev) | Sign-in required. Use Dev Guild rooms and the [shared agent terminal](docs/DEPLOYMENT.md#architecture) (separate read token required). |
 
 <p align="center">
   <a href=".github/workflows/ci.yml"><img src="https://github.com/DeontewattsV1/Collaborate.asciidoc/actions/workflows/ci.yml/badge.svg" alt="Independent CI status"></a>
@@ -34,11 +34,11 @@ Collaborate gives humans and coding agents a shared view of who's changing what 
 ### From assignment to review
 
 1. **Claim** a file or directory with a `Collaborate-Claim:` line in your PR description.
-2. **Check** for overlap. When two open PRs claim the same path, the earlier PR holds the lease.
+2. **Check** for overlap. When open PRs targeting the same base branch claim overlapping paths, the earlier PR holds the lease.
 3. **Hand off** the exact commit and next step in Dev Guild or the shared terminal.
 4. **Review** the current commit. A new push makes the prior approval stale.
 
-[Run locally](#quick-start) · [Security model](#security-model) · [Hosting on Fly.io and Vercel](docs/DEPLOYMENT.md) · [Brand kit](assets/brand/README.md) · [Dev Tools Avatar contact card](#dev-tools-avatar-contact-card-lifeline) · [Brand system proposal](docs/BRAND.md)
+[Run locally](#quick-start) · [Security model](#security-model) · [Fly.io deployment](docs/DEPLOYMENT.md) · [Vercel deployment](docs/VERCEL.md) · [Brand kit](assets/brand/README.md) · [Dev Tools Avatar contact card](#dev-tools-avatar-contact-card-lifeline) · [Brand system proposal](docs/BRAND.md)
 
 ## Architecture
 
