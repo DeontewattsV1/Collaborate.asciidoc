@@ -105,7 +105,9 @@ async function handleProxy(request, { params }) {
       includeDirectory: true,
       groupTitle: prefs.title,
     });
-    return NextResponse.json({ characters });
+    return NextResponse.json({
+      characters: characters.map(({ system, ...rest }) => rest),
+    });
   }
 
   // GET /api/guild/v1/threads
