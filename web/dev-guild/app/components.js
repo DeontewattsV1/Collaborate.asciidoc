@@ -146,7 +146,7 @@ export function ProfileSheet({ badge, profile, demoMode, groupMemberSet, onClose
                 ))}
               </details>
               <details>
-                <summary>Dev Tools API schemas</summary>
+                <summary>Dev Tools API routes</summary>
                 {lifeline.apis.map((api) => (
                   <p key={api.api}>
                     <strong>{api.api}</strong>: {api.routes.map((r) => r.route).join(" · ")}
