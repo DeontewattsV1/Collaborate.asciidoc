@@ -130,6 +130,39 @@ export function ProfileSheet({ badge, profile, demoMode, groupMemberSet, onClose
           <div><h3>Quirk</h3><p>{profile.quirk}</p></div>
           <div><h3>Expertise</h3><p>{profile.expertise}</p></div>
           {profile.kind !== "owner" && (!profile.lifeline || profile.lifeline === lifeline.id) ? (
+          {profile.details ? (
+            <div className="contact-details">
+              <details open>
+                <summary>API</summary>
+                <p><strong>Base</strong> <code>{profile.details.api.baseUrl}</code></p>
+                <p><strong>Auth</strong> {profile.details.api.auth}</p>
+                {profile.details.api.note ? <p>{profile.details.api.note}</p> : null}
+                <pre>{JSON.stringify(profile.details.api.example, null, 2)}</pre>
+              </details>
+              <details>
+                <summary>Schemas</summary>
+                <p><strong>Request</strong></p>
+                <pre>{JSON.stringify(profile.details.schemas.request, null, 2)}</pre>
+                {profile.details.schemas.response ? (
+                  <>
+                    <p><strong>Response</strong></p>
+                    <pre>{JSON.stringify(profile.details.schemas.response, null, 2)}</pre>
+                  </>
+                ) : null}
+              </details>
+              <details>
+                <summary>MCP</summary>
+                <p><strong>{profile.details.mcp.server}</strong> · {profile.details.mcp.transport}</p>
+                {profile.details.mcp.command ? <p><code>{profile.details.mcp.command}</code></p> : null}
+                {(profile.details.mcp.tools || []).map((tool) => (
+                  <details key={tool.name} className="mcp-tool">
+                    <summary>{tool.name}</summary>
+                    <pre>{JSON.stringify(tool.inputSchema || { required: tool.required || [] }, null, 2)}</pre>
+                  </details>
+                ))}
+              </details>
+            </div>
+          ) : profile.kind !== "owner" && (!profile.lifeline || profile.lifeline === lifeline.id) ? (
             <div className="lifeline">
               <h3>{lifeline.title}</h3>
               <p className="lifeline-activation">
@@ -193,11 +226,11 @@ export function DemoSheet({ characters, onClose, onOpenDM }) {
           <button type="button" className="ios-text-btn" onClick={onClose}>Done</button>
         </div>
         <p className="presence" style={{ marginTop: 0 }}>
-          Chatting with {characters.length} guild characters powered by free{" "}
+          {characters.length} contacts are listed. The demo group chat still speaks with the five live demo agents, powered by free{" "}
           <code>gemini-3.5-flash-lite</code>. Turns stay in your browser session and never persist across visitors.
         </p>
         <div className="member-list">
-          {characters.map((c) => (
+          {characters.slice(0, 40).map((c) => (
             <div className="member-item" key={c.id}>
               <Avatar avatar={c.avatar} emoji={c.emoji} color={c.color} name={c.name} size="sm" />
               <div className="member-meta">

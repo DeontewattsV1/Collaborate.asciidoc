@@ -16,6 +16,7 @@ import {
   summarize,
   WorkflowError,
 } from "../../../../lib/workflow.js";
+import { rejectBot } from "../../../../lib/botid.js";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -56,6 +57,10 @@ export async function GET(request) {
 // POST /api/guild/workflow {thread, op, ...} — records one workflow action as
 // a card message in the transcript, then returns the new snapshot.
 export async function POST(request) {
+  // Vercel BotID: reject automated browser traffic. Owner-token scripts
+  // that send Authorization: Bearer skip the browser-only challenge.
+  const botBlocked = await rejectBot(request, { allowBearer: true });
+  if (botBlocked) return botBlocked;
   try {
     const auth = await context(request, "workflow-write", 40);
     const body = await readJsonLimited(request, 8 * 1024);

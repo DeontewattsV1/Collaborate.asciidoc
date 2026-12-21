@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getOwnerToken, readInviteSessionIds, readOwnerSession, revokeAllSessions, revokeSession } from "../../../lib/auth.js";
 import { GuardError, assertSameOrigin } from "../../../lib/secrets/guard.js";
+import { rejectBot } from "../../../lib/botid.js";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,9 @@ export const dynamic = "force-dynamic";
 // invite session issued so far. Changing GUILD_SESSION_EPOCH does the same
 // and also rotates the invite code.
 export async function POST(request) {
+  // Vercel BotID: reject automated browser traffic before doing any work.
+  const botBlocked = await rejectBot(request);
+  if (botBlocked) return botBlocked;
   const token = getOwnerToken();
   const jar = await cookies();
   let body = {};

@@ -44,6 +44,7 @@ import {
   updateGroupMember,
   vmFetch,
 } from "../../../../lib/store.js";
+import { rejectBot } from "../../../../lib/botid.js";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +67,12 @@ async function tryVm(token, method, path, body) {
 }
 
 async function handleProxy(request, { params }) {
+  // Vercel BotID on mutating proxy calls (POST). Owner-token scripts that
+  // send Authorization: Bearer skip the browser-only challenge. GET is open.
+  if (request.method === "POST") {
+    const botBlocked = await rejectBot(request, { allowBearer: true });
+    if (botBlocked) return botBlocked;
+  }
   const token = getOwnerToken();
   const jar = await cookies();
   const auth = checkGuildAuth({
@@ -98,7 +105,9 @@ async function handleProxy(request, { params }) {
       includeDirectory: true,
       groupTitle: prefs.title,
     });
-    return NextResponse.json({ characters });
+    return NextResponse.json({
+      characters: characters.map(({ system, ...rest }) => rest),
+    });
   }
 
   // GET /api/guild/v1/threads

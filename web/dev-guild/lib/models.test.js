@@ -405,10 +405,18 @@ test("directoryCharacters provides ~500 contacts across 17 sections with webp co
   assert.ok(full.length >= 500, `expected >= 500 total catalog contacts, got ${full.length}`);
 });
 
-test("GUILD_DEMO=1 restricts catalog, forces gemini-3.5-flash-lite, and never persists messages", async () => {
+test("GUILD_DEMO=1 lists the full roster, forces gemini-3.5-flash-lite, and never persists messages", async () => {
   const demoEnv = { GUILD_DEMO: "1", GOOGLE_GENERATIVE_AI_API_KEY: "demo-key" };
   const demoCatalog = await buildCatalog({ env: demoEnv, includeDirectory: true });
-  assert.deepEqual(demoCatalog.map((c) => c.id).sort(), [...DEMO_AGENT_IDS].sort());
+  const ids = new Set(demoCatalog.map((c) => c.id));
+  for (const id of DEMO_AGENT_IDS) assert.equal(ids.has(id), true, `demo roster missing ${id}`);
+  assert.ok(demoCatalog.length >= 500, `expected full demo roster, got ${demoCatalog.length}`);
+  assert.ok(demoCatalog.some((c) => c.kind === "preset"));
+  assert.ok(demoCatalog.some((c) => c.kind === "tool"));
+  assert.ok(demoCatalog.some((c) => c.kind === "directory"));
+  assert.ok(demoCatalog.every((c) => c.details && c.details.api && c.details.schemas && c.details.mcp));
+  const avatars = demoCatalog.map((c) => c.avatar);
+  assert.equal(new Set(avatars).size, avatars.length, "demo roster reused an avatar");
 
   const attempts = attemptsFor(demoEnv, "claude");
   assert.deepEqual(attempts, [{ provider: "google", modelId: FLASH_LITE }]);

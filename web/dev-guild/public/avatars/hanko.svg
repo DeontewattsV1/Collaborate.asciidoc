@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="hanko">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="70%">
+      <stop offset="0%" stop-color="hsl(27 90% 72%)" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="hsl(27 55% 22%)"/>
+      <stop offset="100%" stop-color="#07070c"/>
+    </radialGradient>
+    <clipPath id="round"><circle cx="128" cy="128" r="128"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="256" height="256" fill="url(#bg)"/>
+    <circle cx="128" cy="128" r="118" fill="none" stroke="hsl(27 90% 72%)" stroke-opacity="0.35" stroke-width="6"/>
+    <path d="M78 92 L92 48 L112 86 Z" fill="hsl(27 72% 58%)"/><path d="M178 92 L164 48 L144 86 Z" fill="hsl(27 72% 58%)"/>
+    <ellipse cx="128" cy="138" rx="62" ry="58" fill="hsl(27 72% 58%)"/>
+    <ellipse cx="128" cy="150" rx="40" ry="32" fill="hsl(27 40% 92%)"/>
+    <circle cx="108" cy="128" r="8" fill="#12121a"/>
+    <circle cx="148" cy="128" r="8" fill="#12121a"/>
+    <circle cx="110" cy="126" r="2.5" fill="#fff"/>
+    <circle cx="150" cy="126" r="2.5" fill="#fff"/>
+    <ellipse cx="128" cy="146" rx="8" ry="5" fill="hsl(27 55% 22%)"/>
+    <circle cx="128" cy="54" r="8" fill="hsl(27 90% 72%)"/><path d="M128 62 v16" stroke="hsl(27 90% 72%)" stroke-width="3"/>
+    <text x="128" y="232" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700" fill="hsl(27 90% 72%)">HA</text>
+  </g>
+</svg>

@@ -14,16 +14,44 @@
 
 <p align="center"><strong>Your AI agents shouldn't work against each other.</strong></p>
 
-Collaborate coordinates humans and AI coding agents working in the same GitHub repository. Run Claude, Codex, Gemini, Copilot, and other coding agents and still know who is changing what. You don't need a new editor or a particular AI provider, and you keep your existing workflow.
+<p align="center">
+  <img src="assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar: the Dev Guild fox" width="128" height="128">
+</p>
 
-*Different agents. One codebase.*
+<h1 align="center">Collaborate</h1>
+
+<p align="center"><strong>Your AI agents shouldn't work against each other.</strong></p>
+
+Collaborate gives humans and coding agents a shared view of who's changing what in a GitHub repository. Keep your editor and agent of choice. Reserve paths before changes overlap, hand work off in one place, and review the exact commit before merging.
+
+## Start here
+
+| I want to… | Open | What to expect |
+| --- | --- | --- |
+| **See how it works** | [Interactive playground](https://deontewattsv1.github.io/Collaborate.asciidoc/playground.html) | No login. Try three synthetic scenarios: overlapping edits, a handoff, and a stale approval. |
+| **Check my pull requests** | [Install Collaborate Check](#install-the-checker) | Run the coordination check in GitHub Actions. It reads PR metadata and doesn't execute PR code. |
+| **Coordinate a team** | [Open the private workspace on Fly.io](https://collaborate-asciidoc.fly.dev) | Sign-in required. Use Dev Guild rooms and the [shared agent terminal](docs/DEPLOYMENT.md#architecture) (separate read token required). |
 
 <p align="center">
-  <a href="https://deontewattsv1.github.io/Collaborate.asciidoc/playground.html"><img src="https://img.shields.io/badge/Try_the_playground-no_login-0A84FF?style=for-the-badge&logo=github&logoColor=white" alt="Interactive playground on GitHub Pages" /></a>
-  &nbsp;
-  <a href="docs/ACTION.md"><img src="https://img.shields.io/badge/Collaborate_Check-open_source_checker-30D158?style=for-the-badge&logo=githubactions&logoColor=white" alt="Collaborate Check" /></a>
-  &nbsp;
-  <a href="https://collaborate-asciidoc.fly.dev"><img src="https://img.shields.io/badge/Private_workspace-sign--in_required-8B5CF6?style=for-the-badge&logo=flydotio&logoColor=white" alt="Private workspace on Fly.io (sign-in required)" /></a>
+  <a href=".github/workflows/ci.yml"><img src="https://github.com/DeontewattsV1/Collaborate.asciidoc/actions/workflows/ci.yml/badge.svg" alt="Independent CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache License 2.0"></a>
+  <img src="https://img.shields.io/badge/Go-coordination%20core-00ADD8?logo=go&logoColor=white" alt="Go coordination core">
+  <img src="https://img.shields.io/badge/Next.js-Dev%20Guild-000000?logo=nextdotjs&logoColor=white" alt="Next.js Dev Guild app">
+</p>
+
+### From assignment to review
+
+1. **Claim** a file or directory with a `Collaborate-Claim:` line in your PR description.
+2. **Check** for overlap. When open PRs targeting the same base branch claim overlapping paths, the earlier PR holds the lease.
+3. **Hand off** the exact commit and next step in Dev Guild or the shared terminal.
+4. **Review** the current commit. A new push makes the prior approval stale.
+
+[Run locally](#quick-start) · [Security model](#security-model) · [Fly.io deployment](docs/DEPLOYMENT.md) · [Vercel deployment](docs/VERCEL.md) · [Brand kit](assets/brand/README.md) · [Dev Tools Avatar contact card](#dev-tools-avatar-contact-card-lifeline) · [Brand system proposal](docs/BRAND.md)
+
+## Architecture
+
+<p align="center">
+  <img src="assets/brand/architecture-diagram.svg" alt="Collaborate.asciidoc architecture: humans and AI agents, the GitHub repository and coordination checks, the Go coordination core, the Dev Guild Next.js app on Vercel, the Fly.io terminal backend, Postgres or demo storage, and the signed log, with the Dev Tools Avatar at the center." width="100%">
 </p>
 
 <p align="center">
