@@ -34,7 +34,7 @@
     "playground": "https://deontewattsv1.github.io/Collaborate.asciidoc/playground.html"
   },
   "activation": {
-    "lifeline": "Activate with a model API key only",
+    "lifeline": "Activate with a model API key, plus owner token and PIN for sign-in",
     "summary": "The Dev Guild chat replies through a model provider. Setting one supported model key (or host) on the server is all that is needed for model-backed replies. Keys are read server-side only and must never be committed.",
     "primary_model_key": {
       "env": "GOOGLE_GENERATIVE_AI_API_KEY",
