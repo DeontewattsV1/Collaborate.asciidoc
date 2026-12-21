@@ -62,7 +62,7 @@ function routeFiles(dir) {
 }
 
 function clientMatches(routePath, pattern) {
-  const re = new RegExp("^" + pattern.replace(/[.?+^$[\](){}|-]/g, "\\$&").split("*").join(".*") + "$");
+  const re = new RegExp("^" + pattern.split("*").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*") + "$");
   return re.test(routePath);
 }
 

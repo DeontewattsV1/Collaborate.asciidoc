@@ -1,24 +1,5 @@
 ## Unreleased
 
-- **Vercel BotID on Dev Guild.** Browser requests to the interactive
-  mutating API routes now carry Vercel BotID headers, set up with
-  `initBotId()` in `web/dev-guild/instrumentation-client.js` (Next.js 16),
-  and those routes call `rejectBot()` from `web/dev-guild/lib/botid.js`,
-  which answers `403 {"error":"Bot detected. Access denied."}` when BotID
-  classifies the request as a bot. Protected: `POST /api/login`,
-  `POST /api/logout`, `POST /api/guild/stream`, `POST /api/guild/agents`,
-  `POST /api/guild/workflow`, `POST /api/guild/secrets`,
-  `POST /api/guild/secrets/:secret`, and `POST /api/guild/*` (the
-  `/api/guild/v1/...` chat, DM, group and reaction proxy). GET routes,
-  including `/api/health`, are not checked. The documented curl endpoints for
-  external agents (`POST /api/guild/invite/join`,
-  `POST /api/guild/invite/message`) and the bearer-token `/api/rooms/*` API
-  are not checked, and requests with `Authorization: Bearer` skip the
-  browser-only challenge on routes that accept owner-token scripts. The guard
-  only runs on Vercel (`VERCEL=1`), so the Fly standalone server, local dev
-  and the test suite are unchanged. No `withBotId` wrapper or `vercel.json`
-  rewrites are needed.
-
 - **GuildOS presentation layer.** After sign-in the app opens on a Home
   Screen: immersive wallpaper, a four-column grid of original full-colour
   icons, widget summaries, app search, notification badges and a translucent

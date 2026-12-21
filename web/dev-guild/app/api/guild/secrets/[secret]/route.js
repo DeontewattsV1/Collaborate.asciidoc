@@ -8,8 +8,9 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request, { params }) {
-  // Vercel BotID: reject automated browser traffic before doing any work.
-  const botBlocked = await rejectBot(request);
+  // Vercel BotID: reject automated browser traffic. Owner-token scripts
+  // that send Authorization: Bearer skip the browser-only challenge.
+  const botBlocked = await rejectBot(request, { allowBearer: true });
   if (botBlocked) return botBlocked;
   try {
     const { secret } = await params;

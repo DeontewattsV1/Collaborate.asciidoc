@@ -21,8 +21,9 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  // Vercel BotID: reject automated browser traffic before doing any work.
-  const botBlocked = await rejectBot(request);
+  // Vercel BotID: reject automated browser traffic. Owner-token scripts
+  // that send Authorization: Bearer skip the browser-only challenge.
+  const botBlocked = await rejectBot(request, { allowBearer: true });
   if (botBlocked) return botBlocked;
   try {
     const { db, auth, roomId } = ownerContext(request, await cookies(), "secrets-write", { limit: 20 });
