@@ -23,5 +23,5 @@ export const BOTID_PROTECTED_ROUTES = [
   { path: "/api/guild/secrets/*", method: "POST" },
   // Catch-all proxy: POST /api/guild/v1/threads, /v1/group,
   // /v1/group/members, /v1/threads/:id/messages and reactions.
-  { path: "/api/guild/*", method: "POST" },
+  { path: "/api/guild/v1/*", method: "POST" },
 ];
