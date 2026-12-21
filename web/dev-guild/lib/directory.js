@@ -1,28 +1,33 @@
 import directoryEntries from "../data/contacts.json" with { type: "json" };
 import { houseFor, joinFor } from "./directoryAccess.js";
+import { personaFields } from "./persona.js";
 
 export function directoryCharacters(env) {
   const source = env || {};
   const hasFreeModel = Boolean(
     source.GOOGLE_GENERATIVE_AI_API_KEY || source.GROQ_API_KEY || source.OPENROUTER_API_KEY,
   );
-  return directoryEntries.map((entry) => ({
+  return directoryEntries.map((entry) => {
+    const persona = personaFields(entry);
+    return {
     id: entry.id,
     name: entry.name,
     kind: "directory",
     section: entry.section,
     house: houseFor(entry.section),
     color: entry.color || "#5E5CE6",
-    avatar: entry.avatar || "",
-    animal: entry.animal || "fox",
+    avatar: entry.avatar || `${entry.id}.webp`,
+    animal: persona.animal,
     emoji: entry.emoji || "🦊",
-    look: `Chibi ${entry.animal || "fox"} mascot representing ${entry.name}.`,
-    voice: `In-character persona for ${entry.name} (${entry.section}). Practical, concise, never claims to be the official vendor service.`,
-    quirk: `Frames advice around ${entry.name}'s strengths and free-tier boundaries.`,
-    catchphrase: `${entry.name} persona reporting in.`,
-    role: `${entry.section} · Free Gemini persona`,
-    talks: "Collaborates with the guild on tooling, workflows, and integration choices.",
-    expertise: entry.persona,
+    look: persona.look,
+    voice: persona.voice,
+    quirk: persona.quirk,
+    catchphrase: persona.catchphrase,
+    role: persona.role,
+    traits: persona.traits,
+    motif: persona.motif,
+    talks: persona.talks,
+    expertise: persona.expertise,
     persona: entry.persona,
     join: joinFor(entry),
     requiredEnvKey: entry.requiredEnvKey || "GOOGLE_GENERATIVE_AI_API_KEY",
@@ -38,5 +43,6 @@ export function directoryCharacters(env) {
     envVar: hasFreeModel ? "" : (entry.requiredEnvKey || "GOOGLE_GENERATIVE_AI_API_KEY"),
     hasKey: false,
     enable: `Voiced as a Free Gemini persona (${entry.requiredEnvKey || "GOOGLE_GENERATIVE_AI_API_KEY"} optional for real external use).`,
-  }));
+  };
+  });
 }

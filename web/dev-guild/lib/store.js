@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import { getGroupName, getOwnerName } from "./auth.js";
 import { BUILTIN_CAST, statusFor, systemPromptFor } from "./cast.js";
 import { DEMO_AGENT_IDS, isDemoMode } from "./demo.js";
+import { mcpRoster } from "./contactSpec.js";
 import { directoryCharacters } from "./directory.js";
 import { isReaction, summarizeReactions, viewerIdFromAuth } from "./social.js";
 import { StoreConflictError } from "./roomStore/errors.js";
@@ -317,19 +318,33 @@ export async function buildCatalog({ env, customAgents, vmCharacters, includeSec
   const sourceEnv = env || process.env;
   if (isDemoMode(sourceEnv)) {
     const demoSet = new Set(DEMO_AGENT_IDS);
-    const demoRaw = BUILTIN_CAST.filter((c) => demoSet.has(c.id));
+    // The public demo still only *speaks* as the five guild agents unless a
+    // visitor opens a direct chat. The contacts list includes the full cast,
+    // presets, tools, MCP schemas, and directory so nothing is missing.
+    const cast = includeDirectory ? BUILTIN_CAST : BUILTIN_CAST.filter((c) => demoSet.has(c.id));
+    const extras = includeDirectory ? [...mcpRoster(), ...directoryCharacters(sourceEnv)] : [];
+    const allRaw = [...cast, ...extras];
+    const peers = allRaw.filter((c) => demoSet.has(c.id));
     const room = groupTitle || getGroupName(sourceEnv) || "Dev Guild Demo";
-    return demoRaw.map((c) => {
+    return allRaw.map((c) => {
+      if (c.kind === "directory" || c.kind === "mcp") {
+        return {
+          ...c,
+          hasKey: false,
+          system: `${systemPromptFor(c, peers, room)}
+Keep replies brief (1-3 short sentences) in this public demo. You are a persona, not the official product.`,
+        };
+      }
       const st = statusFor(c, sourceEnv);
       return {
         ...c,
         online: st.online,
         statusLabel: st.online ? "active" : st.statusLabel,
         note: st.note,
-        needsKey: false,
-        envVar: "",
+        needsKey: !st.online && Boolean(st.needsKey),
+        envVar: st.envVar || "",
         hasKey: false,
-        system: `${systemPromptFor(c, demoRaw, room)}
+        system: `${systemPromptFor(c, peers, room)}
 Keep replies brief (1-3 short sentences) in this public demo.`,
       };
     });
@@ -464,7 +479,8 @@ async function lastMessagesByThread(state, env) {
 export async function listThreads({ catalog, cookiePrefs, vmThreads, env }) {
   const sourceEnv = env || process.env;
   if (isDemoMode(sourceEnv)) {
-    const demoMembers = ["owner", ...(catalog || []).map((c) => c.id)];
+    const known = new Set((catalog || []).map((c) => c.id));
+    const demoMembers = ["owner", ...DEMO_AGENT_IDS.filter((id) => known.has(id))];
     const title = String((sourceEnv.GUILD_GROUP_NAME || "")).trim().slice(0, 60) || "Dev Guild Demo";
     return [{
       id: "guild",

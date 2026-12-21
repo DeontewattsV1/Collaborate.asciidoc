@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import lifeline from "../data/lifeline.json";
+import { contactSpec } from "../lib/contactSpec.js";
 
 export const REPO_DEPLOY_URL =
   "https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FDeontewattsV1%2FCollaborate.asciidoc&root-directory=web%2Fdev-guild&env=GOOGLE_GENERATIVE_AI_API_KEY,GUILD_OWNER_TOKEN&envDescription=Free%20Gemini%20API%20key%20from%20Google%20AI%20Studio%20and%20your%20private%20group%20chat%20passphrase.&envLink=https%3A%2F%2Fgithub.com%2FDeontewattsV1%2FCollaborate.asciidoc%2Fblob%2Fmain%2Fdocs%2FDEV-GUILD.md&project-name=dev-guild&repository-name=dev-guild";
@@ -27,7 +27,7 @@ export function Avatar({ avatar, emoji, color, name, size = "" }) {
   if (avatar) {
     const cls = size === "lg" ? "avatar-lg" : `avatar ${size}`;
     const src = avatar.startsWith("/") ? avatar : `/avatars/${avatar}`;
-    return <img className={cls} alt="" src={src} loading="lazy" />;
+    return <img className={cls} alt="" src={src} loading="lazy" style={color ? { boxShadow: `0 0 0 2px ${color}` } : undefined} />;
   }
   const sz = size === "lg" ? "lg" : size === "sm" ? "sm" : size === "xs" ? "xs" : "md";
   const bg = color || "#5E5CE6";
@@ -93,6 +93,37 @@ export function PhoneFrame({ children }) {
   );
 }
 
+function ContactSpec({ profile }) {
+  const spec = contactSpec(profile);
+  return (
+    <>
+      <details className="spec-block" open>
+        <summary>API</summary>
+        <p><strong>Base</strong> {spec.api.baseUrl}</p>
+        <p><strong>Auth</strong> {spec.api.auth}</p>
+        <pre className="spec-json">{JSON.stringify(spec.api.example, null, 2)}</pre>
+      </details>
+      <details className="spec-block">
+        <summary>Schemas</summary>
+        <p>Request</p>
+        <pre className="spec-json">{JSON.stringify(spec.schemas.request, null, 2)}</pre>
+        <p>Response</p>
+        <pre className="spec-json">{JSON.stringify(spec.schemas.response, null, 2)}</pre>
+      </details>
+      <details className="spec-block">
+        <summary>MCP · {spec.mcp.server}</summary>
+        <p>{spec.mcp.transport}</p>
+        {spec.mcp.tools.map((tool) => (
+          <div key={tool.name}>
+            <p><strong>{tool.name}</strong></p>
+            <pre className="spec-json">{JSON.stringify(tool.inputSchema, null, 2)}</pre>
+          </div>
+        ))}
+      </details>
+    </>
+  );
+}
+
 export function ProfileSheet({ badge, profile, demoMode, groupMemberSet, onClose, onOpenDM, onToggleMember }) {
   if (!profile || !profile.kind) return null;
   return (
@@ -129,33 +160,16 @@ export function ProfileSheet({ badge, profile, demoMode, groupMemberSet, onClose
           <div><h3>Voice</h3><p>{profile.voice}</p></div>
           <div><h3>Quirk</h3><p>{profile.quirk}</p></div>
           <div><h3>Expertise</h3><p>{profile.expertise}</p></div>
-          {profile.kind !== "owner" && (!profile.lifeline || profile.lifeline === lifeline.id) ? (
-            <div className="lifeline">
-              <h3>{lifeline.title}</h3>
-              <p className="lifeline-activation">
-                <strong>Lifeline:</strong> activate with {lifeline.activation.requirement.toLowerCase()} ({lifeline.activation.primaryEnv}
-                {lifeline.activation.alternatives.length ? ", or " + lifeline.activation.alternatives.join(", ") : ""}).
+          {profile.traits || (profile.card && profile.card.traits) ? (
+            <div>
+              <h3>Traits</h3>
+              <p>
+                {(profile.traits || profile.card.traits).join(" · ")}
+                {profile.motif ? ` · motif: ${profile.motif}` : ""}
               </p>
-              <details>
-                <summary>Dev Tools MCP tools</summary>
-                {lifeline.mcp.map((server) => (
-                  <p key={server.server}>
-                    <strong>{server.server}</strong> <code>{server.command}</code>:{" "}
-                    {server.tools.map((t) => t.name + (t.required.length ? "(" + t.required.join(", ") + ")" : "()")).join(", ")}
-                  </p>
-                ))}
-              </details>
-              <details>
-                <summary>Dev Tools API routes</summary>
-                {lifeline.apis.map((api) => (
-                  <p key={api.api}>
-                    <strong>{api.api}</strong>: {api.routes.map((r) => r.route).join(" · ")}
-                  </p>
-                ))}
-                {lifeline.schemaNote ? <p className="lifeline-note">{lifeline.schemaNote}</p> : null}
-              </details>
             </div>
           ) : null}
+          <ContactSpec profile={profile} />
           {profile.join ? (
             <div>
               <h3>How it joins</h3>
