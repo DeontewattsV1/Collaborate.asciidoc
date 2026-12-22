@@ -5,6 +5,8 @@ import { Avatar, DemoSheet, PhoneFrame, ProfileSheet, timeLabel } from "./compon
 import { REACTIONS, roomVibe, starterPrompts } from "../lib/social.js";
 import { redactSecrets } from "../lib/secrets/detector.js";
 import { SecretCard, SecretSheet } from "./secrets";
+import { AccountAuthModal, MultiProviderAuth, providerBadgeLabel } from "./authModal";
+import { IntegrationsApp } from "./integrations";
 import {
   APPS, AppsHome, AuditApp, ClaimsApp, FilesApp, haptic, Icon, Island, ReviewsApp, RuntimeApp, SettingsApp, TasksApp, TerminalApp,
   useAppearance, useWorkflow, WorkflowCard,
@@ -89,6 +91,11 @@ export default function App() {
   const [guestKind, setGuestKind] = useState("person");
   const [guestPersona, setGuestPersona] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [account, setAccount] = useState(null);
+  const [authProviders, setAuthProviders] = useState([]);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authToast, setAuthToast] = useState("");
+  const [showPinForm, setShowPinForm] = useState(false);
 
   const [characters, setCharacters] = useState([]);
   const [threads, setThreads] = useState([]);
@@ -206,6 +213,7 @@ export default function App() {
     if (id === "home") { setSidebarTab("home"); setOpenApp(null); return; }
     if (id === "messages") { setSidebarTab("chats"); setOpenApp(null); return; }
     if (id === "contacts") { setSidebarTab("contacts"); setOpenApp(null); return; }
+    if (id === "integrations") { setSidebarTab("integrations"); setOpenApp(null); return; }
     if (id === "settings") { setSidebarTab("settings"); setOpenApp(null); return; }
     setSidebarTab("apps");
     setOpenApp(id);
@@ -259,6 +267,22 @@ export default function App() {
       const params = new URLSearchParams(window.location.search);
       const inv = params.get("invite") || "";
       if (inv) setInviteParam(inv);
+      const authStatus = params.get("auth");
+      const authErr = params.get("auth_error");
+      const authProv = params.get("provider");
+      if (authStatus === "signed_in" && authProv) {
+        setAuthToast(`Signed in with ${providerBadgeLabel(authProv)}.`);
+        params.delete("auth");
+        params.delete("provider");
+        const cleanUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : "");
+        window.history.replaceState({}, "", cleanUrl);
+      } else if (authErr) {
+        setLoginError(`Sign-in failed (${authErr}). Please try again.`);
+        params.delete("auth_error");
+        params.delete("provider");
+        const cleanUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : "");
+        window.history.replaceState({}, "", cleanUrl);
+      }
     } catch {
       // ignore
     }
@@ -269,6 +293,8 @@ export default function App() {
         setLiveDemo(Boolean(data.liveDemo));
         if (data.rateLimit) setRateInfo(data.rateLimit);
         if (data.role) setRole(data.role);
+        if (data.account !== undefined) setAccount(data.account || null);
+        if (Array.isArray(data.authProviders)) setAuthProviders(data.authProviders);
         if (data.participant && data.participant.name) {
           setOwnerName(data.participant.name);
           setSetupOwner(data.participant.name);
@@ -831,15 +857,37 @@ export default function App() {
     }
     return (
       <PhoneFrame>
-        <main className="login">
-          <form onSubmit={signIn}>
+        <main className="login login-multi">
+          <div className="login-card">
             <img className="avatar-lg" alt="" src="/avatars/claude.webp" />
             <h1>Dev Guild</h1>
-            <p>Enter your 6-digit PIN to open your group chat.</p>
-            <input autoFocus type="password" inputMode="numeric" pattern="[0-9]*" maxLength={6} autoComplete="one-time-code" placeholder="6-digit PIN" value={pass} onChange={(e) => setPass(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-label="PIN" />
-            {loginError ? <div className="err">{loginError}</div> : null}
-            <button type="submit">Open the guild</button>
-          </form>
+            <p>Sign in with GitHub, Apple, Google, Email, Phone, or your Owner PIN.</p>
+            <MultiProviderAuth
+              providers={authProviders}
+              demoMode={demoMode}
+              account={account}
+              onSignedIn={(acct) => {
+                setAccount(acct);
+                setOwnerName(acct.name);
+                setRole("member");
+                setAuthed(true);
+                setSidebarTab("home");
+                setMobileList(true);
+              }}
+            />
+            <div className="mp-divider">
+              <button type="button" className="ios-text-btn" onClick={() => setShowPinForm((v) => !v)}>
+                {showPinForm ? "Hide Owner PIN" : "Owner 6-digit PIN"}
+              </button>
+            </div>
+            {showPinForm ? (
+              <form className="pin-inline-form" onSubmit={signIn}>
+                <input type="password" inputMode="numeric" pattern="[0-9]*" maxLength={6} autoComplete="one-time-code" placeholder="6-digit Owner PIN" value={pass} onChange={(e) => setPass(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-label="PIN" />
+                {loginError ? <div className="err">{loginError}</div> : null}
+                <button type="submit">Open with PIN</button>
+              </form>
+            ) : loginError ? <div className="err">{loginError}</div> : null}
+          </div>
         </main>
       </PhoneFrame>
     );
@@ -882,8 +930,10 @@ export default function App() {
             onOpen={openGuildApp}
             onControl={() => setCcOpen(true)}
             onSwitcher={() => setSwitcherOpen(true)}
-            ownerName={role === "owner" ? effectiveOwnerName : "Guest"}
+            ownerName={account ? account.name : (role === "owner" ? effectiveOwnerName : "Guest")}
             demoMode={demoMode}
+            account={account}
+            onOpenAuth={() => setAuthModalOpen(true)}
           />
           {wf.state ? <GuildIsland island={wf.state.island} activity={wf.state.activity} onOpen={openGuildApp} /> : null}
         </div>
@@ -897,8 +947,12 @@ export default function App() {
                 </button>
               </div>
               {!scrolled && wf.state ? <div className="root-bar-island"><GuildIsland island={wf.state.island} activity={wf.state.activity} onOpen={openGuildApp} /></div> : null}
-              <div className="root-bar-title" aria-hidden={!scrolled} style={!scrolled && wf.state ? { display: "none" } : undefined}>{sidebarTab === "contacts" ? "Contacts" : sidebarTab === "apps" ? appLabel(openApp) : sidebarTab === "settings" ? "Settings" : "Messages"}</div>
+              <div className="root-bar-title" aria-hidden={!scrolled} style={!scrolled && wf.state ? { display: "none" } : undefined}>{sidebarTab === "contacts" ? "Contacts" : sidebarTab === "integrations" ? "Integrations" : sidebarTab === "apps" ? appLabel(openApp) : sidebarTab === "settings" ? "Settings" : "Messages"}</div>
               <div className="root-bar-right">
+                <button type="button" className={`os-account-pill compact${account ? " signed-in" : ""}`} onClick={() => setAuthModalOpen(true)} aria-label={account ? `Account: ${account.name}` : "Sign in"}>
+                  <span className="os-account-dot" aria-hidden="true" />
+                  <span>{account ? providerBadgeLabel(account.provider) : "Sign In"}</span>
+                </button>
                 <button type="button" className="ios-icon-btn cc-btn" onClick={() => setCcOpen(true)} aria-label="Open Control Center">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 8h10M18 8h2M4 16h2M10 16h10" /><circle cx="16" cy="8" r="2" /><circle cx="8" cy="16" r="2" /></svg>
                 </button>
@@ -916,7 +970,7 @@ export default function App() {
               </div>
             </div>
             <div className="root-top">
-              <h1>{sidebarTab === "contacts" ? "Contacts" : sidebarTab === "apps" ? appLabel(openApp) : sidebarTab === "settings" ? "Settings" : "Messages"}</h1>
+              <h1>{sidebarTab === "contacts" ? "Contacts" : sidebarTab === "integrations" ? "Integrations" : sidebarTab === "apps" ? appLabel(openApp) : sidebarTab === "settings" ? "Settings" : "Messages"}</h1>
             </div>
           </header>
 
@@ -975,9 +1029,13 @@ export default function App() {
                 : openApp === "terminal" ? <TerminalApp />
                 : null}
             </div>
+          ) : sidebarTab === "integrations" ? (
+            <div className="list-scroll app-scroll" onScroll={onListScroll}>
+              <IntegrationsApp />
+            </div>
           ) : sidebarTab === "settings" ? (
             <div className="list-scroll app-scroll" onScroll={onListScroll}>
-              <SettingsApp appearance={appearance} setAppearance={setAppearance} onSignOut={demoMode ? null : signOut} role={role} ownerName={effectiveOwnerName} demoMode={demoMode} />
+              <SettingsApp appearance={appearance} setAppearance={setAppearance} onSignOut={demoMode ? null : signOut} role={role} ownerName={effectiveOwnerName} demoMode={demoMode} account={account} onOpenAuth={() => setAuthModalOpen(true)} />
             </div>
           ) : sidebarTab === "contacts" ? (
             <>
@@ -1606,6 +1664,33 @@ export default function App() {
           </article>
         </div>
       ) : null}
+
+      {authToast ? (
+        <div className="mp-toast" role="status">
+          <span>{authToast}</span>
+          <button type="button" className="ios-text-btn" onClick={() => setAuthToast("")}>OK</button>
+        </div>
+      ) : null}
+      <AccountAuthModal
+        open={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        providers={authProviders}
+        demoMode={demoMode}
+        account={account}
+        onSignedIn={(acct) => {
+          setAccount(acct);
+          if (acct && acct.name) setOwnerName(acct.name);
+          setAuthToast(`Signed in with ${providerBadgeLabel(acct.provider)}.`);
+          setAuthModalOpen(false);
+        }}
+        onSignOut={async () => {
+          try { await fetch("/api/logout", { method: "POST" }); } catch { /* ignore */ }
+          setAccount(null);
+          setAuthToast("Signed out.");
+          if (!demoMode) window.location.href = "/";
+          else setAuthModalOpen(false);
+        }}
+      />
     </PhoneFrame>
   );
 }
