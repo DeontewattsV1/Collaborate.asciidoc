@@ -27,6 +27,7 @@ const P = {
   key: "M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.78 7.78 5.5 5.5 0 0 1 7.78-7.78zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4",
   chevron: "M15 18l-6-6 6-6",
   plus: "M12 5v14M5 12h14",
+  integrations: "M8 6h8M6 12h12M10 18h4M5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M15 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M10 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
 };
 
 export function Icon({ name, size = 22 }) {
@@ -38,6 +39,7 @@ export function Icon({ name, size = 22 }) {
 }
 
 export const APPS = [
+  { id: "integrations", label: "Integrations", icon: "integrations", tint: "blue" },
   { id: "claims", label: "Claims", icon: "claims", tint: "orange" },
   { id: "tasks", label: "Tasks", icon: "tasks", tint: "green" },
   { id: "reviews", label: "Reviews", icon: "review", tint: "blue" },

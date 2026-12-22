@@ -14,6 +14,7 @@ export const REPO = { slug: "DeontewattsV1/Collaborate.asciidoc", url: "https://
 export const GUILD_APPS = [
   { id: "messages", label: "Messages" },
   { id: "contacts", label: "Contacts" },
+  { id: "integrations", label: "Integrations" },
   { id: "repositories", label: "Repositories" },
   { id: "terminal", label: "Terminal" },
   { id: "agents", label: "Agents" },
@@ -56,6 +57,7 @@ export function TypeBadge({ who, compact = false }) {
 // Original full-colour glyphs on rounded squares (no third-party artwork).
 const GLYPHS = {
   messages: { bg: ["#5df07a", "#0fb83a"], art: <><path d="M30 14c-10.5 0-19 6.9-19 15.4 0 4.9 2.8 9.2 7.2 12l-1.7 6.3 7.3-3.8c1.9.5 4 .8 6.2.8 10.5 0 19-6.9 19-15.3S40.5 14 30 14z" fill="#fff" /><circle cx="22" cy="29.5" r="2.4" fill="#12b83f" /><circle cx="30" cy="29.5" r="2.4" fill="#12b83f" /><circle cx="38" cy="29.5" r="2.4" fill="#12b83f" /></> },
+  integrations: { bg: ["#38bdf8", "#2563eb"], art: <><circle cx="20" cy="21" r="5" fill="#fff" /><circle cx="40" cy="21" r="5" fill="#fff" /><circle cx="30" cy="40" r="5.5" fill="#fff" /><path d="M24 24l4.5 11.5M36 24l-4.5 11.5M25 21h10" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></> },
   contacts: { bg: ["#c9ccd3", "#8a8f99"], art: <><rect x="14" y="12" width="32" height="36" rx="6" fill="#fff" /><circle cx="30" cy="26" r="6" fill="#8a8f99" /><path d="M19.5 41c1.6-5 5.6-7.6 10.5-7.6s8.9 2.6 10.5 7.6" fill="#8a8f99" /><rect x="10" y="18" width="5" height="3" rx="1.5" fill="#6b707a" /><rect x="10" y="28" width="5" height="3" rx="1.5" fill="#6b707a" /><rect x="10" y="38" width="5" height="3" rx="1.5" fill="#6b707a" /></> },
   repositories: { bg: ["#6e7bff", "#3a2fd0"], art: <><circle cx="21" cy="17" r="4.5" fill="none" stroke="#fff" strokeWidth="3.2" /><circle cx="21" cy="43" r="4.5" fill="none" stroke="#fff" strokeWidth="3.2" /><circle cx="40" cy="25" r="4.5" fill="none" stroke="#fff" strokeWidth="3.2" /><path d="M21 21.5v17M40 29.5c0 7-8 7.5-16.5 11" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" /></> },
   terminal: { bg: ["#3a3a3c", "#0b0b0c"], art: <><path d="M16 22l9 8-9 8" fill="none" stroke="#32d74b" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" /><path d="M29 39h14" stroke="#e5e5ea" strokeWidth="3.6" strokeLinecap="round" /></> },
@@ -131,7 +133,7 @@ export function GuildIsland({ island, activity, onOpen }) {
 }
 
 // ---- Home Screen -------------------------------------------------------------------
-export function HomeScreen({ apps, counts = {}, island, wfState, onOpen, onControl, onSwitcher, ownerName, demoMode }) {
+export function HomeScreen({ apps, counts = {}, island, wfState, onOpen, onControl, onSwitcher, ownerName, demoMode, account, onOpenAuth }) {
   const [q, setQ] = useState("");
   const grid = apps.filter((a) => !DOCK_APPS.includes(a.id));
   const dock = DOCK_APPS.map((id) => apps.find((a) => a.id === id)).filter(Boolean);
@@ -149,6 +151,12 @@ export function HomeScreen({ apps, counts = {}, island, wfState, onOpen, onContr
         <button type="button" className="os-chip-btn" onClick={onSwitcher} aria-label="App switcher">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="12" height="15" rx="3" /><path d="M19 7v11a3 3 0 0 1-3 3H8" /></svg>
         </button>
+        {onOpenAuth ? (
+          <button type="button" className={`os-account-pill${account ? " signed-in" : ""}`} onClick={onOpenAuth} aria-label={account ? `Account: ${account.name}` : "Sign in"}>
+            <span className="os-account-dot" aria-hidden="true" />
+            <span>{account ? account.name : "Sign In"}</span>
+          </button>
+        ) : null}
         <button type="button" className="os-chip-btn" onClick={onControl} aria-label="Open Control Center">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 8h10M18 8h2M4 16h2M10 16h10" /><circle cx="16" cy="8" r="2" /><circle cx="8" cy="16" r="2" /></svg>
         </button>
