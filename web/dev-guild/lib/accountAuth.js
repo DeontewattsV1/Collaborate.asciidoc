@@ -19,6 +19,7 @@ import {
   readOtpRecord,
   replaceOtpChallenge,
   resetOtpStoreForTest,
+  restoreOtpRecord,
 } from "./otpStore.js";
 
 export const ACCOUNT_COOKIE_NAME = "guild_account";
@@ -997,7 +998,9 @@ export async function requestOtpChallenge({ channel, destination, clientKey = "l
     attempts: 0,
   };
   const key = `${channel}:${normalized}`;
+  let previous = null;
   try {
+    previous = await readOtpRecord(key, s);
     await replaceOtpChallenge(key, challenge, s);
   } catch (err) {
     console.error("OTP challenge was not stored", err instanceof Error ? err.message : "unknown error");
@@ -1013,7 +1016,15 @@ export async function requestOtpChallenge({ channel, destination, clientKey = "l
       delivery = sent.delivery;
     } catch (err) {
       console.error("OTP delivery failed", err instanceof Error ? err.message : "unknown error");
-      await consumeOtpRecord(key, nonce, s).catch(() => false);
+      try {
+        if (previous && !previous.consumed && previous.expiresAt > now) {
+          await restoreOtpRecord(key, previous, s);
+        } else {
+          await consumeOtpRecord(key, nonce, s);
+        }
+      } catch (restoreErr) {
+        console.error("OTP challenge was not restored", restoreErr instanceof Error ? restoreErr.message : "unknown error");
+      }
       return { ok: false, status: 502, error: "Could not send verification code." };
     }
     challenge.delivery = delivery;

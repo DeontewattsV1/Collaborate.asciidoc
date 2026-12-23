@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, unlinkSync } from "node:fs";
+import { mkdtempSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -622,6 +622,79 @@ test("concurrent OTP guesses cannot exceed the attempt cap", async () => {
     env,
   });
   assert.equal(locked.ok, false);
+});
+
+test("a failed OTP resend keeps the previously delivered code", async () => {
+  resetOtpStateForTest();
+  const env = sessionEnv({
+    GUILD_ACCOUNT_SECRET: "secret-abc-123",
+    RESEND_API_KEY: "re_test",
+    AUTH_EMAIL_FROM: "auth@example.com",
+  });
+  let sends = 0;
+  let delivered = "";
+  const fetchImpl = async (_url, init) => {
+    sends += 1;
+    if (sends === 1) {
+      const body = JSON.parse(String(init.body));
+      delivered = String(body.text || body.html || "").match(/\d{6}/)?.[0] || "";
+      return new Response("{}", { status: 200 });
+    }
+    return new Response("nope", { status: 500 });
+  };
+  const first = await requestOtpChallenge({
+    channel: "email",
+    destination: "keep@example.com",
+    clientKey: "keep",
+    env,
+    fetchImpl,
+  });
+  assert.equal(first.ok, true);
+  assert.match(delivered, /^\d{6}$/);
+  const failed = await requestOtpChallenge({
+    channel: "email",
+    destination: "keep@example.com",
+    clientKey: "keep",
+    env,
+    now: Date.now() + 31_000,
+    fetchImpl,
+  });
+  assert.equal(failed.ok, false);
+  assert.equal(failed.status, 502);
+  const verified = await verifyOtpChallenge({
+    channel: "email",
+    destination: "keep@example.com",
+    code: delivered,
+    challengeCookie: first.challengeCookie,
+    env,
+    fetchImpl,
+  });
+  assert.equal(verified.ok, true);
+});
+
+test("a failed OTP directory create does not stall the next request", async () => {
+  resetOtpStateForTest();
+  const blocker = join(mkdtempSync(join(tmpdir(), "guild-acct-")), "not-a-dir");
+  writeFileSync(blocker, "blocked");
+  const blocked = await requestOtpChallenge({
+    channel: "email",
+    destination: "stall@example.com",
+    clientKey: "stall",
+    env: sessionEnv({ GUILD_DEMO: "1", GUILD_SESSION_FILE: join(blocker, "s.json") }),
+  });
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.status, 503);
+  const again = await Promise.race([
+    requestOtpChallenge({
+      channel: "email",
+      destination: "stall-again@example.com",
+      clientKey: "stall-2",
+      env: sessionEnv({ GUILD_DEMO: "1", GUILD_SESSION_FILE: join(blocker, "s.json") }),
+    }),
+    new Promise((_, reject) => setTimeout(() => reject(new Error("OTP store stayed blocked")), 1000)),
+  ]);
+  assert.equal(again.ok, false);
+  assert.equal(again.status, 503);
 });
 
 test("the first OTP request creates a missing session directory", async () => {

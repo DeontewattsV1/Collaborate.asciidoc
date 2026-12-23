@@ -57,10 +57,10 @@ async function withFileLock(env, fn) {
   });
   fileChains.set(file, previous.then(() => current, () => current));
   await previous.catch(() => {});
-  mkdirSync(dirname(file), { recursive: true });
   const lock = `${file}.lock`;
   const started = Date.now();
   try {
+    mkdirSync(dirname(file), { recursive: true });
     for (;;) {
       try {
         mkdirSync(lock);
@@ -131,23 +131,17 @@ export function resetOtpStoreForTest() {
   memory.clear();
 }
 
-export async function replaceOtpChallenge(destKey, challenge, env) {
-  const row = {
-    nonce: challenge.nonce,
-    attempts: 0,
-    expiresAt: challenge.expiresAt,
-    consumed: false,
-  };
+async function writeOtpRecord(destKey, row, env) {
   if (usesPostgres(env)) {
     const pool = poolFor(env);
     await ensureTable(pool);
     await pruneExpiredPostgres(pool);
     await pool.query(
       `insert into guild_otp_challenges (dest_key, nonce, attempts, expires_at, consumed)
-       values ($1, $2, 0, $3, false)
+       values ($1, $2, $3, $4, $5)
        on conflict (dest_key) do update
-         set nonce = excluded.nonce, attempts = 0, expires_at = excluded.expires_at, consumed = false`,
-      [destKey, row.nonce, row.expiresAt],
+         set nonce = excluded.nonce, attempts = excluded.attempts, expires_at = excluded.expires_at, consumed = excluded.consumed`,
+      [destKey, row.nonce, row.attempts, row.expiresAt, row.consumed],
     );
     return;
   }
@@ -157,6 +151,25 @@ export async function replaceOtpChallenge(destKey, challenge, env) {
     writeFileState(state, env);
     memory.set(destKey, row);
   });
+}
+
+export async function replaceOtpChallenge(destKey, challenge, env) {
+  await writeOtpRecord(destKey, {
+    nonce: challenge.nonce,
+    attempts: 0,
+    expiresAt: challenge.expiresAt,
+    consumed: false,
+  }, env);
+}
+
+export async function restoreOtpRecord(destKey, record, env) {
+  if (!record || typeof record.nonce !== "string") return;
+  await writeOtpRecord(destKey, {
+    nonce: record.nonce,
+    attempts: Number(record.attempts) || 0,
+    expiresAt: Number(record.expiresAt) || 0,
+    consumed: Boolean(record.consumed),
+  }, env);
 }
 
 export async function readOtpRecord(destKey, env) {
