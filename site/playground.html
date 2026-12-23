@@ -6,10 +6,12 @@
   <!-- Isolated by construction: no network access (connect-src 'none'), no forms, no third-party code. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>Collaborate playground: see the conflict before the merge</title>
-  <meta name="description" content="A synthetic, no-login playground for Collaborate Check: two agents collide, an agent handoff, and a verifiable human review.">
+  <title>Ping-Pong Playground — see the conflict before the merge</title>
+  <meta name="description" content="A synthetic, no-login playground for Collaborate Check on Ping-Pong: two agents collide, an agent handoff, and a verifiable human review.">
   <link rel="canonical" href="https://deontewattsv1.github.io/Collaborate.asciidoc/playground.html">
-  <link rel="icon" type="image/webp" href="avatars/tay.webp">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <style>
     :root { color-scheme: light dark; --bg:#06070b; --panel:rgba(28,28,30,.78); --line:rgba(255,255,255,.12); --text:#fff; --muted:#a1a1a6; --blue:#0a84ff; --blue-fill:#0a62c4; --green:#30d158; --red:#ff453a; --amber:#ffd60a; --bubble:#262629; }
     @media (prefers-color-scheme: light) { :root { --bg:#f2f2f7; --panel:rgba(255,255,255,.86); --line:rgba(0,0,0,.12); --text:#1c1c1e; --muted:#5f5f66; --bubble:#e9e9eb; } }
@@ -67,7 +69,7 @@
 <body>
   <div class="wrap">
     <header>
-      <a href="./">← Collaborate</a>
+      <a href="./">← Ping-Pong</a>
       <h1>See the conflict before the merge.</h1>
       <p class="lede">Three short scenarios show what Collaborate Check reports on a pull request when several AI coding agents work in the same repository. Use Next step to move through each one.</p>
       <div class="banner" role="note"><strong>Synthetic playground.</strong> You don't need an account, nothing is stored, nothing is sent over the network, and no AI model runs. Every agent, person, pull request, and commit here is fictional, and the messages are scripted. Real checks run in GitHub with the open-source checker; see <a href="https://github.com/DeontewattsV1/Collaborate.asciidoc/blob/main/docs/ACTION.md">docs/ACTION.md</a>.</div>
@@ -90,8 +92,8 @@
     </main>
 
     <footer>
-      A path overlap is not necessarily a Git merge conflict. Collaborate reports lease overlaps and review evidence, and it doesn't claim to prevent every integration failure.
-      Collaborate is an independent project by GoodShyt Group Inc. · <a href="https://github.com/DeontewattsV1/Collaborate.asciidoc">Source (Apache-2.0)</a>
+      A path overlap is not necessarily a Git merge conflict. Collaborate Check reports lease overlaps and review evidence, and it doesn't claim to prevent every integration failure.
+      Ping-Pong (<a href="https://ping-pong.pro/">ping-pong.pro</a> — Open ping-pong.pro · Sign-in required) is a product of GoodShyt Group Inc. · <a href="https://github.com/DeontewattsV1/Collaborate.asciidoc">Source (Apache-2.0)</a>
     </footer>
   </div>
 </body>
