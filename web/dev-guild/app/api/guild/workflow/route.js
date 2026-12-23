@@ -36,10 +36,10 @@ function threadFor(auth, raw) {
   return auth.role === "owner" || auth.role === "demo" ? thread : "guild";
 }
 
-async function snapshot(thread, auth, extra = {}) {
+async function snapshot(thread, auth) {
   const messages = isDemoMode() ? [] : await getMessages(thread, 0, undefined, viewerIdFromAuth(auth));
   const state = deriveWorkflow(messages);
-  return { thread, role: auth.role, ...state, island: island(state), activity: activity(state), audit: auditChain(messages, { limit: 100 }), files: filesFrom(messages), ...extra };
+  return { thread, role: auth.role, ...state, island: island(state), activity: activity(state), audit: auditChain(messages, { limit: 100 }), files: filesFrom(messages) };
 }
 
 // GET /api/guild/workflow?thread=guild — claims, tasks, reviews, pause,
@@ -66,13 +66,9 @@ export async function POST(request) {
     const body = await readJsonLimited(request, 8 * 1024);
     const thread = threadFor(auth, body.thread);
     const card = normalizeOp(body);
-    const messages = isDemoMode() ? [] : await getMessages(thread, 0);
-    const before = deriveWorkflow(messages);
-    if (card.idempotencyKey && before.idempotencyKeys.includes(card.idempotencyKey)) {
-      return json(await snapshot(thread, auth, { deduplicated: true }), 200);
-    }
+    const before = deriveWorkflow(isDemoMode() ? [] : await getMessages(thread, 0));
+    assertAllowed(card, { role: auth.role, state: before });
     const actor = viewerIdFromAuth(auth) || "owner";
-    assertAllowed(card, { role: auth.role, state: before, actor, headSeq: before.headSeq });
     const from = auth.role === "owner" ? "owner" : actor;
     await appendLine({
       threadId: thread,

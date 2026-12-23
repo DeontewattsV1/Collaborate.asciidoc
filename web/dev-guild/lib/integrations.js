@@ -2,7 +2,6 @@ import catalogData from "../data/integrations.json" with { type: "json" };
 
 export const INTEGRATIONS_COOKIE_NAME = "guild_integrations";
 export const MAX_CONNECTED_INTEGRATIONS = 100;
-export const VERIFICATION_NOTICE = "Selections are saved as bookmarks only — live provider OAuth and authorization are not verified yet.";
 
 export const INTEGRATION_CATEGORIES = [
   "Code & DevOps",
@@ -120,23 +119,15 @@ export function queryIntegrations({
   const totalPages = Math.max(1, Math.ceil(totalFiltered / pageSize));
   const safePage = Math.min(pageNum, totalPages);
   const start = (safePage - 1) * pageSize;
-  const items = filtered.slice(start, start + pageSize).map((item) => {
-    const saved = connectedSet.has(item.id);
-    return {
-      ...item,
-      connected: saved,
-      verified: false,
-      connectionState: saved ? "saved_unverified" : "not_connected",
-    };
-  });
+  const items = filtered.slice(start, start + pageSize).map((item) => ({
+    ...item,
+    connected: connectedSet.has(item.id),
+  }));
 
   return {
     totalCatalog: catalogData.length,
     mostUsefulCount: catalogData.filter((x) => x.tier === "most-useful").length,
     connectedCount: connectedSet.size,
-    savedCount: connectedSet.size,
-    verifiedCount: 0,
-    verificationNotice: VERIFICATION_NOTICE,
     connectedIds: Array.from(connectedSet),
     filter: mode,
     category: cat || "All",
