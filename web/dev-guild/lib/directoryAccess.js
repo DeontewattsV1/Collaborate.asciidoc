@@ -17,9 +17,37 @@
 // (Azure OpenAI, Vertex AI, Amazon Bedrock) are deliberately absent: a wrong
 // base URL is worse than an honest "persona or invite".
 import directoryEntries from "../data/contacts.json" with { type: "json" };
+import { GUILD_HOUSES } from "./cast.js";
 
 export const JOIN_MODES = ["persona", "custom-agent", "invite"];
 export const JOIN_DOCS = "docs/GUILD-DIRECTORY.md";
+
+// Each directory section is one guild house (docs/BRAND.md). Companions, the
+// 18th house, holds the built-in cast in cast.js and no directory section.
+export const SECTION_HOUSES = {
+  "AI coding agents": "Codewrights",
+  "AI APIs & model providers": "Model Mages",
+  "Web search/scraping/research APIs": "Seekers",
+  "Agent infra & browser automation": "Portal Engineers",
+  "Agent frameworks": "Orchestrators",
+  "Memory & knowledge infra": "Archivists",
+  "GitHub/code review/DevSecOps": "Sentinels",
+  "Cloud hosting": "Skywrights",
+  "Databases/storage/backend": "Data Keepers",
+  "API dev & testing": "Contract Artisans",
+  "AI observability": "Watchers",
+  "Workflow automation/CI": "Clockwork Guild",
+  "Auth & secrets": "Keykeepers",
+  "Communications APIs": "Heralds",
+  "Blockchain/Web3 APIs": "Chain Cartographers",
+  "Scientific research & data APIs": "Scholars",
+  "AI media & document APIs": "Media Artisans",
+};
+
+export function houseFor(section) {
+  const house = SECTION_HOUSES[section];
+  return GUILD_HOUSES.includes(house) ? house : "";
+}
 
 export const INVITE_ENDPOINTS = {
   join: "/api/guild/invite/join",
@@ -107,7 +135,7 @@ export function directoryIndex() {
   for (const entry of directoryEntries) {
     const join = joinFor(entry);
     if (!bySection.has(entry.section)) {
-      const bucket = { section: entry.section, count: 0, contacts: [] };
+      const bucket = { section: entry.section, house: houseFor(entry.section), count: 0, contacts: [] };
       bySection.set(entry.section, bucket);
       sections.push(bucket);
     }
@@ -117,6 +145,7 @@ export function directoryIndex() {
       id: entry.id,
       name: entry.name,
       section: entry.section,
+      house: houseFor(entry.section),
       persona: entry.persona,
       mode: join.mode,
       envKey: join.envKey,
@@ -216,6 +245,8 @@ export function renderDirectoryMarkdown() {
   for (const section of index.sections) {
     lines.push(`### ${section.section} (${section.count})`);
     lines.push("");
+    lines.push(`House: **${section.house}**`);
+    lines.push("");
     lines.push("| Contact | id | Join | Configuration |");
     lines.push("|---|---|---|---|");
     for (const contact of section.contacts) {
@@ -226,7 +257,7 @@ export function renderDirectoryMarkdown() {
 
   lines.push("## Adding another contact");
   lines.push("");
-  lines.push("Append the entry to `web/dev-guild/data/contacts.json`, then run:");
+  lines.push("Append the entry to `web/dev-guild/data/contacts.json`. A new section also needs its guild house in `SECTION_HOUSES` in `web/dev-guild/lib/directoryAccess.js`. Then run:");
   lines.push("");
   lines.push("```sh");
   lines.push("node scripts/generate-guild-directory.mjs");

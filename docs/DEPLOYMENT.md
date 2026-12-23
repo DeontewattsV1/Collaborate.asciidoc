@@ -1,9 +1,17 @@
 # Current deployment
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 This is the hosted setup as of 27 November 2026 (updated after the
 audit fixes: Supabase Postgres and the secret vault are live). It is the source of truth
 for where Collaborate runs today. Optional and unused platforms are listed
 at the end so older docs are not mistaken for the live path.
+
+On 29 November 2026, owner passphrase login and invite-join started linking a
+hashed identity and `guild` room membership when `GUILD_STORE=postgres` (a
+no-op otherwise). That does not change this topology. The verification
+register for durable rooms, storage, scanning, and remaining gaps is
+[`INFRA-MILESTONE.md`](INFRA-MILESTONE.md).
 
 The Fly image, `fly.toml`, `Dockerfile.fly`, and `fly/` helper files are
 on `main`. This page describes that setup; it does not duplicate those files.
@@ -88,8 +96,13 @@ still running. Do not present it as the live app.
   Optional Groq, OpenRouter `:free`, Hugging Face, and Ollama keys are
   documented in [`.env.example`](../web/dev-guild/.env.example). Bring-your-own-key
   (BYOK) for members is planned, not shipped.
-- **Auth:** a shared owner passphrase (`GUILD_OWNER_TOKEN`) and owner-signed
-  invite codes. Owner sessions expire after 14 days and invite sessions after
+- **Auth:** the owner signs in with a six-digit PIN. Only a salted scrypt hash
+  (`GUILD_PIN_HASH`, peppered with `GUILD_OWNER_TOKEN`) is stored; five wrong
+  tries lock a client out and the lock doubles with every further miss (a
+  global limit also stops address rotation). Guests join with owner-signed
+  invite codes. There is no email/password, passphrase or GitHub sign-in;
+  `GUILD_OWNER_TOKEN` is the server-side key that seals sessions and signs invite
+  codes (scripts may still send it as a bearer token). Owner sessions expire after 14 days and invite sessions after
   30 days on the server; logout revokes the session, `POST /api/logout
   {"everywhere": true}` revokes all of them, and changing
   `GUILD_SESSION_EPOCH` revokes all sessions and rotates the invite code.
@@ -151,7 +164,8 @@ Set on the Fly app; never commit values. The browser never receives them.
 
 | Name | Purpose |
 |---|---|
-| `GUILD_OWNER_TOKEN` | Owner passphrase and invite signing |
+| `GUILD_OWNER_TOKEN` | Server-side key that seals sessions and signs invite codes. Required; nobody types it |
+| `GUILD_PIN_HASH` | Owner PIN as `scrypt1:<salt>:<hash>`; create with `scripts/hash-pin.mjs`. Nobody can sign in until it is set. Changing `GUILD_OWNER_TOKEN` needs a fresh hash |
 | `GUILD_SESSION_EPOCH` | Optional; change it to revoke every session and rotate the invite code (default `1`) |
 | `AGENTTERM_READ_TOKEN` | Required to read the agent terminal (`/terminal`, `/api/state`, …) |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Free Gemini key (also accepted as `GEMINI_API_KEY` on the host) |
@@ -175,12 +189,13 @@ These are optional, legacy, or planned. They are not how the live app runs.
 | Vercel Hobby (`dev-guild-demo.vercel.app`) | Former public demo path; not the current host |
 | Cloudflare Pages / Cloudflare Tunnel | Not deployed. R2 is the only Cloudflare service in use |
 | Dokploy, Coolify | Not installed |
-| Keycloak / OIDC | Planned; auth is still the owner token and invite codes |
+| Keycloak / OIDC | Planned; auth is the owner token, optional GitHub sign-in, and invite codes |
 | Valkey | Not in use |
 | ClamAV / clamd | Required for uploads; not hosted yet |
 | Uptime Kuma | Not in use |
 | Native iOS app | Reference source only, not compiled. Scope is the Liquid Glass-style chat UI in `native/ios`. The free mobile path is the PWA (Add to Home Screen) |
 | Hosted Postgres | **In use:** free Supabase project (not Fly managed Postgres) |
+| Amazon S3 / `infra/private-bucket.yaml` | Optional reference CloudFormation only; **not deployed**. Live attachments use private R2. Do not provision a stack from this repository |
 
 GitHub Codespaces (with a $0 spending limit) remains a valid optional
 sandbox for iPhone or SSH work. See [`IPHONE-SANDBOX.md`](IPHONE-SANDBOX.md).

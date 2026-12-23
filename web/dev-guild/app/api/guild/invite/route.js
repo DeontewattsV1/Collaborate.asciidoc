@@ -11,7 +11,7 @@ export async function GET(request) {
     return NextResponse.json({ error: "Invites are disabled in public demo mode." }, { status: 401 });
   }
   const token = getOwnerToken();
-  if (!token) return NextResponse.json({ error: "Access passphrase unset." }, { status: 503 });
+  if (!token) return NextResponse.json({ error: "Session key unset." }, { status: 503 });
   const jar = await cookies();
   if (!isOwnerCookie(jar.get("guild_session")?.value || "", token)) {
     return NextResponse.json({ error: "Owner sign-in required." }, { status: 401 });

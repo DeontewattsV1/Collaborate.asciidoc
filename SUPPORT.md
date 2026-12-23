@@ -1,5 +1,7 @@
 # Support
 
+<p align="center"><img src="assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 Need help running `Collaborate.asciidoc`, setting up a sandbox, or connecting an AI agent? Start with the documentation below before opening an issue.
 
 ## Documentation index

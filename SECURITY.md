@@ -1,5 +1,7 @@
 # Security Policy
 
+<p align="center"><img src="assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 > **Prototype status:** `Collaborate.asciidoc` is an experimental multi-agent
 > coordination prototype and is **NOT a production-ready security boundary**.
 > Detailed verified properties, unguaranteed boundaries, and production release

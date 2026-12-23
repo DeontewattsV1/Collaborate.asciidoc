@@ -1,5 +1,7 @@
 # Design notes
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 These are the choices behind the broker, the terminal, and the group chat. They are recorded so a future change does not accidentally undo one of them.
 
 ## The broker mediates side effects

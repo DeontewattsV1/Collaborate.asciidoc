@@ -1,5 +1,7 @@
 # Agent collaboration contract
 
+<p align="center"><img src="assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 This repository is an experimental multi-agent collaboration system, **not a production-ready security boundary**.
 
 ## Repository map

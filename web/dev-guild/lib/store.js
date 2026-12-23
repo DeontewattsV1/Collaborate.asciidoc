@@ -1,12 +1,14 @@
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { getGroupName, getOwnerName } from "./auth.js";
 import { BUILTIN_CAST, statusFor, systemPromptFor } from "./cast.js";
+import { contactDetailsFor } from "./contactDetails.js";
 import { DEMO_AGENT_IDS, isDemoMode } from "./demo.js";
 import { directoryCharacters } from "./directory.js";
 import { isReaction, summarizeReactions, viewerIdFromAuth } from "./social.js";
 import { StoreConflictError } from "./roomStore/errors.js";
 import { postgresStore } from "./roomStore/postgresStore.js";
 import { redactSecrets } from "./secrets/detector.js";
+import { DEMO_GREETING, DEMO_GROUP_TITLE, PRODUCT_NAME } from "./brand.js";
 
 const STATE_PATH = "/tmp/dev-guild-state.json";
 
@@ -206,7 +208,7 @@ export async function vmFetch(token, method, path, body, env) {
       }
     }
     if (!res.ok) {
-      const err = new Error(data.error || "The guild bridge refused the request.");
+      const err = new Error(data.error || `The ${PRODUCT_NAME} bridge refused the request.`);
       err.status = res.status;
       throw err;
     }
@@ -299,7 +301,7 @@ function mergePrefs(serverPrefs, cookiePrefs, env) {
   }
   return {
     version: Math.max(cpVer, spVer),
-    title: String(primary.title || secondary.title || getGroupName(env)).trim().slice(0, 60) || "Dev Guild",
+    title: String(primary.title || secondary.title || getGroupName(env)).trim().slice(0, 60) || PRODUCT_NAME,
     ownerName: String(primary.ownerName || secondary.ownerName || getOwnerName(env)).trim().slice(0, 40) || "Owner",
     setupDone: Boolean(primary.setupDone || (!useCookie && secondary.setupDone)),
     added,
@@ -316,20 +318,23 @@ export async function mergeGroupPrefs(cookiePrefs, env) {
 export async function buildCatalog({ env, customAgents, vmCharacters, includeSecrets = false, includeDirectory = false, groupTitle = "" }) {
   const sourceEnv = env || process.env;
   if (isDemoMode(sourceEnv)) {
-    const demoSet = new Set(DEMO_AGENT_IDS);
-    const demoRaw = BUILTIN_CAST.filter((c) => demoSet.has(c.id));
-    const room = groupTitle || getGroupName(sourceEnv) || "Dev Guild Demo";
+    const dirEntries = includeDirectory ? directoryCharacters(sourceEnv) : [];
+    const demoRaw = [...BUILTIN_CAST, ...dirEntries];
+    const room = groupTitle || getGroupName(sourceEnv) || DEMO_GROUP_TITLE;
+    const speakers = demoRaw.filter((c) => DEMO_AGENT_IDS.includes(c.id));
     return demoRaw.map((c) => {
+      const speaking = DEMO_AGENT_IDS.includes(c.id);
       const st = statusFor(c, sourceEnv);
       return {
         ...c,
-        online: st.online,
-        statusLabel: st.online ? "active" : st.statusLabel,
-        note: st.note,
-        needsKey: false,
-        envVar: "",
+        details: c.details || contactDetailsFor(c),
+        online: speaking ? st.online : Boolean(st.online),
+        statusLabel: speaking ? (st.online ? "active" : st.statusLabel) : (st.online ? "active" : st.statusLabel),
+        note: speaking ? st.note : (c.note || st.note || "Listed in the public demo roster"),
+        needsKey: speaking ? false : Boolean(st.needsKey),
+        envVar: speaking ? "" : (st.envVar || ""),
         hasKey: false,
-        system: `${systemPromptFor(c, demoRaw, room)}
+        system: `${systemPromptFor(c, speakers, room)}
 Keep replies brief (1-3 short sentences) in this public demo.`,
       };
     });
@@ -345,6 +350,7 @@ Keep replies brief (1-3 short sentences) in this public demo.`,
     if (c.kind === "directory") {
       return {
         ...c,
+        details: c.details || contactDetailsFor(c),
         system: systemPromptFor(c, basePeers, room),
       };
     }
@@ -355,6 +361,7 @@ Keep replies brief (1-3 short sentences) in this public demo.`,
     const statusLabel = online ? "active" : st.statusLabel;
     const entry = {
       ...c,
+      details: c.details || contactDetailsFor(c),
       online,
       statusLabel,
       note,
@@ -464,8 +471,8 @@ async function lastMessagesByThread(state, env) {
 export async function listThreads({ catalog, cookiePrefs, vmThreads, env }) {
   const sourceEnv = env || process.env;
   if (isDemoMode(sourceEnv)) {
-    const demoMembers = ["owner", ...(catalog || []).map((c) => c.id)];
-    const title = String((sourceEnv.GUILD_GROUP_NAME || "")).trim().slice(0, 60) || "Dev Guild Demo";
+    const demoMembers = ["owner", ...DEMO_AGENT_IDS.filter((id) => (catalog || []).some((c) => c.id === id))];
+    const title = String((sourceEnv.GUILD_GROUP_NAME || "")).trim().slice(0, 60) || DEMO_GROUP_TITLE;
     return [{
       id: "guild",
       title,
@@ -473,7 +480,7 @@ export async function listThreads({ catalog, cookiePrefs, vmThreads, env }) {
       setupDone: true,
       members: demoMembers,
       group: true,
-      last: "Public live demo — say hi to the guild!",
+      last: DEMO_GREETING,
       last_at: "",
     }];
   }
@@ -547,7 +554,7 @@ export async function openDMThread(characterId, catalog, env) {
   return thread;
 }
 
-export async function appendLine({ threadId, from, text, kind = "message", reasoning = "", tool = "", task = "", assignee = "", card_status = "", files = [], catalog = [], senderName = "", secret = null, env }) {
+export async function appendLine({ threadId, from, text, kind = "message", reasoning = "", tool = "", task = "", assignee = "", card_status = "", files = [], catalog = [], senderName = "", secret = null, card = null, replyTo = null, refs = null, env }) {
   // Defense in depth: no raw credential is ever written to a transcript, even
   // one an agent echoes back. Routes redact before this point too.
   text = redactSecrets(String(text || "")).text;
@@ -588,6 +595,9 @@ export async function appendLine({ threadId, from, text, kind = "message", reaso
     card_status: card_status || undefined,
     files: files && files.length ? files : undefined,
     secret: secret || undefined,
+    card: card || undefined,
+    replyTo: cleanReplyTo(replyTo),
+    refs: cleanRefs(refs),
   };
   if (durable) {
     const { seq: _seq, id: _id, thread: _thread, from: _from, kind: _kind, ...body } = msg;
@@ -608,6 +618,33 @@ export async function appendLine({ threadId, from, text, kind = "message", reaso
     saveState(state);
   }
   return msg;
+}
+
+// cleanReplyTo keeps only a short, redacted quote of the message replied to.
+export function cleanReplyTo(input) {
+  if (!input || typeof input !== "object") return undefined;
+  const id = String(input.id || "");
+  if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) return undefined;
+  const name = String(input.name || "").replace(/\s+/g, " ").trim().slice(0, 60);
+  const text = redactSecrets(String(input.text || "")).text.replace(/\s+/g, " ").trim().slice(0, 140);
+  return { id, name, text };
+}
+
+// cleanRefs keeps up to three repository references (task, claim, review,
+// diff, evidence, audit) attached to a message. They point at workflow state;
+// they carry no file contents.
+const REF_TYPES = new Set(["task", "claim", "review", "diff", "evidence", "audit"]);
+export function cleanRefs(input) {
+  if (!Array.isArray(input)) return undefined;
+  const out = [];
+  for (const r of input.slice(0, 3)) {
+    if (!r || typeof r !== "object" || !REF_TYPES.has(r.type)) continue;
+    const id = String(r.id || "");
+    if (!/^[A-Za-z0-9_.:-]{1,80}$/.test(id)) continue;
+    const clip = (v, n) => redactSecrets(String(v || "")).text.replace(/\s+/g, " ").trim().slice(0, n);
+    out.push({ type: r.type, id, title: clip(r.title, 120), detail: clip(r.detail, 80) });
+  }
+  return out.length ? out : undefined;
 }
 
 // addReaction toggles one emoji for one actor. Reaction state is keyed by

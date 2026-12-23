@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <radialGradient id="bg-resend" cx="50%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#F472B6" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#17162E"/>
+      <stop offset="100%" stop-color="#090A16"/>
+    </radialGradient>
+    <linearGradient id="rim-resend" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#44adf4"/>
+      <stop offset="100%" stop-color="#F472B6"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" rx="36" fill="url(#bg-resend)"/>
+  <path d="M22 142 V66 A58 58 0 0 1 138 66 V142" fill="none" stroke="url(#rim-resend)" stroke-width="2" opacity="0.32"/>
+  <circle cx="28" cy="34" r="6" fill="#FBBF24" opacity="0.55"/>
+  <circle cx="132" cy="34" r="6" fill="#FBBF24" opacity="0.55"/>
+  <circle cx="122" cy="24" r="2.2" fill="#E0F2FE" opacity="0.75"/>
+  <circle cx="38" cy="22" r="2" fill="#FDE68A" opacity="0.7"/>
+  <path d="M44 152 Q80 118 116 152 Z" fill="#1E1B4B" stroke="#44adf4" stroke-width="2" opacity="0.92"/>
+  
+        <path d="M47 64 L44 33 L72 52 Z" fill="#F472B6" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M113 64 L116 33 L88 52 Z" fill="#F472B6" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="80" cy="84" r="37" fill="#F472B6" stroke="#0F172A" stroke-width="2.5"/>
+        <ellipse cx="80" cy="97" rx="18" ry="12" fill="#F8FAFC" opacity="0.85"/>
+        <g stroke="#E2E8F0" stroke-width="1.8" opacity="0.75"><line x1="36" y1="88" x2="54" y2="90"/><line x1="36" y1="96" x2="54" y2="95"/><line x1="124" y1="88" x2="106" y2="90"/><line x1="124" y1="96" x2="106" y2="95"/></g>
+        
+  <circle cx="66" cy="79" r="6.5" fill="#0F172A"/><circle cx="94" cy="79" r="6.5" fill="#0F172A"/><circle cx="68" cy="76.5" r="2.2" fill="#FFFFFF"/><circle cx="96" cy="76.5" r="2.2" fill="#FFFFFF"/>
+  <path d="M72 95 Q80 102 88 95" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"/>
+  <g transform="translate(0,-19)"><circle cx="64" cy="73" r="11" fill="#1E293B" stroke="#F59E0B" stroke-width="3.2"/><circle cx="96" cy="73" r="11" fill="#1E293B" stroke="#F59E0B" stroke-width="3.2"/><circle cx="64" cy="73" r="6" fill="#38BDF8" opacity="0.75"/><circle cx="96" cy="73" r="6" fill="#38BDF8" opacity="0.75"/><line x1="75" y1="73" x2="85" y2="73" stroke="#F59E0B" stroke-width="3"/></g>
+  <g transform="translate(114,114)">
+    <circle cx="18" cy="18" r="17" fill="#0F172A" stroke="url(#rim-resend)" stroke-width="2.4"/>
+    <text x="18" y="23" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#F8FAFC">✉</text>
+  </g>
+  <text x="20" y="144" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700" fill="#E2E8F0" opacity="0.78">R</text>
+</svg>

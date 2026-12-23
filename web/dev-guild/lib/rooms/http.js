@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import pg from "pg";
+import { pgPoolOptions } from "../pgOptions.js";
 import { durableStoreBlockedReason } from "../demo.js";
 import { RoomApiError, unavailable } from "./errors.js";
 
@@ -14,7 +15,7 @@ export function roomDb(env = process.env) {
   const connectionString = String(env.DATABASE_URL || "").trim();
   if (!connectionString) throw unavailable("durable rooms need DATABASE_URL");
   if (!globalThis.__guildRoomPool) {
-    globalThis.__guildRoomPool = new pg.Pool({ connectionString, max: 4, idleTimeoutMillis: 10_000 });
+    globalThis.__guildRoomPool = new pg.Pool(pgPoolOptions(connectionString, { max: 4, idleTimeoutMillis: 10_000 }));
   }
   return globalThis.__guildRoomPool;
 }

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "rewrites": [
+    {
+      "source": "/terminal",
+      "destination": "https://collaborate-asciidoc.fly.dev/terminal"
+    },
+    {
+      "source": "/terminal/:path*",
+      "destination": "https://collaborate-asciidoc.fly.dev/terminal/:path*"
+    },
+    {
+      "source": "/api/info",
+      "destination": "https://collaborate-asciidoc.fly.dev/api/info"
+    },
+    {
+      "source": "/api/state",
+      "destination": "https://collaborate-asciidoc.fly.dev/api/state"
+    },
+    {
+      "source": "/api/log",
+      "destination": "https://collaborate-asciidoc.fly.dev/api/log"
+    },
+    {
+      "source": "/api/verify",
+      "destination": "https://collaborate-asciidoc.fly.dev/api/verify"
+    },
+    {
+      "source": "/api/stream",
+      "destination": "https://collaborate-asciidoc.fly.dev/api/stream"
+    },
+    {
+      "source": "/api/clock-in",
+      "destination": "https://collaborate-asciidoc.fly.dev/api/clock-in"
+    },
+    {
+      "source": "/api/entries",
+      "destination": "https://collaborate-asciidoc.fly.dev/api/entries"
+    }
+  ]
+}

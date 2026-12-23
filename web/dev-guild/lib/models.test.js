@@ -200,7 +200,7 @@ test("demo stream has a summary, a tool, and a card", () => {
   assert.ok(names.includes("tool") && names.includes("card"));
   assert.equal(JSON.stringify(events).includes("reasoningText"), false);
 });
-import { BUILTIN_AGENTS, BUILTIN_CAST, BUILTIN_TOOLS, FREE_PRESETS, statusFor } from "./cast.js";
+import { BUILTIN_AGENTS, BUILTIN_CAST, BUILTIN_TOOLS, FREE_PRESETS, GUILD_HOUSES, statusFor } from "./cast.js";
 import { planSpeakers } from "./models.js";
 import {
   checkGuildAuth,
@@ -224,23 +224,27 @@ test("built-in cast includes all 11 agents, 43 tool mascots, and 8 free presets 
   assert.equal(JSON.stringify(catalog).includes("Deonte"), false);
 });
 
-test("every guild agent carries a complete, unique guild card (docs/BRAND.md)", async () => {
+test("every guild agent and tool mascot carries a complete, unique guild card (docs/BRAND.md)", async () => {
   resetStoreForTest();
+  assert.equal(GUILD_HOUSES.length, 18);
   const titles = new Set();
-  for (const agent of BUILTIN_AGENTS) {
-    const card = agent.card;
-    assert.ok(card, `${agent.id} has no guild card`);
-    assert.equal(card.house, "Companions", `${agent.id} house`);
-    assert.match(card.title, /^The [A-Z]/, `${agent.id} title must read "The ..."`);
+  for (const member of [...BUILTIN_AGENTS, ...BUILTIN_TOOLS]) {
+    const card = member.card;
+    assert.ok(card, `${member.id} has no guild card`);
+    assert.ok(GUILD_HOUSES.includes(card.house), `${member.id} has unknown house ${card.house}`);
+    if (member.kind === "agent") assert.equal(card.house, "Companions", `${member.id} house`);
+    assert.match(card.title, /^The [A-Z]/, `${member.id} title must read "The ..."`);
     for (const field of ["creature", "item"]) {
-      assert.ok(typeof card[field] === "string" && card[field].trim(), `${agent.id} card.${field}`);
+      assert.ok(typeof card[field] === "string" && card[field].trim(), `${member.id} card.${field}`);
     }
-    assert.equal(card.traits.length, 2, `${agent.id} needs exactly two traits`);
-    assert.ok(!titles.has(card.title), `${agent.id} reuses title ${card.title}`);
+    assert.equal(card.traits.length, 2, `${member.id} needs exactly two traits`);
+    assert.ok(!titles.has(card.title), `${member.id} reuses title ${card.title}`);
     titles.add(card.title);
   }
+  assert.equal(titles.size, 54);
   const catalog = await buildCatalog({ env: { GOOGLE_GENERATIVE_AI_API_KEY: "k" } });
   assert.deepEqual(catalog.find((c) => c.id === "claude").card, BUILTIN_AGENTS[0].card);
+  assert.deepEqual(catalog.find((c) => c.id === "docker").card.house, "Skywrights");
 });
 
 test("first-run deploy starts empty and supports custom group name and picked members", async () => {
@@ -249,7 +253,7 @@ test("first-run deploy starts empty and supports custom group name and picked me
   const initial = (await listThreads({ catalog, env: {} })).find((t) => t.id === "guild");
   assert.ok(initial && initial.group);
   assert.equal(initial.setupDone, false);
-  assert.equal(initial.title, "Dev Guild");
+  assert.equal(initial.title, "Ping-Pong");
   assert.equal(initial.ownerName, "Owner");
   assert.deepEqual(initial.members, ["owner"]);
   assert.equal((await getMessages("guild", 0)).length, 0);
@@ -401,10 +405,18 @@ test("directoryCharacters provides ~500 contacts across 17 sections with webp co
   assert.ok(full.length >= 500, `expected >= 500 total catalog contacts, got ${full.length}`);
 });
 
-test("GUILD_DEMO=1 restricts catalog, forces gemini-3.5-flash-lite, and never persists messages", async () => {
+test("GUILD_DEMO=1 lists the full roster, forces gemini-3.5-flash-lite, and never persists messages", async () => {
   const demoEnv = { GUILD_DEMO: "1", GOOGLE_GENERATIVE_AI_API_KEY: "demo-key" };
   const demoCatalog = await buildCatalog({ env: demoEnv, includeDirectory: true });
-  assert.deepEqual(demoCatalog.map((c) => c.id).sort(), [...DEMO_AGENT_IDS].sort());
+  const ids = new Set(demoCatalog.map((c) => c.id));
+  for (const id of DEMO_AGENT_IDS) assert.equal(ids.has(id), true, `demo roster missing ${id}`);
+  assert.ok(demoCatalog.length >= 500, `expected full demo roster, got ${demoCatalog.length}`);
+  assert.ok(demoCatalog.some((c) => c.kind === "preset"));
+  assert.ok(demoCatalog.some((c) => c.kind === "tool"));
+  assert.ok(demoCatalog.some((c) => c.kind === "directory"));
+  assert.ok(demoCatalog.every((c) => c.details && c.details.api && c.details.schemas && c.details.mcp));
+  const avatars = demoCatalog.map((c) => c.avatar);
+  assert.equal(new Set(avatars).size, avatars.length, "demo roster reused an avatar");
 
   const attempts = attemptsFor(demoEnv, "claude");
   assert.deepEqual(attempts, [{ provider: "google", modelId: FLASH_LITE }]);
@@ -432,4 +444,16 @@ test("demo rate limits enforce 10 user msgs/hr and autonomous IP/daily budgets",
     assert.equal(checkDemoAutoLimit(autoIp, { now: 2000000 + i * 100 }).allowed, true);
   }
   assert.equal(checkDemoAutoLimit(autoIp, { now: 2004000 }).allowed, false);
+});
+
+test("cleanReplyTo and cleanRefs keep short, typed, redacted references only", async () => {
+  const { cleanReplyTo, cleanRefs } = await import("./store.js");
+  assert.equal(cleanReplyTo(null), undefined);
+  assert.equal(cleanReplyTo({ id: "bad id!" }), undefined);
+  const r = cleanReplyTo({ id: "m_1_abc", name: "Claude", text: "x".repeat(400) });
+  assert.equal(r.id, "m_1_abc");
+  assert.equal(r.text.length, 140);
+  assert.equal(cleanRefs("nope"), undefined);
+  const refs = cleanRefs([{ type: "task", id: "t1", title: "Fix", detail: "@codex" }, { type: "exec", id: "x" }, { type: "audit", id: "bad id" }]);
+  assert.deepEqual(refs, [{ type: "task", id: "t1", title: "Fix", detail: "@codex" }]);
 });
