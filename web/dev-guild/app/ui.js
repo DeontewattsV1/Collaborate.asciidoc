@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Avatar, DemoSheet, PhoneFrame, ProfileSheet, timeLabel } from "./components";
+import { Avatar, BrandMark, DemoSheet, PhoneFrame, ProfileSheet, timeLabel } from "./components";
 import { REACTIONS, roomVibe, starterPrompts } from "../lib/social.js";
 import { redactSecrets } from "../lib/secrets/detector.js";
 import { SecretCard, SecretSheet } from "./secrets";
 import { AccountAuthModal, MultiProviderAuth, providerBadgeLabel } from "./authModal";
 import { IntegrationsApp } from "./integrations";
+import { PRODUCT_DOMAIN, PRODUCT_NAME, TAGLINE } from "../lib/brand.js";
 import {
   APPS, AppsHome, AuditApp, ClaimsApp, FilesApp, haptic, Icon, Island, ReviewsApp, RuntimeApp, SettingsApp, TasksApp, TerminalApp,
   useAppearance, useWorkflow, WorkflowCard,
@@ -18,9 +19,9 @@ import {
 const STARTER_IDS = ["claude", "grok", "gemini", "codex", "tay"];
 const DEMO_CAST_IDS = ["claude", "grok", "chatgpt", "gemini", "tay"];
 const DEMO_TOPICS = [
-  "keeping multi-agent PRs conflict-free with Collaborate-Claim paths",
-  "why agentterm writes a SHA-256 hash-chained log for every guild message",
-  "routing Dev Guild replies through free Gemini models with zero credit card",
+  "keeping Ping-Pong agent PRs conflict-free with Collaborate-Claim paths",
+  "why agentterm writes a SHA-256 hash-chained log for every message",
+  "routing Dev Guild character replies through free Gemini models with zero credit card",
   "making an open-source multi-agent group chat feel like native iOS Messages",
   "keeping diffs narrow so go-verify and scripts/check.sh stay green",
 ];
@@ -32,7 +33,7 @@ async function api(path, options) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const error = new Error(data.error || "The guild didn't answer.");
+    const error = new Error(data.error || `${PRODUCT_NAME} didn't answer.`);
     error.status = res.status;
     error.data = data;
     throw error;
@@ -137,7 +138,7 @@ export default function App() {
   const [inviteInfo, setInviteInfo] = useState(null);
   const [copied, setCopied] = useState("");
 
-  const [setupTitle, setSetupTitle] = useState("Dev Guild");
+  const [setupTitle, setSetupTitle] = useState(PRODUCT_NAME);
   const [setupOwner, setSetupOwner] = useState("");
   const [setupMembers, setSetupMembers] = useState([]);
   const [setupFilter, setSetupFilter] = useState("");
@@ -527,7 +528,7 @@ export default function App() {
       });
       if (!res.ok || !res.body) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || "The guild didn't answer.");
+        throw new Error(err.error || `${PRODUCT_NAME} didn't answer.`);
       }
       const hdrRemaining = res.headers.get("X-RateLimit-Remaining");
       const hdrLimit = res.headers.get("X-RateLimit-Limit");
@@ -613,7 +614,7 @@ export default function App() {
       await api("/api/guild/v1/group", {
         method: "POST",
         body: JSON.stringify({
-          title: setupTitle.trim() || "Dev Guild",
+          title: setupTitle.trim() || PRODUCT_NAME,
           ownerName: setupOwner.trim() || "Owner",
           members: startEmpty ? [] : setupMembers,
           setupDone: true,
@@ -640,7 +641,7 @@ export default function App() {
     try {
       await api("/api/guild/v1/group", {
         method: "POST",
-        body: JSON.stringify({ title: setupTitle.trim() || "Dev Guild", ownerName: setupOwner.trim() || "Owner", setupDone: true }),
+        body: JSON.stringify({ title: setupTitle.trim() || PRODUCT_NAME, ownerName: setupOwner.trim() || "Owner", setupDone: true }),
       });
       await loadRoster();
       setSettingsMsg("Group settings saved.");
@@ -859,9 +860,9 @@ export default function App() {
       <PhoneFrame>
         <main className="login login-multi">
           <div className="login-card">
-            <img className="avatar-lg" alt="" src="/avatars/claude.webp" />
-            <h1>Dev Guild</h1>
-            <p>Sign in with GitHub, Apple, Google, Email, Phone, or your Owner PIN.</p>
+            <img className="avatar-lg" alt={`${PRODUCT_NAME} mark`} src="/favicon.svg" style={{ borderRadius: 20 }} />
+            <h1>{PRODUCT_NAME}</h1>
+            <p>{PRODUCT_DOMAIN} — {TAGLINE} Sign in with GitHub, Apple, Google, Email, Phone, or your Owner PIN.</p>
             <MultiProviderAuth
               providers={authProviders}
               demoMode={demoMode}
@@ -894,7 +895,7 @@ export default function App() {
   }
 
   const showOnboarding = !demoMode && role === "owner" && guildThread && guildThread.setupDone === false && characters.length > 0;
-  const title = thread ? thread.title : "Dev Guild";
+  const title = thread ? thread.title : PRODUCT_NAME;
   const memberCount = thread && thread.group ? Math.max((thread.members || []).length - 1, 0) : 0;
   const subtitle = thread && thread.group
     ? (demoMode ? `${memberCount} demo agents ›` : (memberCount === 0 ? "Empty group ›" : `${memberCount} members ›`))
@@ -1524,7 +1525,7 @@ export default function App() {
             </div>
             <p className="presence" style={{ marginTop: 0 }}>Name your group and pick which agents or free AI personas join.</p>
             <div className="two-col">
-              <label><span>Group Name</span><input className="field-input" value={setupTitle} onChange={(e) => setSetupTitle(e.target.value)} placeholder="My Dev Guild" /></label>
+              <label><span>Group Name</span><input className="field-input" value={setupTitle} onChange={(e) => setSetupTitle(e.target.value)} placeholder={`My ${PRODUCT_NAME}`} /></label>
               <label><span>Your Name</span><input className="field-input" value={setupOwner} onChange={(e) => setSetupOwner(e.target.value)} placeholder="Your display name" /></label>
             </div>
             <div className="quick-row">
@@ -1587,7 +1588,7 @@ export default function App() {
             ) : null}
             {groupSheet === "settings" && role === "owner" ? (
               <form className="sheet-body form-stack" onSubmit={saveGroupSettings}>
-                <label><span>Group Name</span><input className="field-input" value={setupTitle} onChange={(e) => setSetupTitle(e.target.value)} placeholder="My Dev Guild" /></label>
+                <label><span>Group Name</span><input className="field-input" value={setupTitle} onChange={(e) => setSetupTitle(e.target.value)} placeholder={`My ${PRODUCT_NAME}`} /></label>
                 <label><span>Your Display Name</span><input className="field-input" value={setupOwner} onChange={(e) => setSetupOwner(e.target.value)} placeholder="Owner" /></label>
                 {settingsMsg ? <p className="presence">{settingsMsg}</p> : null}
                 <button type="submit" className="pill-btn primary full" disabled={setupBusy}>{setupBusy ? "Saving..." : "Save Group Settings"}</button>
@@ -1633,7 +1634,7 @@ export default function App() {
             {groupSheet === "invite" ? (
               <div className="sheet-body form-stack">
                 {role !== "owner" ? (
-                  <p className="presence">Only the guild owner can view or share the invite link.</p>
+                  <p className="presence">Only the workspace owner can view or share the invite link.</p>
                 ) : inviteInfo ? (
                   <>
                     <div>
