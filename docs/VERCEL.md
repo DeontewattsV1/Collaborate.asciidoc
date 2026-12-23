@@ -1,9 +1,12 @@
 # Vercel Hobby deployment (web app)
 
-The Dev Guild Next.js app in `web/dev-guild` is deployed on the **Vercel Hobby**
-plan (free, non-commercial). The project name is `collaborate-asciidoc`, the
-root directory is `web/dev-guild`, and the production URL is
-https://collaborate-asciidoc.vercel.app.
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
+The **Ping-Pong** Next.js app in `web/dev-guild` (featuring the **Dev Guild** community layer) is deployed on the **Vercel Hobby**
+plan (free, non-commercial). The Vercel project name is `collaborate-asciidoc` (preserved identifier), the
+root directory is `web/dev-guild`, and the canonical production URL is
+**`https://ping-pong.pro/`** (`www.ping-pong.pro` 308-redirects to the apex domain; operated by **GoodShyt Group Inc.**).
+Vercel's SSO deployment protection stays enabled (`Open ping-pong.pro` — sign-in required). `collaborate-asciidoc.vercel.app` and `collaborate-asciidoc.fly.dev` remain infrastructure aliases only and must not appear in customer-facing copy.
 
 The agent terminal and anything that needs the `/data` volume stay on the
 existing Fly.io app. See [`DEPLOYMENT.md`](DEPLOYMENT.md) for the Fly machine,
@@ -12,13 +15,14 @@ or paid Vercel features (no Pro, no trials, no paid add-ons).
 
 ```
 Internet
-   ├─ https://collaborate-asciidoc.vercel.app     (Vercel Hobby, web + API)
+   ├─ https://ping-pong.pro/                     (Vercel Hobby canonical domain, SSO protected)
    │     ├─ / , /api/health, /api/guild, /api/rooms, …
-   │     │     → Dev Guild (Next.js serverless)
+   │     │     → Ping-Pong (Next.js serverless, web/dev-guild)
    │     └─ /terminal and agentterm API paths
    │           → rewritten to the Fly app (`web/dev-guild/vercel.json`)
    │
-   └─ https://collaborate-asciidoc.fly.dev        (Fly, web + agent terminal)
+   ├─ https://collaborate-asciidoc.vercel.app    (Vercel infrastructure alias)
+   └─ https://collaborate-asciidoc.fly.dev       (Fly infrastructure alias, web + agent terminal)
 ```
 
 ## Postgres and TLS
@@ -56,10 +60,8 @@ Env vars (names only; set in the Vercel project, never commit values):
 | `GUILD_STORE` | `postgres` |
 | `DATABASE_URL` | Supabase **transaction** pooler URI (port 6543, `sslmode=require`) |
 | `SECRETS_MASTER_KEY` | Secret vault master key. Verify and sync stay off |
-| `GUILD_OWNER_TOKEN` | Owner passphrase and invite signing. Still required; GitHub sign-in mints the same owner session |
-| `GITHUB_OAUTH_CLIENT_ID` | GitHub OAuth App client ID. Sign-in stays off until this, the client secret, and the allowlist are all set |
-| `GITHUB_OAUTH_CLIENT_SECRET` | GitHub OAuth App client secret |
-| `GUILD_GITHUB_ALLOWED_USERS` | Comma-separated GitHub usernames allowed to sign in as owner (case-insensitive). Empty denies everyone and hides the button |
+| `GUILD_OWNER_TOKEN` | Server-side key that seals sessions and signs invite codes. Required; nobody types it |
+| `GUILD_PIN_HASH` | Owner PIN hash (`scrypt1:...`), from `scripts/hash-pin.mjs`. Empty denies everyone |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Free Gemini key |
 | `R2_ENDPOINT`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Private bucket `collaborate-staging`. Uploads stay fail-closed |
 | `NODE_EXTRA_CA_CERTS` | Optional on Vercel; the app already loads the bundled CA |
@@ -67,24 +69,15 @@ Env vars (names only; set in the Vercel project, never commit values):
 
 `SECRETS_VERIFY` and `SECRETS_SYNC_APPLY` stay unset (off).
 
-## GitHub sign-in
+## PIN sign-in
 
-Owner sign-in can use a free GitHub OAuth App instead of typing the
-passphrase. The passphrase remains as a fallback. Create the app at
-https://github.com/settings/developers (no paid plan). Set the homepage
-URL to the host people will use, and the Authorization callback URL to
-that host plus `/api/auth/github/callback`:
-
-- `https://collaborate-asciidoc.vercel.app/api/auth/github/callback`
-- `https://collaborate-asciidoc.fly.dev/api/auth/github/callback` (a second
-  OAuth App, or a second callback URL if the GitHub app settings allow it)
-- `http://localhost:3000/api/auth/github/callback` for local `next dev`
-
-Then set `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, and
-`GUILD_GITHUB_ALLOWED_USERS` (for example `DeontewattsV1`) on the host.
-The app requests the `read:user` scope, checks the login against the
-allowlist, and creates the same owner session as the passphrase. The
-GitHub access token is not stored. Until all three variables are set,
-`GET /api/auth/github` returns 404 and the button stays hidden.
-`GET /api/auth/methods` reports whether GitHub and passphrase sign-in
-are available.
+Owner sign-in is a six-digit PIN. Run
+`GUILD_OWNER_TOKEN=<your token> node web/dev-guild/scripts/hash-pin.mjs < pin.txt`
+(the PIN is read from stdin, so it stays out of shell history) and set the
+printed value as `GUILD_PIN_HASH`. Only that salted scrypt hash lives on the
+host. The app applies exponential backoff after wrong PIN attempts, but on
+Vercel this must be treated as best-effort unless counters are stored in shared
+storage (for example Postgres or Redis) and keyed only from platform-trusted
+client IP headers. Do not treat in-memory limits as a hard global cap on guesses.
+Consider requiring a longer secret than six digits. Until `GUILD_PIN_HASH` is
+set nobody can sign in, and `GET /api/auth/methods` reports `{"pin": false}`.

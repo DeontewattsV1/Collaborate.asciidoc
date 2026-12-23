@@ -1,5 +1,9 @@
 # Collaborate — native iOS client (reference source, NOT compiled)
 
+<p align="center"><img src="../../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
+<p align="center"><a href="../../assets/brand/README.md#dev-tools-avatar-contact-card-lifeline">Dev Tools Avatar Contact Card (Lifeline)</a></p>
+
 `CollaborateApp.swift` is a single-file SwiftUI v5 prototype for a
 Liquid Glass-style Dev Guild chat UI (iOS 17+, native glass on iOS 26).
 It has **not been compiled** in this repository, and it is not the

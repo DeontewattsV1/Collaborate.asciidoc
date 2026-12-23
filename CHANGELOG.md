@@ -1,13 +1,65 @@
 ## Unreleased
 
-- **GitHub owner sign-in.** The Dev Guild login screen can offer "Sign in
-  with GitHub" when `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`,
-  and `GUILD_GITHUB_ALLOWED_USERS` are set. The callback is
-  `/api/auth/github/callback`; `/api/auth/methods` reports whether it is
-  on. Allowlisted GitHub logins receive the same owner session as the
-  passphrase (which stays as a fallback and now ignores surrounding
-  whitespace). The GitHub access token is not stored. See
-  [`docs/VERCEL.md`](docs/VERCEL.md).
+- **Dev Guild roster artwork and in-app Lifeline.** `assets/brand/guild/`
+  adds the 12 uploaded Dev Guild sheets (11 roster sheets and the OpenRouter
+  hero portrait), deduplicated from 20 files and optimized as JPEGs under
+  350 KiB each. The root README gains a "The Dev Guild — Dev Tools Avatar
+  Roster" showcase, and `docs/MCP.md`, `docs/BRAND.md`,
+  `assets/brand/README.md`, and `fly/README.md` show matching roster banners.
+  Every directory contact in `web/dev-guild/data/contacts.json` now names the
+  `dev-tools-lifeline`, and the Dev Guild contact card (`ProfileSheet`) shows
+  the Lifeline from `web/dev-guild/data/lifeline.json`: activation with a
+  model API key only, plus the Dev Tools MCP tools and API schemas.
+  `assets/brand/dev-tools-avatar.contact.json` records the roster sheets and
+  this in-app wiring. The README hero banner title is slightly smaller so it
+  keeps clear padding on the right.
+- **Dev Tools Avatar brand kit.** `assets/brand/` adds the Dev Tools Avatar
+  (the Dev Guild fox from the app icons) with dark, light, mono, and badge
+  variants, README hero banners, an architecture diagram, and a social
+  preview. The root README gains an adaptive hero, architecture overview,
+  a Dev Tools Avatar Contact Card (Lifeline)
+  with a verified MCP tools and API schemas reference, and the docs carry a
+  small avatar header.
+- **GuildOS presentation layer.** After sign-in the app opens on a Home
+  Screen: immersive wallpaper, a four-column grid of original full-colour
+  icons, widget summaries, app search, notification badges and a translucent
+  four-app dock (Messages, Agents, Repositories, Settings). New apps: Agents
+  (humans, independent agents, API agents and simulated personas, with
+  expandable profiles), Repositories (read-only reference plus the paths in
+  play) and a Runtime Inspector (architecture graph, node details,
+  local/hybrid/cloud policy, event history; latency is labelled simulated).
+  The Guild Island is an expandable live-activity pill built only from shared
+  workflow state. Control Center has large controls for simulated network,
+  agent access, runtime, sync, read-only and emergency pause, and these are
+  enforced on the server: while offline, paused, read-only, agent access off
+  or local, workflow actions get 423 and the chat route saves the human
+  message but runs no agent. Human merge stays mandatory. Messages gains
+  replies, a context menu (reactions, Reply, Copy), delivery states with
+  retry, participant-type labels and interactive repository attachments
+  (tasks, file claims, reviews, revision diffs, review evidence, audit events)
+  that open the owning app. Workflow cards in chat are tappable too.
+
+- **iPhone shell and Guild apps.** The Dev Guild web app now behaves like an
+  iPhone app: a glass bottom tab bar (Messages, Contacts, Guild, Settings),
+  large titles that collapse on scroll, slide-up sheets, press states,
+  safe-area insets, and Home Screen install icons (180/192/512 + maskable).
+  The Guild tab is a home grid ported from the "Dev Guild iOS" concept:
+  Claims (Collaborate-Claim paths with write-overlap detection), Tasks,
+  Reviews (approval binds to one revision, a new revision voids it, approving
+  never merges), Audit (SHA-256 chain recomputed over the transcript and
+  re-verified in the browser), Files, Runtime (health plus a server-enforced
+  emergency pause), Terminal (Fly link) and Secrets. Every action is stored
+  as a card message in the existing room store, so no migration is needed.
+  New API: `GET/POST /api/guild/workflow`. Settings adds dark/light/system
+  theme, larger text, reduce motion and haptics (device-local).
+
+- **Six-digit PIN sign-in replaces email/password, passphrase and GitHub.**
+  `/api/login` takes `{pin}` and checks it against `GUILD_PIN_HASH` (scrypt,
+  peppered with `GUILD_OWNER_TOKEN`; the PIN itself is never stored). Wrong PINs
+  lock out with exponential backoff, per client and globally, and sign-in fails
+  closed when no hash is set. `/api/auth/methods` reports `{"pin": bool}`.
+  `GUILD_OWNER_TOKEN` stays as the session key and script bearer token.
+  Deployments must set `GUILD_PIN_HASH` before upgrading or nobody can sign in.
 
 - **v5 staging reference.** Adds the local SQLite staging package
   (`staging/`, 8 unit tests, mocked scanner and S3), a staging env

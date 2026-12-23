@@ -6,27 +6,32 @@ import {
   getOwnerName,
   getOwnerToken,
   loginClientKey,
-  ownerPassphraseMatches,
   loginRetryAfter,
   recordLoginFailure,
   sealOwner,
 } from "../../../lib/auth.js";
 import { isDemoMode } from "../../../lib/demo.js";
 import { roomDb } from "../../../lib/rooms/http.js";
+import { isPinAuthEnabled, isPinFormat, verifyPin } from "../../../lib/pinAuth.js";
 import { usesPostgres } from "../../../lib/store.js";
 import { OWNER_IDENTITY_ID } from "../../../lib/rooms/authz.js";
 import { linkGuildSessionIdentity } from "../../../lib/rooms/sessionIdentity.js";
 import { GuardError, assertSameOrigin } from "../../../lib/secrets/guard.js";
+import { rejectBot } from "../../../lib/botid.js";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request) {
+  // Vercel BotID: reject automated browser traffic before doing any work.
+  const botBlocked = await rejectBot(request);
+  if (botBlocked) return botBlocked;
   if (isDemoMode()) {
     return NextResponse.json({ error: "Sign-in is disabled in public demo mode." }, { status: 401 });
   }
   const token = getOwnerToken();
-  if (!token) {
-    return NextResponse.json({ error: "The server has no owner passphrase yet." }, { status: 503 });
+  // Fail closed: no session key or no PIN hash means nobody can sign in.
+  if (!token || !isPinAuthEnabled()) {
+    return NextResponse.json({ error: "Sign-in is not configured on this server." }, { status: 503 });
   }
   try {
     // Refuse cross-site sign-in posts (login CSRF); scripts without an Origin still work.
@@ -40,7 +45,7 @@ export async function POST(request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Say the passphrase." }, { status: 400 });
+    return NextResponse.json({ error: "Enter your PIN." }, { status: 400 });
   }
   // Check the throttle only after the body is read and right before the
   // comparison, with no await in between, so concurrent requests holding
@@ -52,11 +57,16 @@ export async function POST(request) {
       { status: 429, headers: { "Retry-After": String(retryAfter) } },
     );
   }
-  // Trim surrounding whitespace first: phone keyboards often add a
-  // trailing space, and the stored token is already trimmed.
-  if (!ownerPassphraseMatches(body.passphrase, token)) {
+  // Malformed attempts count as failures too, and still run the full hash.
+  const pin = typeof body.pin === "string" ? body.pin : "";
+  const ok = verifyPin(pin) && isPinFormat(pin);
+  if (!ok) {
     recordLoginFailure(client);
-    return NextResponse.json({ error: "That passphrase doesn't open the guild." }, { status: 401 });
+    const wait = loginRetryAfter(client);
+    return NextResponse.json(
+      { error: wait ? "Too many wrong PINs. Try again later." : "That PIN doesn't unlock Ping-Pong." },
+      wait ? { status: 429, headers: { "Retry-After": String(wait) } } : { status: 401 },
+    );
   }
   clearLoginFailures(client);
   try {

@@ -1,5 +1,7 @@
 # Secure secret drop
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 People in a group chat can hand API keys, tokens and other credentials to the
 room, optionally pre-scoped and granted to specific agents, with a name and a
 link to where the secret came from. The chat stores it encrypted, can verify

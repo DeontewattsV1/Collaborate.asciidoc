@@ -1,8 +1,8 @@
 // Security headers for every route. Next.js injects inline bootstrap
 // scripts, so script-src needs 'unsafe-inline' (no nonce middleware yet);
 // everything else is same-origin only and framing is refused. form-action
-// also allows https://github.com so the GitHub OAuth sign-in redirect is
-// not blocked. The Fly proxy (fly/proxy.go) also adds HSTS, nosniff,
+// is same-origin only (sign-in posts to /api/login, which talks to Supabase
+// from the server). The Fly proxy (fly/proxy.go) also adds HSTS, nosniff,
 // X-Frame-Options, Referrer-Policy and Permissions-Policy to every
 // response, including the agent terminal.
 const isDev = process.env.NODE_ENV !== "production";
@@ -19,7 +19,7 @@ export const contentSecurityPolicy = [
   "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self' https://github.com",
+  "form-action 'self'",
   "frame-ancestors 'none'",
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
@@ -45,7 +45,12 @@ const nextConfig = {
     "*": ["./certs/supabase-ca.crt"],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Session, health, and auth JSON must not be stored by browsers or
+      // shared caches. `no-store` is also safe for SSE (`/api/guild/stream`).
+      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
+    ];
   },
 };
 

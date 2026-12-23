@@ -1,5 +1,7 @@
 # Collaborating through GitHub with any AI platform
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 The broker and MCP bridge give deep coordination to hosts that can run a local
 process. Many AI platforms cannot: they reach a repository only as a **GitHub
 App**, an **authorized OAuth app**, or by acting under the user's own account

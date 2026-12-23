@@ -1,5 +1,7 @@
 # Current deployment
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 This is the hosted setup as of 27 November 2026 (updated after the
 audit fixes: Supabase Postgres and the secret vault are live). It is the source of truth
 for where Collaborate runs today. Optional and unused platforms are listed
@@ -94,11 +96,13 @@ still running. Do not present it as the live app.
   Optional Groq, OpenRouter `:free`, Hugging Face, and Ollama keys are
   documented in [`.env.example`](../web/dev-guild/.env.example). Bring-your-own-key
   (BYOK) for members is planned, not shipped.
-- **Auth:** a shared owner passphrase (`GUILD_OWNER_TOKEN`) and owner-signed
-  invite codes. When `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`,
-  and `GUILD_GITHUB_ALLOWED_USERS` are all set, the owner can also sign in
-  with GitHub (allowlisted usernames only; the GitHub access token is not
-  stored). The passphrase remains as a fallback. Owner sessions expire after 14 days and invite sessions after
+- **Auth:** the owner signs in with a six-digit PIN. Only a salted scrypt hash
+  (`GUILD_PIN_HASH`, peppered with `GUILD_OWNER_TOKEN`) is stored; five wrong
+  tries lock a client out and the lock doubles with every further miss (a
+  global limit also stops address rotation). Guests join with owner-signed
+  invite codes. There is no email/password, passphrase or GitHub sign-in;
+  `GUILD_OWNER_TOKEN` is the server-side key that seals sessions and signs invite
+  codes (scripts may still send it as a bearer token). Owner sessions expire after 14 days and invite sessions after
   30 days on the server; logout revokes the session, `POST /api/logout
   {"everywhere": true}` revokes all of them, and changing
   `GUILD_SESSION_EPOCH` revokes all sessions and rotates the invite code.
@@ -160,8 +164,8 @@ Set on the Fly app; never commit values. The browser never receives them.
 
 | Name | Purpose |
 |---|---|
-| `GUILD_OWNER_TOKEN` | Owner passphrase and invite signing. Still required for GitHub sign-in, which mints the same owner session |
-| `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GUILD_GITHUB_ALLOWED_USERS` | Optional GitHub owner sign-in. Off until all three are set. Callback is `/api/auth/github/callback`. See [`VERCEL.md`](VERCEL.md) |
+| `GUILD_OWNER_TOKEN` | Server-side key that seals sessions and signs invite codes. Required; nobody types it |
+| `GUILD_PIN_HASH` | Owner PIN as `scrypt1:<salt>:<hash>`; create with `scripts/hash-pin.mjs`. Nobody can sign in until it is set. Changing `GUILD_OWNER_TOKEN` needs a fresh hash |
 | `GUILD_SESSION_EPOCH` | Optional; change it to revoke every session and rotate the invite code (default `1`) |
 | `AGENTTERM_READ_TOKEN` | Required to read the agent terminal (`/terminal`, `/api/state`, …) |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Free Gemini key (also accepted as `GEMINI_API_KEY` on the host) |

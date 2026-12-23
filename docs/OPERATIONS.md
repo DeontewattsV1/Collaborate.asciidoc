@@ -1,5 +1,7 @@
 # Operations
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 The live hosted product (Fly app, costs, deploy and rollback) is documented
 in [`DEPLOYMENT.md`](DEPLOYMENT.md). This page covers the signed broker
 when you run it yourself, plus the published agentterm-only container.

@@ -1,14 +1,22 @@
+import { PRODUCT_NAME, SHORT_DESCRIPTION, SHORT_LABEL } from "../lib/brand.js";
+
 export default function manifest() {
   return {
-    name: "Dev Guild",
-    short_name: "Dev Guild",
-    description: "iMessage with the guild",
+    id: "/",
+    name: PRODUCT_NAME,
+    short_name: SHORT_LABEL,
+    description: SHORT_DESCRIPTION,
     start_url: "/",
+    scope: "/",
     display: "standalone",
+    orientation: "portrait",
     background_color: "#000000",
     theme_color: "#000000",
+    categories: ["productivity", "developer"],
     icons: [
-      { src: "/avatars/claude.png", sizes: "384x384", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

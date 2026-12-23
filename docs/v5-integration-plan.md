@@ -1,5 +1,7 @@
 # Collaborate Asciidoc v5 — Staging Setup & Integration Plan
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 Status: **production hold** for optional Amazon S3. The live web app already
 runs on Fly and Vercel with Supabase Postgres.
 

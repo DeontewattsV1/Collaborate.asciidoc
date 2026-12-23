@@ -1,5 +1,7 @@
 # Claude Code in Collaborate.asciidoc
 
+<p align="center"><img src="assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 Follow [AGENTS.md](AGENTS.md). It is the single, canonical instruction file shared by Claude, Codex, Gemini, Copilot, and other agents. It contains the repository map, safety rules, and workflow.
 
 - Verify with `scripts/check.sh` before every push. It is exactly what the required `go-verify` check runs.

@@ -1,5 +1,7 @@
 # Collaborate Check: the reusable GitHub Action
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 > **Status: published.** `v1.0.0` is a published GitHub release (tag
 > `v1.0.0` = commit `0348acdda4c98d3892dd6b79467a240c4daeb0cd`) and is listed on the
 > [GitHub Marketplace](https://github.com/marketplace/actions/collaborate-check).

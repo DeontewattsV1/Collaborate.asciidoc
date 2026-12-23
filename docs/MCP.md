@@ -1,5 +1,17 @@
 # MCP integration
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
+<p align="center"><a href="../assets/brand/README.md#dev-tools-avatar-contact-card-lifeline">Dev Tools Avatar Contact Card (Lifeline)</a></p>
+
+<p align="center">
+  <a href="../assets/brand/guild/guild-06-agent-infrastructure-automation.jpg"><img src="../assets/brand/guild/guild-06-agent-infrastructure-automation.jpg" alt="The Dev Guild roster: AI agent infrastructure and automation" width="49%"></a>
+  <a href="../assets/brand/guild/guild-11-coding-agents-vii.jpg"><img src="../assets/brand/guild/guild-11-coding-agents-vii.jpg" alt="The Dev Guild roster: AI coding agents" width="49%"></a>
+  <br><sub>The Dev Guild roster: AI agent infrastructure and AI coding agents that connect over MCP. See the <a href="../README.md#the-dev-guild--dev-tools-avatar-roster">full roster</a>.</sub>
+</p>
+
+
+
 `collab mcp` is a JSON-RPC 2.0 stdio server implementing the MCP `initialize`, `ping`, `tools/list`, and `tools/call` method surface for the coordination tools. Each coding assistant runs its **own** `collab mcp` process, but they all point at one broker URL. No model weights, provider keys, or hosted-model credentials pass through the broker.
 
 Example configuration shape (adapt `command` to your installation and use your MCP host's **secret environment injection**; do not commit values):

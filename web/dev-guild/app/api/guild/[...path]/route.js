@@ -25,6 +25,11 @@ import {
   planSpeakers,
 } from "../../../../lib/models.js";
 import { languageModel } from "../../../../lib/providers.js";
+import {
+  assertMessageLength,
+  guildBodyError,
+  readGuildJson,
+} from "../../../../lib/guildBody.js";
 import { viewerIdFromAuth } from "../../../../lib/social.js";
 import {
   addReaction,
@@ -39,8 +44,18 @@ import {
   updateGroupMember,
   vmFetch,
 } from "../../../../lib/store.js";
+import { rejectBot } from "../../../../lib/botid.js";
 
 export const dynamic = "force-dynamic";
+
+async function readBody(request) {
+  try {
+    return { body: await readGuildJson(request) };
+  } catch (err) {
+    const mapped = guildBodyError(err);
+    return { error: NextResponse.json({ error: mapped.error }, { status: mapped.status }) };
+  }
+}
 
 async function tryVm(token, method, path, body) {
   if (!hasVmBackend()) return null;
@@ -52,6 +67,12 @@ async function tryVm(token, method, path, body) {
 }
 
 async function handleProxy(request, { params }) {
+  // Vercel BotID on mutating proxy calls (POST). Owner-token scripts that
+  // send Authorization: Bearer skip the browser-only challenge. GET is open.
+  if (request.method === "POST") {
+    const botBlocked = await rejectBot(request, { allowBearer: true });
+    if (botBlocked) return botBlocked;
+  }
   const token = getOwnerToken();
   const jar = await cookies();
   const auth = checkGuildAuth({
@@ -84,7 +105,9 @@ async function handleProxy(request, { params }) {
       includeDirectory: true,
       groupTitle: prefs.title,
     });
-    return NextResponse.json({ characters });
+    return NextResponse.json({
+      characters: characters.map(({ system, ...rest }) => rest),
+    });
   }
 
   // GET /api/guild/v1/threads
@@ -108,12 +131,9 @@ async function handleProxy(request, { params }) {
 
   // POST /api/guild/v1/threads (open 1:1 DM)
   if (request.method === "POST" && joined === "v1/threads") {
-    let body = {};
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json({ error: "bad json" }, { status: 400 });
-    }
+    const parsed = await readBody(request);
+    if (parsed.error) return parsed.error;
+    const body = parsed.body;
     const vm = await tryVm(token, "POST", "/v1/threads", body);
     if (vm && vm.id) return NextResponse.json(vm);
     const catalog = await buildCatalog({ env: process.env, customAgents: cookieAgents, includeDirectory: true, groupTitle: prefs.title });
@@ -133,12 +153,9 @@ async function handleProxy(request, { params }) {
     if (auth.role !== "owner") {
       return NextResponse.json({ error: "Only the group owner can update group settings." }, { status: 403 });
     }
-    let body = {};
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json({ error: "bad json" }, { status: 400 });
-    }
+    const parsed = await readBody(request);
+    if (parsed.error) return parsed.error;
+    const body = parsed.body;
     const catalog = await buildCatalog({ env: process.env, customAgents: cookieAgents, includeDirectory: true, groupTitle: prefs.title });
     const wasSetupDone = Boolean(prefs.setupDone);
     const nextPrefs = await configureGroup(
@@ -182,12 +199,9 @@ async function handleProxy(request, { params }) {
     if (demo) {
       return NextResponse.json({ error: "Roster changes are disabled in public demo mode." }, { status: 401 });
     }
-    let body = {};
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json({ error: "bad json" }, { status: 400 });
-    }
+    const parsed = await readBody(request);
+    if (parsed.error) return parsed.error;
+    const body = parsed.body;
     const id = String(body.id || "").trim();
     const action = body.action === "remove" ? "remove" : "add";
     const catalog = await buildCatalog({ env: process.env, customAgents: cookieAgents, includeDirectory: true, groupTitle: prefs.title });
@@ -212,12 +226,9 @@ async function handleProxy(request, { params }) {
     parts[3] === "messages" &&
     parts[5] === "reactions"
   ) {
-    let body = {};
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json({ error: "bad json" }, { status: 400 });
-    }
+    const parsed = await readBody(request);
+    if (parsed.error) return parsed.error;
+    const body = parsed.body;
     const threadId = parts[2];
     const messageId = parts[4];
     if (!/^m_[A-Za-z0-9_-]{1,64}$/.test(messageId)) {
@@ -251,13 +262,16 @@ async function handleProxy(request, { params }) {
 
   // POST /api/guild/v1/threads/:id/messages
   if (request.method === "POST" && parts.length === 4 && parts[0] === "v1" && parts[1] === "threads" && parts[3] === "messages") {
-    let body = {};
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json({ error: "bad json" }, { status: 400 });
-    }
+    const parsed = await readBody(request);
+    if (parsed.error) return parsed.error;
+    const body = parsed.body;
     const threadId = parts[2];
+    try {
+      assertMessageLength(body.text);
+    } catch (err) {
+      const mapped = guildBodyError(err);
+      return NextResponse.json({ error: mapped.error }, { status: mapped.status });
+    }
     // Intercept credentials before storage, prompts or the VM backend.
     const rawText = redactSecrets(String(body.text || "")).text.trim();
     const text = demo ? rawText.slice(0, DEMO_MAX_INPUT_CHARS) : rawText;
@@ -409,11 +423,17 @@ async function handleProxy(request, { params }) {
   }
 
   // Fallback VM proxy for any other /v1/* path when VM is configured
+  let proxyBody;
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    const parsed = await readBody(request);
+    if (parsed.error) return parsed.error;
+    proxyBody = parsed.body;
+  }
   const vm = await tryVm(
     token,
     request.method,
     `/${joined}`,
-    request.method !== "GET" && request.method !== "HEAD" ? await request.json().catch(() => ({})) : undefined,
+    proxyBody,
   );
   if (vm) return NextResponse.json(vm);
   return NextResponse.json({ error: "Not found in standalone mode." }, { status: 404 });

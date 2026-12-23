@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import {
+  LOGIN_GLOBAL_MAX_FAILURES,
   LOGIN_MAX_FAILURES,
   OWNER_SESSION_SECONDS,
   checkGuildAuth,
@@ -12,7 +13,6 @@ import {
   isOwnerCookie,
   loginClientKey,
   loginRetryAfter,
-  ownerPassphraseMatches,
   readInviteSession,
   readInviteSessionIds,
   readOwnerSession,
@@ -93,18 +93,39 @@ test("owner bearer token still signs scripts in", () => {
   assert.equal(auth.role, "owner");
 });
 
-test("failed sign-ins are throttled per client and cleared on success", () => {
+test("wrong PINs lock the client out with exponential backoff", () => {
   resetLoginThrottleForTest();
   const now = Date.now();
-  for (let i = 0; i < LOGIN_MAX_FAILURES; i++) {
+  for (let i = 0; i < LOGIN_MAX_FAILURES - 1; i++) {
     assert.equal(loginRetryAfter("1.2.3.4", now), 0);
     recordLoginFailure("1.2.3.4", now);
   }
-  assert.ok(loginRetryAfter("1.2.3.4", now) > 0);
+  assert.equal(loginRetryAfter("1.2.3.4", now), 0, "four misses are still allowed");
+  recordLoginFailure("1.2.3.4", now);
+  assert.equal(loginRetryAfter("1.2.3.4", now), 30, "fifth miss locks for 30s");
   assert.equal(loginRetryAfter("5.6.7.8", now), 0, "another client is not blocked");
-  assert.equal(loginRetryAfter("1.2.3.4", now + 16 * 60 * 1000), 0, "window slides");
-  clearLoginFailures("1.2.3.4");
-  assert.equal(loginRetryAfter("1.2.3.4", now), 0);
+  recordLoginFailure("1.2.3.4", now + 31_000);
+  assert.equal(loginRetryAfter("1.2.3.4", now + 31_000), 60, "next miss doubles the lock");
+  recordLoginFailure("1.2.3.4", now + 100_000);
+  assert.equal(loginRetryAfter("1.2.3.4", now + 100_000), 120);
+  assert.equal(loginRetryAfter("1.2.3.4", now + 100_000 + 121_000), 0, "lock expires");
+  for (let i = 0; i < 40; i++) recordLoginFailure("1.2.3.4", now + 200_000);
+  assert.equal(loginRetryAfter("1.2.3.4", now + 200_000), 3600, "lock is capped at one hour");
+  resetLoginThrottleForTest();
+  for (let i = 0; i < LOGIN_MAX_FAILURES; i++) recordLoginFailure("9.9.9.9", now);
+  assert.ok(loginRetryAfter("9.9.9.9", now) > 0);
+  assert.equal(loginRetryAfter("9.9.9.9", now + 31_000), 0);
+  clearLoginFailures("9.9.9.9");
+  for (let i = 0; i < LOGIN_MAX_FAILURES - 1; i++) recordLoginFailure("9.9.9.9", now + 40_000);
+  assert.equal(loginRetryAfter("9.9.9.9", now + 40_000), 0, "a correct PIN resets the client's count");
+  resetLoginThrottleForTest();
+});
+
+test("address rotation trips the global lockout", () => {
+  resetLoginThrottleForTest();
+  const now = Date.now();
+  for (let i = 0; i < LOGIN_GLOBAL_MAX_FAILURES; i++) recordLoginFailure(`10.0.0.${i}`, now);
+  assert.ok(loginRetryAfter("203.0.113.77", now) > 0, "a brand-new client is blocked too");
   resetLoginThrottleForTest();
 });
 
@@ -117,11 +138,3 @@ test("login throttle keys IPv4 by address and IPv6 by /64", () => {
   assert.equal(loginClientKey({ headers: new Headers() }), "local");
 });
 
-test("owner passphrase comparison trims surrounding whitespace", () => {
-  assert.equal(ownerPassphraseMatches("secret", "secret"), true);
-  assert.equal(ownerPassphraseMatches("  secret  ", "secret"), true);
-  assert.equal(ownerPassphraseMatches("\tsecret\n", "secret"), true);
-  assert.equal(ownerPassphraseMatches("secret", "other"), false);
-  assert.equal(ownerPassphraseMatches("", "secret"), false);
-  assert.equal(ownerPassphraseMatches("secret", ""), false);
-});
