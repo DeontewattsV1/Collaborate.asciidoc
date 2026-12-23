@@ -37,7 +37,9 @@ class HygieneTest(unittest.TestCase):
         for name in ["go run ./cmd/agentterm serve --registry .github/agent-registry.json",
                      "gh auth login bash scripts/setup_github_environments.sh",
                      "bash scripts/setup_github_environments.sh",
-                     "node run-command.mjs"]:
+                     "node run-command.mjs",
+                     "tar -xzf autohand-squad-0.1.26-linux-x64.tar.yml",
+                     "wget https://example.com/archive.tar.gz"]:
             with self.subTest(name=name):
                 self.assertTrue(hygiene.check(self.root, [self.write(name)]), name)
 
@@ -53,8 +55,17 @@ class HygieneTest(unittest.TestCase):
         self.assertEqual(len(hygiene.check(self.root, [snippet])), 2)  # no on:, no jobs:
         stray = self.write(".github/workflows/crafting-dev/x/.sdk", SNIPPET)
         mjs = self.write(".github/workflows/node run-command.mjs", "x")
+        spaced = self.write(".github/workflows/my workflow.yml", GOOD_WORKFLOW)
         self.assertTrue(hygiene.check(self.root, [stray]))
         self.assertTrue(hygiene.check(self.root, [mjs]))
+        self.assertTrue(any("spaces or shell" in p for p in hygiene.check(self.root, [spaced])))
+
+    def test_workflow_symlinks_are_rejected(self):
+        target = self.write("real.yml", GOOD_WORKFLOW)
+        link = self.root / ".github/workflows/linked.yml"
+        link.symlink_to(self.root / target)
+        problems = hygiene.check(self.root, [".github/workflows/linked.yml"])
+        self.assertTrue(any("symlink" in p for p in problems), problems)
 
     def test_docker_workflow_needs_a_dockerfile(self):
         wf = self.write(".github/workflows/docker-publish.yml", DOCKER_WF)

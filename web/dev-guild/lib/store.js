@@ -715,11 +715,34 @@ function markReadStatus(all) {
   return all;
 }
 
+export async function collectAllPages(fetchPage, { after = 0, pageSize = 1000, maxPages = 100 } = {}) {
+  const all = [];
+  let cursor = Number(after || 0);
+  for (let page = 0; page < maxPages; page += 1) {
+    const batch = await fetchPage({ after: cursor, limit: pageSize });
+    if (!Array.isArray(batch) || batch.length === 0) break;
+    all.push(...batch);
+    if (batch.length < pageSize) break;
+    const nextCursor = Number(batch[batch.length - 1].seq);
+    if (!Number.isFinite(nextCursor) || nextCursor <= cursor) break;
+    cursor = nextCursor;
+    if (page === maxPages - 1) {
+      const err = new Error("thread history exceeds pagination limit");
+      err.status = 507;
+      throw err;
+    }
+  }
+  return all;
+}
+
 export async function getMessages(threadId, after = 0, env, viewer = "owner") {
   if (isDemoMode(env)) return [];
   if (usesPostgres(env)) {
     const rs = roomStore();
-    const rows = await rs.listMessages({ roomId: ROOM_ID, threadId, after: Number(after || 0), limit: 1000 });
+    const rows = await collectAllPages(
+      ({ after: cursor, limit }) => rs.listMessages({ roomId: ROOM_ID, threadId, after: cursor, limit }),
+      { after: Number(after || 0), pageSize: 1000 },
+    );
     const all = markReadStatus(rows.map((r) => ({
       ...(r.body || {}),
       seq: r.seq,
