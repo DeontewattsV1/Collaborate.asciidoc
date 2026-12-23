@@ -20,6 +20,7 @@ import {
   peekDemoRateLimit,
 } from "../../../lib/demo.js";
 import { mergeGroupPrefs } from "../../../lib/store.js";
+import { DEMO_GROUP_TITLE } from "../../../lib/brand.js";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export async function GET(request) {
           : { id: "owner", name: "You" },
         account,
         authProviders,
-        group: { title: process.env.GUILD_GROUP_NAME || "Dev Guild Demo", setupDone: true },
+        group: { title: process.env.GUILD_GROUP_NAME || DEMO_GROUP_TITLE, setupDone: true },
         rateLimit: { limit: rl.limit, remaining: rl.remaining, retryAfterSeconds: rl.retryAfterSeconds },
       },
       { headers: { "Cache-Control": "no-store" } },
