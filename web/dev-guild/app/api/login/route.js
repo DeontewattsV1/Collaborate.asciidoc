@@ -64,7 +64,7 @@ export async function POST(request) {
     recordLoginFailure(client);
     const wait = loginRetryAfter(client);
     return NextResponse.json(
-      { error: wait ? "Too many wrong PINs. Try again later." : "That PIN doesn't open the guild." },
+      { error: wait ? "Too many wrong PINs. Try again later." : "That PIN doesn't unlock Ping-Pong." },
       wait ? { status: 429, headers: { "Retry-After": String(wait) } } : { status: 401 },
     );
   }

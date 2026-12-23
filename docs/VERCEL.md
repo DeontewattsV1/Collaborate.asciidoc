@@ -2,10 +2,11 @@
 
 <p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
 
-The Dev Guild Next.js app in `web/dev-guild` is deployed on the **Vercel Hobby**
-plan (free, non-commercial). The project name is `collaborate-asciidoc`, the
-root directory is `web/dev-guild`, and the production URL is
-https://collaborate-asciidoc.vercel.app.
+The **Ping-Pong** Next.js app in `web/dev-guild` (featuring the **Dev Guild** community layer) is deployed on the **Vercel Hobby**
+plan (free, non-commercial). The Vercel project name is `collaborate-asciidoc` (preserved identifier), the
+root directory is `web/dev-guild`, and the canonical production URL is
+**`https://ping-pong.pro/`** (`www.ping-pong.pro` 308-redirects to the apex domain; operated by **GoodShyt Group Inc.**).
+Vercel's SSO deployment protection stays enabled (`Open ping-pong.pro` — sign-in required). `collaborate-asciidoc.vercel.app` and `collaborate-asciidoc.fly.dev` remain infrastructure aliases only and must not appear in customer-facing copy.
 
 The agent terminal and anything that needs the `/data` volume stay on the
 existing Fly.io app. See [`DEPLOYMENT.md`](DEPLOYMENT.md) for the Fly machine,
@@ -14,13 +15,14 @@ or paid Vercel features (no Pro, no trials, no paid add-ons).
 
 ```
 Internet
-   ├─ https://collaborate-asciidoc.vercel.app     (Vercel Hobby, web + API)
+   ├─ https://ping-pong.pro/                     (Vercel Hobby canonical domain, SSO protected)
    │     ├─ / , /api/health, /api/guild, /api/rooms, …
-   │     │     → Dev Guild (Next.js serverless)
+   │     │     → Ping-Pong (Next.js serverless, web/dev-guild)
    │     └─ /terminal and agentterm API paths
    │           → rewritten to the Fly app (`web/dev-guild/vercel.json`)
    │
-   └─ https://collaborate-asciidoc.fly.dev        (Fly, web + agent terminal)
+   ├─ https://collaborate-asciidoc.vercel.app    (Vercel infrastructure alias)
+   └─ https://collaborate-asciidoc.fly.dev       (Fly infrastructure alias, web + agent terminal)
 ```
 
 ## Postgres and TLS
