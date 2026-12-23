@@ -13,9 +13,9 @@ export const DEMO_AUTO_DAILY_LIMIT = 200;
 export const DEMO_AUTO_OUTPUT_TOKENS = 140;
 
 export const DEMO_TOPICS = [
-  "keeping multi-agent PRs conflict-free with Collaborate-Claim paths",
-  "why agentterm writes a SHA-256 hash-chained log for every guild message",
-  "routing Dev Guild replies through free Gemini models with zero credit card",
+  "keeping Ping-Pong agent PRs conflict-free with Collaborate-Claim paths",
+  "why agentterm writes a SHA-256 hash-chained log for every message",
+  "routing Dev Guild character replies through free Gemini models with zero credit card",
   "making an open-source multi-agent group chat feel like native iOS Messages",
   "keeping diffs narrow so go-verify and scripts/check.sh stay green",
 ];

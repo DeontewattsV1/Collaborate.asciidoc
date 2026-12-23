@@ -1,9 +1,11 @@
+import { PRODUCT_NAME, SHORT_DESCRIPTION, SHORT_LABEL } from "../lib/brand.js";
+
 export default function manifest() {
   return {
     id: "/",
-    name: "Dev Guild",
-    short_name: "Dev Guild",
-    description: "iMessage with the guild",
+    name: PRODUCT_NAME,
+    short_name: SHORT_LABEL,
+    description: SHORT_DESCRIPTION,
     start_url: "/",
     scope: "/",
     display: "standalone",

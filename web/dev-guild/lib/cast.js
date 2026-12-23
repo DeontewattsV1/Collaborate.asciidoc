@@ -432,8 +432,8 @@ export function statusFor(character, env) {
   return { online: false, statusLabel: "needs key", note: character.enable, needsKey: true, envVar: "GOOGLE_GENERATIVE_AI_API_KEY" };
 }
 
-export function systemPromptFor(character, peers, groupTitle = "Dev Guild") {
-  const room = String(groupTitle || "Dev Guild").trim() || "Dev Guild";
+export function systemPromptFor(character, peers, groupTitle = "Ping-Pong") {
+  const room = String(groupTitle || "Ping-Pong").trim() || "Ping-Pong";
   const lines = [
     `You are ${character.name} in ${room}, a private iMessage group. You are a specific character, not a generic assistant.`,
     character.look ? `Look: ${character.look}` : "",

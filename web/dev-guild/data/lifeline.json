@@ -135,7 +135,7 @@
       ]
     },
     {
-      "server": "Dev Guild chat tools",
+      "server": "Ping-Pong (Dev Guild) chat tools",
       "command": "in-app model tool calls",
       "transport": "AI SDK tools",
       "tools": [

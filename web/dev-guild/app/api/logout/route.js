@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { ACCOUNT_COOKIE_NAME, OAUTH_STATE_COOKIE_NAME, revokeAccountSession } from "../../../lib/accountAuth.js";
 import { getOwnerToken, readInviteSessionIds, readOwnerSession, revokeAllSessions, revokeSession } from "../../../lib/auth.js";
 import { GuardError, assertSameOrigin } from "../../../lib/secrets/guard.js";
 import { rejectBot } from "../../../lib/botid.js";
@@ -23,6 +24,9 @@ export async function POST(request) {
     body = {};
   }
   let everywhere = false;
+  const accountRaw = jar.get(ACCOUNT_COOKIE_NAME)?.value || "";
+  if (accountRaw) revokeAccountSession(accountRaw);
+
   if (token) {
     const owner = readOwnerSession(jar.get("guild_session")?.value || "", token);
     if (owner) {
@@ -41,8 +45,10 @@ export async function POST(request) {
     const invite = readInviteSessionIds(jar.get("guild_invite")?.value || "", token);
     if (invite) revokeSession(invite.sid, invite.exp);
   }
-  const res = NextResponse.json({ ok: true, everywhere });
+  const res = NextResponse.json({ ok: true, everywhere }, { headers: { "Cache-Control": "no-store" } });
   res.cookies.set("guild_session", "", { httpOnly: true, path: "/", maxAge: 0 });
   res.cookies.set("guild_invite", "", { httpOnly: true, path: "/", maxAge: 0 });
+  res.cookies.set(ACCOUNT_COOKIE_NAME, "", { httpOnly: true, path: "/", maxAge: 0 });
+  res.cookies.set(OAUTH_STATE_COOKIE_NAME, "", { httpOnly: true, path: "/", maxAge: 0 });
   return res;
 }

@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Avatar, DemoSheet, PhoneFrame, ProfileSheet, timeLabel } from "./components";
+import { Avatar, BrandMark, DemoSheet, PhoneFrame, ProfileSheet, timeLabel } from "./components";
 import { REACTIONS, roomVibe, starterPrompts } from "../lib/social.js";
 import { redactSecrets } from "../lib/secrets/detector.js";
 import { SecretCard, SecretSheet } from "./secrets";
+import { AccountAuthModal, MultiProviderAuth, providerBadgeLabel } from "./authModal";
+import { IntegrationsApp } from "./integrations";
+import { PRODUCT_DOMAIN, PRODUCT_NAME, TAGLINE } from "../lib/brand.js";
 import {
   APPS, AppsHome, AuditApp, ClaimsApp, FilesApp, haptic, Icon, Island, ReviewsApp, RuntimeApp, SettingsApp, TasksApp, TerminalApp,
   useAppearance, useWorkflow, WorkflowCard,
@@ -16,9 +19,9 @@ import {
 const STARTER_IDS = ["claude", "grok", "gemini", "codex", "tay"];
 const DEMO_CAST_IDS = ["claude", "grok", "chatgpt", "gemini", "tay"];
 const DEMO_TOPICS = [
-  "keeping multi-agent PRs conflict-free with Collaborate-Claim paths",
-  "why agentterm writes a SHA-256 hash-chained log for every guild message",
-  "routing Dev Guild replies through free Gemini models with zero credit card",
+  "keeping Ping-Pong agent PRs conflict-free with Collaborate-Claim paths",
+  "why agentterm writes a SHA-256 hash-chained log for every message",
+  "routing Dev Guild character replies through free Gemini models with zero credit card",
   "making an open-source multi-agent group chat feel like native iOS Messages",
   "keeping diffs narrow so go-verify and scripts/check.sh stay green",
 ];
@@ -30,7 +33,7 @@ async function api(path, options) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const error = new Error(data.error || "The guild didn't answer.");
+    const error = new Error(data.error || `${PRODUCT_NAME} didn't answer.`);
     error.status = res.status;
     error.data = data;
     throw error;
@@ -89,6 +92,11 @@ export default function App() {
   const [guestKind, setGuestKind] = useState("person");
   const [guestPersona, setGuestPersona] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [account, setAccount] = useState(null);
+  const [authProviders, setAuthProviders] = useState([]);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authToast, setAuthToast] = useState("");
+  const [showPinForm, setShowPinForm] = useState(false);
 
   const [characters, setCharacters] = useState([]);
   const [threads, setThreads] = useState([]);
@@ -130,7 +138,7 @@ export default function App() {
   const [inviteInfo, setInviteInfo] = useState(null);
   const [copied, setCopied] = useState("");
 
-  const [setupTitle, setSetupTitle] = useState("Dev Guild");
+  const [setupTitle, setSetupTitle] = useState(PRODUCT_NAME);
   const [setupOwner, setSetupOwner] = useState("");
   const [setupMembers, setSetupMembers] = useState([]);
   const [setupFilter, setSetupFilter] = useState("");
@@ -206,6 +214,7 @@ export default function App() {
     if (id === "home") { setSidebarTab("home"); setOpenApp(null); return; }
     if (id === "messages") { setSidebarTab("chats"); setOpenApp(null); return; }
     if (id === "contacts") { setSidebarTab("contacts"); setOpenApp(null); return; }
+    if (id === "integrations") { setSidebarTab("integrations"); setOpenApp(null); return; }
     if (id === "settings") { setSidebarTab("settings"); setOpenApp(null); return; }
     setSidebarTab("apps");
     setOpenApp(id);
@@ -259,6 +268,22 @@ export default function App() {
       const params = new URLSearchParams(window.location.search);
       const inv = params.get("invite") || "";
       if (inv) setInviteParam(inv);
+      const authStatus = params.get("auth");
+      const authErr = params.get("auth_error");
+      const authProv = params.get("provider");
+      if (authStatus === "signed_in" && authProv) {
+        setAuthToast(`Signed in with ${providerBadgeLabel(authProv)}.`);
+        params.delete("auth");
+        params.delete("provider");
+        const cleanUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : "");
+        window.history.replaceState({}, "", cleanUrl);
+      } else if (authErr) {
+        setLoginError(`Sign-in failed (${authErr}). Please try again.`);
+        params.delete("auth_error");
+        params.delete("provider");
+        const cleanUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : "");
+        window.history.replaceState({}, "", cleanUrl);
+      }
     } catch {
       // ignore
     }
@@ -269,6 +294,8 @@ export default function App() {
         setLiveDemo(Boolean(data.liveDemo));
         if (data.rateLimit) setRateInfo(data.rateLimit);
         if (data.role) setRole(data.role);
+        if (data.account !== undefined) setAccount(data.account || null);
+        if (Array.isArray(data.authProviders)) setAuthProviders(data.authProviders);
         if (data.participant && data.participant.name) {
           setOwnerName(data.participant.name);
           setSetupOwner(data.participant.name);
@@ -501,7 +528,7 @@ export default function App() {
       });
       if (!res.ok || !res.body) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || "The guild didn't answer.");
+        throw new Error(err.error || `${PRODUCT_NAME} didn't answer.`);
       }
       const hdrRemaining = res.headers.get("X-RateLimit-Remaining");
       const hdrLimit = res.headers.get("X-RateLimit-Limit");
@@ -587,7 +614,7 @@ export default function App() {
       await api("/api/guild/v1/group", {
         method: "POST",
         body: JSON.stringify({
-          title: setupTitle.trim() || "Dev Guild",
+          title: setupTitle.trim() || PRODUCT_NAME,
           ownerName: setupOwner.trim() || "Owner",
           members: startEmpty ? [] : setupMembers,
           setupDone: true,
@@ -614,7 +641,7 @@ export default function App() {
     try {
       await api("/api/guild/v1/group", {
         method: "POST",
-        body: JSON.stringify({ title: setupTitle.trim() || "Dev Guild", ownerName: setupOwner.trim() || "Owner", setupDone: true }),
+        body: JSON.stringify({ title: setupTitle.trim() || PRODUCT_NAME, ownerName: setupOwner.trim() || "Owner", setupDone: true }),
       });
       await loadRoster();
       setSettingsMsg("Group settings saved.");
@@ -831,22 +858,44 @@ export default function App() {
     }
     return (
       <PhoneFrame>
-        <main className="login">
-          <form onSubmit={signIn}>
-            <img className="avatar-lg" alt="" src="/avatars/claude.webp" />
-            <h1>Dev Guild</h1>
-            <p>Enter your 6-digit PIN to open your group chat.</p>
-            <input autoFocus type="password" inputMode="numeric" pattern="[0-9]*" maxLength={6} autoComplete="one-time-code" placeholder="6-digit PIN" value={pass} onChange={(e) => setPass(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-label="PIN" />
-            {loginError ? <div className="err">{loginError}</div> : null}
-            <button type="submit">Open the guild</button>
-          </form>
+        <main className="login login-multi">
+          <div className="login-card">
+            <img className="avatar-lg" alt={`${PRODUCT_NAME} mark`} src="/favicon.svg" style={{ borderRadius: 20 }} />
+            <h1>{PRODUCT_NAME}</h1>
+            <p>{PRODUCT_DOMAIN} — {TAGLINE} Sign in with GitHub, Apple, Google, Email, Phone, or your Owner PIN.</p>
+            <MultiProviderAuth
+              providers={authProviders}
+              demoMode={demoMode}
+              account={account}
+              onSignedIn={(acct) => {
+                setAccount(acct);
+                setOwnerName(acct.name);
+                setRole("member");
+                setAuthed(true);
+                setSidebarTab("home");
+                setMobileList(true);
+              }}
+            />
+            <div className="mp-divider">
+              <button type="button" className="ios-text-btn" onClick={() => setShowPinForm((v) => !v)}>
+                {showPinForm ? "Hide Owner PIN" : "Owner 6-digit PIN"}
+              </button>
+            </div>
+            {showPinForm ? (
+              <form className="pin-inline-form" onSubmit={signIn}>
+                <input type="password" inputMode="numeric" pattern="[0-9]*" maxLength={6} autoComplete="one-time-code" placeholder="6-digit Owner PIN" value={pass} onChange={(e) => setPass(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-label="PIN" />
+                {loginError ? <div className="err">{loginError}</div> : null}
+                <button type="submit">Open with PIN</button>
+              </form>
+            ) : loginError ? <div className="err">{loginError}</div> : null}
+          </div>
         </main>
       </PhoneFrame>
     );
   }
 
   const showOnboarding = !demoMode && role === "owner" && guildThread && guildThread.setupDone === false && characters.length > 0;
-  const title = thread ? thread.title : "Dev Guild";
+  const title = thread ? thread.title : PRODUCT_NAME;
   const memberCount = thread && thread.group ? Math.max((thread.members || []).length - 1, 0) : 0;
   const subtitle = thread && thread.group
     ? (demoMode ? `${memberCount} demo agents ›` : (memberCount === 0 ? "Empty group ›" : `${memberCount} members ›`))
@@ -882,8 +931,10 @@ export default function App() {
             onOpen={openGuildApp}
             onControl={() => setCcOpen(true)}
             onSwitcher={() => setSwitcherOpen(true)}
-            ownerName={role === "owner" ? effectiveOwnerName : "Guest"}
+            ownerName={account ? account.name : (role === "owner" ? effectiveOwnerName : "Guest")}
             demoMode={demoMode}
+            account={account}
+            onOpenAuth={() => setAuthModalOpen(true)}
           />
           {wf.state ? <GuildIsland island={wf.state.island} activity={wf.state.activity} onOpen={openGuildApp} /> : null}
         </div>
@@ -897,8 +948,12 @@ export default function App() {
                 </button>
               </div>
               {!scrolled && wf.state ? <div className="root-bar-island"><GuildIsland island={wf.state.island} activity={wf.state.activity} onOpen={openGuildApp} /></div> : null}
-              <div className="root-bar-title" aria-hidden={!scrolled} style={!scrolled && wf.state ? { display: "none" } : undefined}>{sidebarTab === "contacts" ? "Contacts" : sidebarTab === "apps" ? appLabel(openApp) : sidebarTab === "settings" ? "Settings" : "Messages"}</div>
+              <div className="root-bar-title" aria-hidden={!scrolled} style={!scrolled && wf.state ? { display: "none" } : undefined}>{sidebarTab === "contacts" ? "Contacts" : sidebarTab === "integrations" ? "Integrations" : sidebarTab === "apps" ? appLabel(openApp) : sidebarTab === "settings" ? "Settings" : "Messages"}</div>
               <div className="root-bar-right">
+                <button type="button" className={`os-account-pill compact${account ? " signed-in" : ""}`} onClick={() => setAuthModalOpen(true)} aria-label={account ? `Account: ${account.name}` : "Sign in"}>
+                  <span className="os-account-dot" aria-hidden="true" />
+                  <span>{account ? providerBadgeLabel(account.provider) : "Sign In"}</span>
+                </button>
                 <button type="button" className="ios-icon-btn cc-btn" onClick={() => setCcOpen(true)} aria-label="Open Control Center">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 8h10M18 8h2M4 16h2M10 16h10" /><circle cx="16" cy="8" r="2" /><circle cx="8" cy="16" r="2" /></svg>
                 </button>
@@ -916,7 +971,7 @@ export default function App() {
               </div>
             </div>
             <div className="root-top">
-              <h1>{sidebarTab === "contacts" ? "Contacts" : sidebarTab === "apps" ? appLabel(openApp) : sidebarTab === "settings" ? "Settings" : "Messages"}</h1>
+              <h1>{sidebarTab === "contacts" ? "Contacts" : sidebarTab === "integrations" ? "Integrations" : sidebarTab === "apps" ? appLabel(openApp) : sidebarTab === "settings" ? "Settings" : "Messages"}</h1>
             </div>
           </header>
 
@@ -975,9 +1030,13 @@ export default function App() {
                 : openApp === "terminal" ? <TerminalApp />
                 : null}
             </div>
+          ) : sidebarTab === "integrations" ? (
+            <div className="list-scroll app-scroll" onScroll={onListScroll}>
+              <IntegrationsApp />
+            </div>
           ) : sidebarTab === "settings" ? (
             <div className="list-scroll app-scroll" onScroll={onListScroll}>
-              <SettingsApp appearance={appearance} setAppearance={setAppearance} onSignOut={demoMode ? null : signOut} role={role} ownerName={effectiveOwnerName} demoMode={demoMode} />
+              <SettingsApp appearance={appearance} setAppearance={setAppearance} onSignOut={demoMode ? null : signOut} role={role} ownerName={effectiveOwnerName} demoMode={demoMode} account={account} onOpenAuth={() => setAuthModalOpen(true)} />
             </div>
           ) : sidebarTab === "contacts" ? (
             <>
@@ -1466,7 +1525,7 @@ export default function App() {
             </div>
             <p className="presence" style={{ marginTop: 0 }}>Name your group and pick which agents or free AI personas join.</p>
             <div className="two-col">
-              <label><span>Group Name</span><input className="field-input" value={setupTitle} onChange={(e) => setSetupTitle(e.target.value)} placeholder="My Dev Guild" /></label>
+              <label><span>Group Name</span><input className="field-input" value={setupTitle} onChange={(e) => setSetupTitle(e.target.value)} placeholder={`My ${PRODUCT_NAME}`} /></label>
               <label><span>Your Name</span><input className="field-input" value={setupOwner} onChange={(e) => setSetupOwner(e.target.value)} placeholder="Your display name" /></label>
             </div>
             <div className="quick-row">
@@ -1529,7 +1588,7 @@ export default function App() {
             ) : null}
             {groupSheet === "settings" && role === "owner" ? (
               <form className="sheet-body form-stack" onSubmit={saveGroupSettings}>
-                <label><span>Group Name</span><input className="field-input" value={setupTitle} onChange={(e) => setSetupTitle(e.target.value)} placeholder="My Dev Guild" /></label>
+                <label><span>Group Name</span><input className="field-input" value={setupTitle} onChange={(e) => setSetupTitle(e.target.value)} placeholder={`My ${PRODUCT_NAME}`} /></label>
                 <label><span>Your Display Name</span><input className="field-input" value={setupOwner} onChange={(e) => setSetupOwner(e.target.value)} placeholder="Owner" /></label>
                 {settingsMsg ? <p className="presence">{settingsMsg}</p> : null}
                 <button type="submit" className="pill-btn primary full" disabled={setupBusy}>{setupBusy ? "Saving..." : "Save Group Settings"}</button>
@@ -1575,7 +1634,7 @@ export default function App() {
             {groupSheet === "invite" ? (
               <div className="sheet-body form-stack">
                 {role !== "owner" ? (
-                  <p className="presence">Only the guild owner can view or share the invite link.</p>
+                  <p className="presence">Only the workspace owner can view or share the invite link.</p>
                 ) : inviteInfo ? (
                   <>
                     <div>
@@ -1606,6 +1665,33 @@ export default function App() {
           </article>
         </div>
       ) : null}
+
+      {authToast ? (
+        <div className="mp-toast" role="status">
+          <span>{authToast}</span>
+          <button type="button" className="ios-text-btn" onClick={() => setAuthToast("")}>OK</button>
+        </div>
+      ) : null}
+      <AccountAuthModal
+        open={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        providers={authProviders}
+        demoMode={demoMode}
+        account={account}
+        onSignedIn={(acct) => {
+          setAccount(acct);
+          if (acct && acct.name) setOwnerName(acct.name);
+          setAuthToast(`Signed in with ${providerBadgeLabel(acct.provider)}.`);
+          setAuthModalOpen(false);
+        }}
+        onSignOut={async () => {
+          try { await fetch("/api/logout", { method: "POST" }); } catch { /* ignore */ }
+          setAccount(null);
+          setAuthToast("Signed out.");
+          if (!demoMode) window.location.href = "/";
+          else setAuthModalOpen(false);
+        }}
+      />
     </PhoneFrame>
   );
 }
