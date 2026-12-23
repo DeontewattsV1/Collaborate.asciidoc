@@ -25,6 +25,7 @@ import {
   verifyOtpChallenge,
 } from "./accountAuth.js";
 import { checkGuildAuth, revokeAllSessions } from "./auth.js";
+import { readOtpRecord, replaceOtpChallenge, restoreOtpRecord } from "./otpStore.js";
 
 const sessionEnv = (extra = {}) => ({
   GUILD_SESSION_FILE: join(mkdtempSync(join(tmpdir(), "guild-acct-")), "s.json"),
@@ -622,6 +623,21 @@ test("concurrent OTP guesses cannot exceed the attempt cap", async () => {
     env,
   });
   assert.equal(locked.ok, false);
+});
+
+test("a failed resend does not restore over a newer OTP nonce", async () => {
+  const env = sessionEnv({ GUILD_DEMO: "1" });
+  const key = "email:cas@example.com";
+  await replaceOtpChallenge(key, { nonce: "newer-nonce", expiresAt: Date.now() + 60_000 }, env);
+  const restored = await restoreOtpRecord(
+    key,
+    { nonce: "older-nonce", attempts: 1, expiresAt: Date.now() + 60_000, consumed: false },
+    env,
+    "failed-resend-nonce",
+  );
+  assert.equal(restored, false);
+  const current = await readOtpRecord(key, env);
+  assert.equal(current.nonce, "newer-nonce");
 });
 
 test("a failed OTP resend keeps the previously delivered code", async () => {

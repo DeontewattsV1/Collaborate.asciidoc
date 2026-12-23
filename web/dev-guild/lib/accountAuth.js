@@ -1018,7 +1018,7 @@ export async function requestOtpChallenge({ channel, destination, clientKey = "l
       console.error("OTP delivery failed", err instanceof Error ? err.message : "unknown error");
       try {
         if (previous && !previous.consumed && previous.expiresAt > now) {
-          await restoreOtpRecord(key, previous, s);
+          await restoreOtpRecord(key, previous, s, nonce);
         } else {
           await consumeOtpRecord(key, nonce, s);
         }

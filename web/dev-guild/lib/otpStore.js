@@ -162,14 +162,35 @@ export async function replaceOtpChallenge(destKey, challenge, env) {
   }, env);
 }
 
-export async function restoreOtpRecord(destKey, record, env) {
-  if (!record || typeof record.nonce !== "string") return;
-  await writeOtpRecord(destKey, {
+export async function restoreOtpRecord(destKey, record, env, expectedNonce) {
+  if (!record || typeof record.nonce !== "string" || typeof expectedNonce !== "string") return false;
+  const row = {
     nonce: record.nonce,
     attempts: Number(record.attempts) || 0,
     expiresAt: Number(record.expiresAt) || 0,
     consumed: Boolean(record.consumed),
-  }, env);
+  };
+  if (usesPostgres(env)) {
+    const pool = poolFor(env);
+    await ensureTable(pool);
+    await pruneExpiredPostgres(pool);
+    const { rowCount } = await pool.query(
+      `update guild_otp_challenges
+          set nonce = $3, attempts = $4, expires_at = $5, consumed = $6
+        where dest_key = $1 and nonce = $2`,
+      [destKey, expectedNonce, row.nonce, row.attempts, row.expiresAt, row.consumed],
+    );
+    return rowCount === 1;
+  }
+  return withFileLock(env, () => {
+    const state = prune(readFileState(env), Date.now());
+    const current = state[destKey] ? rowFromFile(state[destKey]) : memory.get(destKey);
+    if (!current || current.nonce !== expectedNonce) return false;
+    state[destKey] = row;
+    writeFileState(state, env);
+    memory.set(destKey, row);
+    return true;
+  });
 }
 
 export async function readOtpRecord(destKey, env) {
