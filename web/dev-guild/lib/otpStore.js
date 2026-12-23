@@ -114,6 +114,10 @@ async function ensureTable(pool) {
   globalThis.__guildOtpTableReady = true;
 }
 
+async function pruneExpiredPostgres(pool, now = Date.now()) {
+  await pool.query("delete from guild_otp_challenges where expires_at <= $1", [now]);
+}
+
 function rowFromFile(row) {
   return {
     nonce: row.nonce,
@@ -137,6 +141,7 @@ export async function replaceOtpChallenge(destKey, challenge, env) {
   if (usesPostgres(env)) {
     const pool = poolFor(env);
     await ensureTable(pool);
+    await pruneExpiredPostgres(pool);
     await pool.query(
       `insert into guild_otp_challenges (dest_key, nonce, attempts, expires_at, consumed)
        values ($1, $2, 0, $3, false)
@@ -158,6 +163,7 @@ export async function readOtpRecord(destKey, env) {
   if (usesPostgres(env)) {
     const pool = poolFor(env);
     await ensureTable(pool);
+    await pruneExpiredPostgres(pool);
     const { rows } = await pool.query(
       "select nonce, attempts, expires_at, consumed from guild_otp_challenges where dest_key = $1",
       [destKey],
@@ -187,6 +193,7 @@ export async function noteOtpAttempt(destKey, nonce, env, maxAttempts = 5) {
   if (usesPostgres(env)) {
     const pool = poolFor(env);
     await ensureTable(pool);
+    await pruneExpiredPostgres(pool);
     const { rows } = await pool.query(
       `update guild_otp_challenges
           set attempts = attempts + 1
@@ -218,6 +225,7 @@ export async function consumeOtpRecord(destKey, nonce, env) {
   if (usesPostgres(env)) {
     const pool = poolFor(env);
     await ensureTable(pool);
+    await pruneExpiredPostgres(pool);
     const { rowCount } = await pool.query(
       `update guild_otp_challenges
           set consumed = true

@@ -18,6 +18,7 @@ import {
   requestOtpChallenge,
   resetOtpStateForTest,
   revokeAccountSession,
+  revokedAccountSidCountForTest,
   sanitizeReturnTo,
   sealAccountSession,
   verifyOAuthState,
@@ -180,6 +181,17 @@ test("account session cookie seals, reads, and revokes cleanly", () => {
   const again = sealAccountSession({ id: "github_42", provider: "github", name: "Deonte" }, { env });
   revokeAllSessions(env);
   assert.equal(readAccountSession(again, { env }), null);
+});
+
+test("account logout state stays bounded", () => {
+  resetOtpStateForTest();
+  const env = sessionEnv({ GUILD_ACCOUNT_SECRET: "secret-abc-123" });
+  const now = Date.now();
+  for (let i = 0; i < 5001; i += 1) {
+    const sealed = sealAccountSession({ id: `github_${i}`, provider: "github", name: "Member" }, { env, now });
+    assert.equal(revokeAccountSession(sealed, { env, now }), true);
+  }
+  assert.equal(revokedAccountSidCountForTest() <= 5000, true);
 });
 
 test("email and phone OTP validation, rate limiting, and verification flow", async () => {

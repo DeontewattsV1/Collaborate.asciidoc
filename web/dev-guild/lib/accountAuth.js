@@ -41,6 +41,16 @@ const otpChallenges = globalThis.__guildOtpChallenges || (globalThis.__guildOtpC
 const otpRateLimits = globalThis.__guildOtpRateLimits || (globalThis.__guildOtpRateLimits = new Map());
 const consumedOtpNonces = globalThis.__guildConsumedOtpNonces || (globalThis.__guildConsumedOtpNonces = new Map());
 const revokedAccountSids = globalThis.__guildRevokedAccountSids || (globalThis.__guildRevokedAccountSids = new Map());
+const REVOKED_ACCOUNT_SID_LIMIT = 5000;
+
+function pruneRevokedAccountSids(now = Date.now()) {
+  for (const [sid, exp] of revokedAccountSids) {
+    if (exp <= now) revokedAccountSids.delete(sid);
+  }
+  while (revokedAccountSids.size > REVOKED_ACCOUNT_SID_LIMIT) {
+    revokedAccountSids.delete(revokedAccountSids.keys().next().value);
+  }
+}
 
 function processDemoFallbackSecret() {
   if (!globalThis.__guildDemoAccountSecret) {
@@ -287,6 +297,7 @@ export function readAccountSession(raw, { env, now = Date.now() } = {}) {
   // Account cookies store iat/exp in seconds. The revocation file uses milliseconds.
   if (rev.notBefore > 0 && data.iat <= Math.floor(rev.notBefore / 1000)) return null;
   if (Object.hasOwn(rev.revoked, String(data.sid))) return null;
+  pruneRevokedAccountSids();
   const localRev = revokedAccountSids.get(data.sid);
   if (localRev && localRev > Date.now()) return null;
   return {
@@ -309,6 +320,7 @@ export function revokeAccountSession(raw, { env, now = Date.now() } = {}) {
   if (!acct) return false;
   const expMs = Math.max(acct.exp * 1000, Date.now() + 60_000);
   revokedAccountSids.set(acct.sid, expMs);
+  pruneRevokedAccountSids();
   try {
     // revokeSession expects the env object and a millisecond expiry.
     // Keep the id revoked until the cookie would have expired. Tests may pass a
@@ -1168,4 +1180,9 @@ export function resetOtpStateForTest() {
   consumedOtpNonces.clear();
   revokedAccountSids.clear();
   resetOtpStoreForTest();
+}
+
+export function revokedAccountSidCountForTest() {
+  pruneRevokedAccountSids();
+  return revokedAccountSids.size;
 }

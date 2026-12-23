@@ -96,12 +96,13 @@ for that flow is `SameSite=None; Secure` so the callback can read it. Email
 codes go through Resend when `RESEND_API_KEY` and `AUTH_EMAIL_FROM` are set,
 otherwise through SMTP when `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, and
 `AUTH_EMAIL_FROM` are set. SMTP authentication runs only after TLS. The
-challenge cookie identifies the browser, and the active nonce, attempt count,
+sealed challenge cookie carries the challenge, and the active nonce, attempt count,
 and consumed flag live in Postgres when `GUILD_STORE=postgres`, so a resend or
-a successful verify invalidates the previous code on every isolate. Demo mode
+a successful verify invalidates the previous code on every isolate. Expired
+challenge rows are deleted from Postgres. Demo mode
 (`GUILD_DEMO=1`) keeps that state off Postgres so a demo host cannot write
 challenge rows into the shared database. A demo verify that cannot see the
-local challenge file checks the signed cookie instead.
+local challenge file checks the sealed cookie instead.
 
 Account logout writes the session id to the same revocation file as owner
 sessions. On Vercel that file lives under `/tmp` and is not shared across
