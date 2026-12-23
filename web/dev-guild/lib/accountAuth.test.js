@@ -612,6 +612,27 @@ test("concurrent OTP guesses cannot exceed the attempt cap", async () => {
   assert.equal(locked.ok, false);
 });
 
+test("the first OTP request creates a missing session directory", async () => {
+  resetOtpStateForTest();
+  const parent = join(mkdtempSync(join(tmpdir(), "guild-acct-")), "missing", "nested");
+  const env = sessionEnv({ GUILD_DEMO: "1", GUILD_SESSION_FILE: join(parent, "s.json") });
+  const req = await requestOtpChallenge({
+    channel: "email",
+    destination: "nested@example.com",
+    clientKey: "nested",
+    env,
+  });
+  assert.equal(req.ok, true);
+  const verified = await verifyOtpChallenge({
+    channel: "email",
+    destination: "nested@example.com",
+    code: req.demoCode,
+    challengeCookie: req.challengeCookie,
+    env,
+  });
+  assert.equal(verified.ok, true);
+});
+
 test("demo OTP still verifies when the local challenge file is missing", async () => {
   resetOtpStateForTest();
   const env = sessionEnv({ GUILD_DEMO: "1", GUILD_STORE: "postgres", DATABASE_URL: "postgres://unused" });

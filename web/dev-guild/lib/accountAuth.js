@@ -972,26 +972,13 @@ export async function requestOtpChallenge({ channel, destination, clientKey = "l
   const code = String(randomInt(100000, 1000000));
   const codeHash = hashOtpCode(channel, normalized, code, secret);
 
-  let delivery = "demo";
-  if (configured) {
-    try {
-      const sent = channel === "email"
-        ? await deliverEmailOtp(normalized, code, { env: s, fetchImpl })
-        : await deliverSmsOtp(normalized, code, { env: s, fetchImpl });
-      delivery = sent.delivery;
-    } catch (err) {
-      console.error("OTP delivery failed", err instanceof Error ? err.message : "unknown error");
-      return { ok: false, status: 502, error: "Could not send verification code." };
-    }
-  }
-
   const nonce = randomBytes(16).toString("base64url");
   const challenge = {
     nonce,
     channel,
     destination: normalized,
     codeHash,
-    delivery,
+    delivery: configured ? "pending" : "demo",
     demo: !configured && demo,
     createdAt: now,
     expiresAt: now + OTP_TTL_MS,
@@ -1003,6 +990,21 @@ export async function requestOtpChallenge({ channel, destination, clientKey = "l
   } catch (err) {
     console.error("OTP challenge was not stored", err instanceof Error ? err.message : "unknown error");
     return { ok: false, status: 503, error: "Could not start verification. Try again." };
+  }
+
+  let delivery = "demo";
+  if (configured) {
+    try {
+      const sent = channel === "email"
+        ? await deliverEmailOtp(normalized, code, { env: s, fetchImpl })
+        : await deliverSmsOtp(normalized, code, { env: s, fetchImpl });
+      delivery = sent.delivery;
+    } catch (err) {
+      console.error("OTP delivery failed", err instanceof Error ? err.message : "unknown error");
+      await consumeOtpRecord(key, nonce, s).catch(() => false);
+      return { ok: false, status: 502, error: "Could not send verification code." };
+    }
+    challenge.delivery = delivery;
   }
   otpChallenges.set(key, challenge);
   if (otpChallenges.size > 10_000) {

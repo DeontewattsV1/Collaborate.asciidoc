@@ -57,6 +57,7 @@ async function withFileLock(env, fn) {
   });
   fileChains.set(file, previous.then(() => current, () => current));
   await previous.catch(() => {});
+  mkdirSync(dirname(file), { recursive: true });
   const lock = `${file}.lock`;
   const started = Date.now();
   try {
