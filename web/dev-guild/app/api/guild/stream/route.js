@@ -206,7 +206,7 @@ export async function POST(request) {
     if (!autoInfo.allowed) {
       return Response.json(
         {
-          error: "Autonomous demo budget reached for now. You can still message the guild directly!",
+          error: "Autonomous demo budget reached for now. You can still message Ping-Pong directly!",
           autonomousPaused: true,
           retryAfterSeconds: autoInfo.retryAfterSeconds,
         },

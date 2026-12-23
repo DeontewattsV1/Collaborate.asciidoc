@@ -8,6 +8,7 @@ import { isReaction, summarizeReactions, viewerIdFromAuth } from "./social.js";
 import { StoreConflictError } from "./roomStore/errors.js";
 import { postgresStore } from "./roomStore/postgresStore.js";
 import { redactSecrets } from "./secrets/detector.js";
+import { DEMO_GREETING, DEMO_GROUP_TITLE, PRODUCT_NAME } from "./brand.js";
 
 const STATE_PATH = "/tmp/dev-guild-state.json";
 
@@ -207,7 +208,7 @@ export async function vmFetch(token, method, path, body, env) {
       }
     }
     if (!res.ok) {
-      const err = new Error(data.error || "The guild bridge refused the request.");
+      const err = new Error(data.error || `The ${PRODUCT_NAME} bridge refused the request.`);
       err.status = res.status;
       throw err;
     }
@@ -300,7 +301,7 @@ function mergePrefs(serverPrefs, cookiePrefs, env) {
   }
   return {
     version: Math.max(cpVer, spVer),
-    title: String(primary.title || secondary.title || getGroupName(env)).trim().slice(0, 60) || "Dev Guild",
+    title: String(primary.title || secondary.title || getGroupName(env)).trim().slice(0, 60) || PRODUCT_NAME,
     ownerName: String(primary.ownerName || secondary.ownerName || getOwnerName(env)).trim().slice(0, 40) || "Owner",
     setupDone: Boolean(primary.setupDone || (!useCookie && secondary.setupDone)),
     added,
@@ -319,7 +320,7 @@ export async function buildCatalog({ env, customAgents, vmCharacters, includeSec
   if (isDemoMode(sourceEnv)) {
     const dirEntries = includeDirectory ? directoryCharacters(sourceEnv) : [];
     const demoRaw = [...BUILTIN_CAST, ...dirEntries];
-    const room = groupTitle || getGroupName(sourceEnv) || "Dev Guild Demo";
+    const room = groupTitle || getGroupName(sourceEnv) || DEMO_GROUP_TITLE;
     const speakers = demoRaw.filter((c) => DEMO_AGENT_IDS.includes(c.id));
     return demoRaw.map((c) => {
       const speaking = DEMO_AGENT_IDS.includes(c.id);
@@ -471,7 +472,7 @@ export async function listThreads({ catalog, cookiePrefs, vmThreads, env }) {
   const sourceEnv = env || process.env;
   if (isDemoMode(sourceEnv)) {
     const demoMembers = ["owner", ...DEMO_AGENT_IDS.filter((id) => (catalog || []).some((c) => c.id === id))];
-    const title = String((sourceEnv.GUILD_GROUP_NAME || "")).trim().slice(0, 60) || "Dev Guild Demo";
+    const title = String((sourceEnv.GUILD_GROUP_NAME || "")).trim().slice(0, 60) || DEMO_GROUP_TITLE;
     return [{
       id: "guild",
       title,
@@ -479,7 +480,7 @@ export async function listThreads({ catalog, cookiePrefs, vmThreads, env }) {
       setupDone: true,
       members: demoMembers,
       group: true,
-      last: "Public live demo — say hi to the guild!",
+      last: DEMO_GREETING,
       last_at: "",
     }];
   }

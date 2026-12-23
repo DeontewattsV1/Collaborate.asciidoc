@@ -1,24 +1,58 @@
 import "./globals.css";
 import "./guildos.css";
 import "./iphone-pro-max.css";
+import {
+  APP_TITLE_DEFAULT,
+  APP_TITLE_TEMPLATE,
+  CANONICAL_URL,
+  COMPANY,
+  DESCRIPTION,
+  METADATA_BASE_URL,
+  OPENGRAPH_DESCRIPTION,
+  PRODUCT_DOMAIN,
+  PRODUCT_NAME,
+  SHORT_LABEL,
+} from "../lib/brand.js";
 
 export const metadata = {
-  title: "Dev Guild",
-  description: "Text the guild. Every message is written to the signed log.",
-  applicationName: "Dev Guild",
+  title: {
+    default: APP_TITLE_DEFAULT,
+    template: APP_TITLE_TEMPLATE,
+  },
+  description: DESCRIPTION,
+  applicationName: PRODUCT_NAME,
+  authors: [{ name: COMPANY, url: CANONICAL_URL }],
+  creator: COMPANY,
+  publisher: COMPANY,
+  alternates: {
+    canonical: CANONICAL_URL,
+  },
   appleWebApp: {
     capable: true,
-    title: "Dev Guild",
+    title: SHORT_LABEL,
     statusBarStyle: "black-translucent",
   },
-  icons: { icon: "/icons/icon-192.png", apple: [{ url: "/icons/icon-180.png", sizes: "180x180" }] },
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/icons/icon-180.png", sizes: "180x180", type: "image/png" }],
+  },
   formatDetection: { telephone: false },
-  metadataBase: new URL("https://collaborate-asciidoc.fly.dev"),
+  metadataBase: new URL(METADATA_BASE_URL),
   openGraph: {
-    title: "Dev Guild",
-    description: "Text the guild. Every message is written to the signed log.",
-    siteName: "Collaborate.asciidoc",
+    title: `${PRODUCT_NAME} (${PRODUCT_DOMAIN})`,
+    description: OPENGRAPH_DESCRIPTION,
+    url: CANONICAL_URL,
+    siteName: PRODUCT_NAME,
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${PRODUCT_NAME} (${PRODUCT_DOMAIN})`,
+    description: OPENGRAPH_DESCRIPTION,
   },
 };
 

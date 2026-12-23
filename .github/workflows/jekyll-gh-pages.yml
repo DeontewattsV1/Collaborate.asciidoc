@@ -32,6 +32,7 @@ jobs:
         run: |
           sudo cp site/index.html _site/index.html
           sudo cp site/playground.html site/playground.js _site/
+          sudo cp site/favicon.svg site/favicon.ico site/apple-touch-icon.png _site/
           sudo mkdir -p _site/avatars
           sudo cp site/avatars/* _site/avatars/
           sudo mkdir -p _site/docs
