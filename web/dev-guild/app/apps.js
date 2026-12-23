@@ -246,6 +246,7 @@ export function ClaimsApp({ wf, agents, readOnly }) {
   const [intent, setIntent] = useState("");
   const s = wf.state;
   const held = s ? s.claims.filter((c) => c.status === "held") : [];
+  const pendingHandoffs = s ? (s.handoffs || []).filter((h) => h.status === "pending") : [];
   const released = s ? s.claims.filter((c) => c.status === "released").slice(-10).reverse() : [];
   return (
     <>
@@ -253,6 +254,19 @@ export function ClaimsApp({ wf, agents, readOnly }) {
       {s && s.conflicts.length ? (
         <Group title="Overlap">
           {s.conflicts.map((c) => <Row key={c.path} tone="orange" title={c.path} sub={`Write claims from ${c.agents.map((a) => `@${a}`).join(", ")}. Release one so a single agent owns it.`} />)}
+        </Group>
+      ) : null}
+      {pendingHandoffs.length ? (
+        <Group title={`Pending handoffs (${pendingHandoffs.length})`} footer="Ownership stays with the sender until the recipient explicitly accepts.">
+          {pendingHandoffs.map((h) => (
+            <Row key={h.id} tone="blue" title={h.path} sub={`@${h.from} → @${h.to}${h.intent ? ` · ${h.intent}` : ""}`}
+              right={readOnly ? <Badge status="pending" /> : (
+                <span className="row-btns">
+                  <button type="button" className="pill-btn primary" disabled={wf.busy} onClick={() => wf.act({ op: "accept_handoff", handoffId: h.id })}>Accept</button>
+                  <button type="button" className="pill-btn" disabled={wf.busy} onClick={() => wf.act({ op: "decline_handoff", handoffId: h.id })}>Decline</button>
+                </span>
+              )} />
+          ))}
         </Group>
       ) : null}
       <Group title={`Held (${held.length})`} footer="Collaborate-Claim paths: one writer per path keeps parallel agent PRs conflict-free.">

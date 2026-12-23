@@ -15,10 +15,15 @@ from pathlib import Path
 
 # A tracked path that starts like a shell command is almost certainly a
 # command pasted into GitHub's "Add file" box.
-COMMAND_WORDS = ("bash", "sh", "go", "gh", "git", "npm", "npx", "node", "python", "python3",
-                 "pip", "docker", "curl", "cd", "export", "sudo", "make", "uv", "osb")
+COMMAND_WORDS = (
+    "bash", "sh", "go", "gh", "git", "npm", "npx", "node", "pnpm", "yarn",
+    "python", "python3", "pip", "cargo", "docker", "curl", "wget", "tar",
+    "unzip", "chmod", "chown", "cp", "mv", "rm", "mkdir", "cat", "echo",
+    "env", "ls", "sed", "awk", "jq", "cd", "export", "sudo", "make", "uv", "osb",
+)
 COMMAND_PATH = re.compile(r"^(?:.*/)?(?:%s) " % "|".join(map(re.escape, COMMAND_WORDS)))
 WORKFLOW_SUFFIXES = (".yml", ".yaml")
+WORKFLOW_BAD_NAME = re.compile(r"[\s;&|`$<>\"'*?]")
 
 
 def tracked_files(root: Path) -> list[str]:
@@ -39,7 +44,14 @@ def check(root: Path, files: list[str]) -> list[str]:
                 problems.append(f"{path!r}: only .yml/.yaml workflow files belong directly in "
                                 ".github/workflows/")
                 continue
-            text = (root / path).read_text(encoding="utf-8", errors="replace")
+            if WORKFLOW_BAD_NAME.search(rel):
+                problems.append(f"{path!r}: workflow filename must not contain spaces or shell "
+                                "metacharacters")
+            wf_path = root / path
+            if wf_path.is_symlink():
+                problems.append(f"{path!r}: workflow files must be regular files, not symlinks")
+                continue
+            text = wf_path.read_text(encoding="utf-8", errors="replace")
             if not re.search(r"(?m)^on:", text) and not re.search(r"(?m)^['\"]?on['\"]?:", text):
                 problems.append(f"{path!r}: no top-level 'on:' trigger; this is not a workflow "
                                 "(a pasted usage snippet?)")

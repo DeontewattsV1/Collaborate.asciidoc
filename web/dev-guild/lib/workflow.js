@@ -10,26 +10,27 @@ import { createHash, randomBytes } from "node:crypto";
 export const GENESIS = "0".repeat(64);
 export const CLAIM_MODES = ["write", "read"];
 export const TASK_STATUSES = ["queued", "active", "blocked", "review", "done", "paused"];
-export const OP_TYPES = ["claim", "release", "handoff", "task", "task_status", "review", "revision", "approve", "reject", "pause", "control"];
+export const OP_TYPES = ["claim", "release", "handoff", "accept_handoff", "decline_handoff", "task", "task_status", "review", "revision", "approve", "reject", "pause", "control"];
 export const RUNTIMES = ["local", "cloud", "hybrid"];
 export const NETWORKS = ["online", "offline"];
 export const DEFAULT_CONTROL = Object.freeze({ network: "online", agentAccess: true, runtime: "hybrid", readOnly: false });
 // What each control actually gates (enforced in assertAllowed, not in styling):
 //  network offline  -> every op except control/pause is refused (423)
 //  readOnly         -> every op except control/pause is refused (423)
-//  agentAccess off  -> work handed to agents is refused: claim, handoff, task, task_status, review, revision
-//  runtime local    -> cloud execution is refused: handoff, task, task_status, review, revision
+//  agentAccess off  -> work handed to agents is refused: claim, handoff, accept_handoff, decline_handoff, task, task_status, review, revision
+//  runtime local    -> cloud execution is refused: handoff, accept_handoff, decline_handoff, task, task_status, review, revision
 // Human decisions (approve/reject) and releasing a claim are never blocked by
 // agentAccess or runtime, and merge stays outside the app entirely.
-export const AGENT_OPS = new Set(["claim", "handoff", "task", "task_status", "review", "revision"]);
-export const CLOUD_OPS = new Set(["handoff", "task", "task_status", "review", "revision"]);
+export const AGENT_OPS = new Set(["claim", "handoff", "accept_handoff", "decline_handoff", "task", "task_status", "review", "revision"]);
+export const CLOUD_OPS = new Set(["handoff", "accept_handoff", "decline_handoff", "task", "task_status", "review", "revision"]);
 // Ops an invited participant (person or external agent) may record. Approval,
 // rejection and the emergency pause stay with the owner.
-export const MEMBER_OPS = new Set(["claim", "release", "handoff", "task", "task_status", "review", "revision"]);
+export const MEMBER_OPS = new Set(["claim", "release", "handoff", "accept_handoff", "decline_handoff", "task", "task_status", "review", "revision"]);
 
 const PATH_RE = /^[A-Za-z0-9._\-/]{1,200}$/;
 const ID_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
 const REV_RE = /^[A-Za-z0-9._\-]{1,64}$/;
+const IDEM_RE = /^[A-Za-z0-9._:\-]{1,128}$/;
 
 export class WorkflowError extends Error {
   constructor(status, message) {
@@ -47,8 +48,22 @@ function cleanText(value, max) {
   return String(value == null ? "" : value).replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max);
 }
 
+export function normalizeClaimPath(value) {
+  let path = cleanText(value, 200).replace(/\\/g, "/").replace(/\/{2,}/g, "/");
+  while (path.startsWith("./")) path = path.slice(2);
+  path = path.replace(/^\/+/, "").replace(/\/+$/, "");
+  return path;
+}
+
+export function pathsOverlap(a, b) {
+  const pa = normalizeClaimPath(a);
+  const pb = normalizeClaimPath(b);
+  if (!pa || !pb) return false;
+  return pa === pb || pa.startsWith(`${pb}/`) || pb.startsWith(`${pa}/`);
+}
+
 function cleanPath(value) {
-  const path = cleanText(value, 200).replace(/^\/+/, "");
+  const path = normalizeClaimPath(value);
   if (!PATH_RE.test(path) || path.split("/").includes("..")) throw bad("path must be a repo-relative file or folder path");
   return path;
 }
@@ -65,6 +80,20 @@ function cleanRev(value) {
   return rev;
 }
 
+function attachMeta(card, input) {
+  if (input.idempotencyKey !== undefined && input.idempotencyKey !== "") {
+    const key = cleanText(input.idempotencyKey, 128);
+    if (!IDEM_RE.test(key)) throw bad("idempotencyKey must be alphanumeric with . _ : -");
+    card.idempotencyKey = key;
+  }
+  if (input.expectedSeq !== undefined && input.expectedSeq !== null && input.expectedSeq !== "") {
+    const seq = Number(input.expectedSeq);
+    if (!Number.isSafeInteger(seq) || seq < 0) throw bad("expectedSeq must be a non-negative integer");
+    card.expectedSeq = seq;
+  }
+  return card;
+}
+
 function secureRand() {
   return randomBytes(4).readUInt32BE(0) / 0x100000000;
 }
@@ -79,21 +108,37 @@ export function normalizeOp(input, { rand } = {}) {
   if (!input || typeof input !== "object" || Array.isArray(input)) throw bad("op must be an object");
   const type = String(input.op || input.type || "");
   if (!OP_TYPES.includes(type)) throw bad("unknown op");
+  let card;
   switch (type) {
     case "claim": {
       const mode = CLAIM_MODES.includes(input.mode) ? input.mode : "write";
-      return { type, path: cleanPath(input.path), mode, agent: cleanId(input.agent, "agent"), intent: cleanText(input.intent, 280) };
+      card = { type, path: cleanPath(input.path), mode, agent: cleanId(input.agent, "agent"), intent: cleanText(input.intent, 280) };
+      break;
     }
     case "release":
-      return { type, path: cleanPath(input.path), agent: cleanId(input.agent, "agent") };
+      card = { type, path: cleanPath(input.path), agent: cleanId(input.agent, "agent") };
+      break;
     case "handoff": {
       const from = cleanId(input.from, "from");
       const to = cleanId(input.to, "to");
       if (from === to) throw bad("hand off to a different agent");
-      return { type, path: cleanPath(input.path), from, to, intent: cleanText(input.intent, 280) };
+      card = { type, handoffId: newId("h", rand), path: cleanPath(input.path), from, to, intent: cleanText(input.intent, 280) };
+      break;
+    }
+    case "accept_handoff": {
+      const handoffId = cleanText(input.handoffId, 80);
+      if (!handoffId) throw bad("handoffId is required");
+      card = { type, handoffId };
+      break;
+    }
+    case "decline_handoff": {
+      const handoffId = cleanText(input.handoffId, 80);
+      if (!handoffId) throw bad("handoffId is required");
+      card = { type, handoffId, note: cleanText(input.note, 280) };
+      break;
     }
     case "control": {
-      const card = { type };
+      card = { type };
       if (input.network !== undefined) {
         if (!NETWORKS.includes(input.network)) throw bad("network must be online or offline");
         card.network = input.network;
@@ -106,23 +151,24 @@ export function normalizeOp(input, { rand } = {}) {
         if (input[key] !== undefined) card[key] = input[key] === true || input[key] === "true";
       }
       if (Object.keys(card).length === 1) throw bad("nothing to change");
-      return card;
+      break;
     }
     case "task": {
       const title = cleanText(input.title, 140);
       if (!title) throw bad("task title is required");
-      const card = { type, taskId: newId("t", rand), title, detail: cleanText(input.detail, 600), agent: cleanId(input.agent, "agent") };
+      card = { type, taskId: newId("t", rand), title, detail: cleanText(input.detail, 600), agent: cleanId(input.agent, "agent") };
       if (input.path) card.path = cleanPath(input.path);
-      return card;
+      break;
     }
     case "task_status": {
       if (!TASK_STATUSES.includes(input.status)) throw bad("unknown task status");
-      return { type, taskId: cleanText(input.taskId, 80) || (() => { throw bad("taskId is required"); })(), status: input.status };
+      card = { type, taskId: cleanText(input.taskId, 80) || (() => { throw bad("taskId is required"); })(), status: input.status };
+      break;
     }
     case "review": {
       const title = cleanText(input.title, 140);
       if (!title) throw bad("review title is required");
-      return {
+      card = {
         type,
         reviewId: newId("r", rand),
         title,
@@ -131,18 +177,30 @@ export function normalizeOp(input, { rand } = {}) {
         author: cleanId(input.author, "author"),
         reviewer: input.reviewer ? cleanId(input.reviewer, "reviewer") : "owner",
       };
+      break;
     }
-    case "revision":
-      return { type, reviewId: cleanText(input.reviewId, 80), revision: cleanRev(input.revision) };
-    case "approve":
-      return { type, reviewId: cleanText(input.reviewId, 80), revision: cleanRev(input.revision) };
-    case "reject":
-      return { type, reviewId: cleanText(input.reviewId, 80), revision: cleanRev(input.revision), note: cleanText(input.note, 280) };
+    case "revision": {
+      card = { type, reviewId: cleanText(input.reviewId, 80), revision: cleanRev(input.revision) };
+      if (input.expectedRevision !== undefined && input.expectedRevision !== "") card.expectedRevision = cleanRev(input.expectedRevision);
+      break;
+    }
+    case "approve": {
+      card = { type, reviewId: cleanText(input.reviewId, 80), revision: cleanRev(input.revision) };
+      if (input.expectedRevision !== undefined && input.expectedRevision !== "") card.expectedRevision = cleanRev(input.expectedRevision);
+      break;
+    }
+    case "reject": {
+      card = { type, reviewId: cleanText(input.reviewId, 80), revision: cleanRev(input.revision), note: cleanText(input.note, 280) };
+      if (input.expectedRevision !== undefined && input.expectedRevision !== "") card.expectedRevision = cleanRev(input.expectedRevision);
+      break;
+    }
     case "pause":
-      return { type, on: input.on === true || input.on === "true" };
+      card = { type, on: input.on === true || input.on === "true" };
+      break;
     default:
       throw bad("unknown op");
   }
+  return attachMeta(card, input);
 }
 
 // summarize is the chat line stored with each card (the transcript stays
@@ -158,7 +216,9 @@ export function summarize(card, actor = "owner") {
     case "approve": return `@${actor} approved revision ${card.revision}. Approval does not merge.`;
     case "reject": return `@${actor} rejected revision ${card.revision}${card.note ? `: ${card.note}` : ""}`;
     case "pause": return card.on ? "Emergency pause ON. New workflow actions are held." : "Emergency pause OFF.";
-    case "handoff": return `Handoff of ${card.path}: @${card.from} → @${card.to}${card.intent ? ` — ${card.intent}` : ""}`;
+    case "handoff": return `Handoff requested for ${card.path}: @${card.from} → @${card.to} (awaiting acceptance)${card.intent ? ` — ${card.intent}` : ""}`;
+    case "accept_handoff": return `@${actor} accepted handoff ${card.handoffId}`;
+    case "decline_handoff": return `@${actor} declined handoff ${card.handoffId}${card.note ? `: ${card.note}` : ""}`;
     case "control": {
       const bits = [];
       if (card.network) bits.push(`network ${card.network} (simulated)`);
@@ -174,13 +234,17 @@ export function summarize(card, actor = "owner") {
 // deriveWorkflow folds the transcript (oldest first) into the current state.
 export function deriveWorkflow(messages = []) {
   const claims = new Map(); // key path|agent
+  const handoffs = new Map(); // key handoffId
   const tasks = new Map();
   const reviews = new Map();
+  const seenKeys = new Set();
   let paused = false;
   let pausedAt = null;
+  let headSeq = 0;
   let control = { ...DEFAULT_CONTROL };
   for (const m of messages) {
     if (!m) continue;
+    if (Number.isFinite(Number(m.seq))) headSeq = Math.max(headSeq, Number(m.seq));
     const at = m.time || null;
     // Agent-created task cards from lib/tools.js (no body.card).
     if (m.kind === "card" && !m.card && m.task) {
@@ -189,6 +253,10 @@ export function deriveWorkflow(messages = []) {
     }
     const card = m.card;
     if (!card || typeof card !== "object") continue;
+    if (card.idempotencyKey) {
+      if (seenKeys.has(card.idempotencyKey)) continue;
+      seenKeys.add(card.idempotencyKey);
+    }
     if (card.type === "pause") {
       paused = !!card.on;
       pausedAt = paused ? at : null;
@@ -202,17 +270,50 @@ export function deriveWorkflow(messages = []) {
         break;
       }
       case "handoff": {
-        const prev = claims.get(`${card.path}|${card.from}`);
-        if (prev) claims.set(`${card.path}|${card.from}`, { ...prev, status: "released", releasedAt: at, handedTo: card.to });
-        claims.set(`${card.path}|${card.to}`, { id: m.id, path: card.path, agent: card.to, mode: "write", intent: card.intent || `Handoff from @${card.from}`, status: "held", at, by: m.from, handedFrom: card.from });
+        const p = normalizeClaimPath(card.path);
+        const hid = card.handoffId || m.id;
+        handoffs.set(hid, {
+          id: hid,
+          path: p,
+          from: card.from,
+          to: card.to,
+          intent: card.intent || "",
+          status: "pending",
+          at,
+          by: m.from,
+        });
         break;
       }
-      case "claim":
-        claims.set(`${card.path}|${card.agent}`, { id: m.id, path: card.path, agent: card.agent, mode: card.mode, intent: card.intent || "", status: "held", at, by: m.from });
+      case "accept_handoff": {
+        const h = handoffs.get(card.handoffId);
+        if (!h || h.status !== "pending") break;
+        const prev = claims.get(`${h.path}|${h.from}`);
+        if (!prev || prev.status !== "held" || prev.mode !== "write") break;
+        handoffs.set(h.id, { ...h, status: "accepted", acceptedAt: at, acceptedBy: m.from });
+        claims.set(`${h.path}|${h.from}`, { ...prev, status: "released", releasedAt: at, handedTo: h.to });
+        claims.set(`${h.path}|${h.to}`, { id: m.id, path: h.path, agent: h.to, mode: "write", intent: h.intent || `Handoff from @${h.from}`, status: "held", at, by: m.from, handedFrom: h.from });
         break;
+      }
+      case "decline_handoff": {
+        const h = handoffs.get(card.handoffId);
+        if (!h || h.status !== "pending") break;
+        handoffs.set(h.id, { ...h, status: "declined", declinedAt: at, declinedBy: m.from, note: card.note || "" });
+        break;
+      }
+      case "claim": {
+        const p = normalizeClaimPath(card.path);
+        claims.set(`${p}|${card.agent}`, { id: m.id, path: p, agent: card.agent, mode: card.mode, intent: card.intent || "", status: "held", at, by: m.from });
+        break;
+      }
       case "release": {
-        const c = claims.get(`${card.path}|${card.agent}`);
-        if (c) claims.set(`${card.path}|${card.agent}`, { ...c, status: "released", releasedAt: at });
+        const p = normalizeClaimPath(card.path);
+        const c = claims.get(`${p}|${card.agent}`);
+        if (c) claims.set(`${p}|${card.agent}`, { ...c, status: "released", releasedAt: at });
+        for (const [hid, h] of handoffs.entries()) {
+          if (h.status === "pending" && h.from === card.agent && h.path === p) {
+            handoffs.set(hid, { ...h, status: "cancelled", declinedAt: at });
+          }
+        }
         break;
       }
       case "task":
@@ -260,24 +361,37 @@ export function deriveWorkflow(messages = []) {
   return {
     paused,
     pausedAt,
+    headSeq,
+    idempotencyKeys: Array.from(seenKeys),
     control,
     claims: claimList,
+    handoffs: Array.from(handoffs.values()),
     conflicts: conflicts(claimList),
     tasks: Array.from(tasks.values()),
     reviews: Array.from(reviews.values()),
   };
 }
 
-// conflicts lists paths held for write by more than one agent.
+// conflicts lists exact and hierarchical path overlaps held for write by more
+// than one agent (e.g. src/auth and src/auth/session.js both overlap).
 export function conflicts(claims = []) {
+  const heldWrites = claims.filter((c) => c.mode === "write" && c.status === "held");
   const map = new Map();
-  for (const c of claims) {
-    if (c.mode !== "write" || c.status !== "held") continue;
-    const list = map.get(c.path) || [];
-    list.push(c);
-    map.set(c.path, list);
+  for (let i = 0; i < heldWrites.length; i += 1) {
+    for (let j = i + 1; j < heldWrites.length; j += 1) {
+      const a = heldWrites[i];
+      const b = heldWrites[j];
+      const pa = normalizeClaimPath(a.path);
+      const pb = normalizeClaimPath(b.path);
+      if (a.agent === b.agent || !pathsOverlap(pa, pb)) continue;
+      const key = pa.length >= pb.length ? pa : pb;
+      const set = map.get(key) || new Set();
+      set.add(a.agent);
+      set.add(b.agent);
+      map.set(key, set);
+    }
   }
-  return Array.from(map.entries()).filter(([, list]) => list.length > 1).map(([path, list]) => ({ path, agents: list.map((c) => c.agent) }));
+  return Array.from(map.entries()).map(([path, agents]) => ({ path, agents: Array.from(agents) }));
 }
 
 export function reviewBound(review) {
@@ -295,6 +409,8 @@ export function island(state) {
     const c = state.conflicts[0];
     return { title: "Overlap", detail: c.path.split("/").pop(), body: `More than one write wants ${c.path}. Release one claim.`, app: "claims", tone: "orange" };
   }
+  const pendingHandoff = (state.handoffs || []).find((h) => h.status === "pending");
+  if (pendingHandoff) return { title: "Handoff", detail: pendingHandoff.to, body: `Waiting for @${pendingHandoff.to} to accept ${pendingHandoff.path}.`, app: "claims", tone: "blue" };
   const pending = state.reviews.find((r) => r.status === "pending");
   if (pending) return { title: "Review", detail: pending.currentRevision, body: `Revision ${pending.currentRevision} is waiting. Approving it will not merge.`, app: "reviews", tone: "blue" };
   const voided = state.reviews.find((r) => r.status === "invalidated");
@@ -304,9 +420,10 @@ export function island(state) {
   return { title: "Guild", detail: "Quiet", body: "No conflict or review is waiting.", app: "home", tone: "gray" };
 }
 
-// assertAllowed enforces who may record what, plus the emergency pause and
-// the review binding rules, before anything is written.
-export function assertAllowed(card, { role, state }) {
+// assertAllowed enforces who may record what, exclusive write ownership,
+// explicit handoff acceptance, optimistic concurrency, and review binding
+// rules before anything is written.
+export function assertAllowed(card, { role, state, actor, headSeq } = {}) {
   if (role === "demo") throw new WorkflowError(403, "workflow actions are disabled in the public demo");
   const isOwner = role === "owner";
   if (!isOwner && !MEMBER_OPS.has(card.type)) throw new WorkflowError(403, "only the owner can do that");
@@ -317,17 +434,55 @@ export function assertAllowed(card, { role, state }) {
   if (!exempt && ctl.readOnly) throw new WorkflowError(423, "read-only mode is on");
   if (AGENT_OPS.has(card.type) && ctl.agentAccess === false) throw new WorkflowError(423, "agent access is off");
   if (CLOUD_OPS.has(card.type) && ctl.runtime === "local") throw new WorkflowError(423, "local runtime has no agent execution; choose Cloud or Hybrid");
-  if (card.type === "handoff" && !state.claims.some((c) => c.path === card.path && c.agent === card.from && c.status === "held" && c.mode === "write")) {
-    throw new WorkflowError(404, "the sending agent holds no write claim on that path");
+  if (card.expectedSeq !== undefined && headSeq !== undefined && Number(card.expectedSeq) !== Number(headSeq)) {
+    throw new WorkflowError(409, `stale state: expected seq ${card.expectedSeq}, current is ${headSeq}`);
+  }
+  if (card.type === "claim" && card.mode === "write") {
+    const holder = state.claims.find((c) => c.status === "held" && c.mode === "write" && c.agent !== card.agent && pathsOverlap(c.path, card.path));
+    if (holder) {
+      throw new WorkflowError(409, `path ${card.path} overlaps an active write claim on ${holder.path} held by @${holder.agent}`);
+    }
+  }
+  if (card.type === "handoff") {
+    const norm = normalizeClaimPath(card.path);
+    if (!state.claims.some((c) => normalizeClaimPath(c.path) === norm && c.agent === card.from && c.status === "held" && c.mode === "write")) {
+      throw new WorkflowError(404, "the sending agent holds no write claim on that path");
+    }
+    if ((state.handoffs || []).some((h) => h.status === "pending" && h.path === norm && h.from === card.from)) {
+      throw new WorkflowError(409, `a handoff for ${norm} is already awaiting acceptance`);
+    }
+    const thirdParty = state.claims.find((c) => c.status === "held" && c.mode === "write" && c.agent !== card.from && c.agent !== card.to && pathsOverlap(c.path, norm));
+    if (thirdParty) {
+      throw new WorkflowError(409, `cannot hand off ${norm}: overlaps write claim on ${thirdParty.path} held by @${thirdParty.agent}`);
+    }
+  }
+  if (card.type === "accept_handoff" || card.type === "decline_handoff") {
+    const h = (state.handoffs || []).find((x) => x.id === card.handoffId);
+    if (!h) throw new WorkflowError(404, "unknown handoff");
+    if (h.status !== "pending") throw new WorkflowError(409, `handoff is already ${h.status}`);
+    if (card.type === "accept_handoff") {
+      if (actor && !isOwner && actor.toLowerCase() !== h.to) {
+        throw new WorkflowError(403, `only @${h.to} or the owner can accept this handoff`);
+      }
+      if (!state.claims.some((c) => normalizeClaimPath(c.path) === h.path && c.agent === h.from && c.status === "held" && c.mode === "write")) {
+        throw new WorkflowError(409, `the sending agent @${h.from} no longer holds the write claim`);
+      }
+    }
   }
   if (card.type === "pause" && state.paused === card.on) throw new WorkflowError(409, card.on ? "already paused" : "not paused");
-  if (card.type === "release" && !state.claims.some((c) => c.path === card.path && c.agent === card.agent && c.status === "held")) {
-    throw new WorkflowError(404, "no held claim for that path and agent");
+  if (card.type === "release") {
+    const norm = normalizeClaimPath(card.path);
+    if (!state.claims.some((c) => normalizeClaimPath(c.path) === norm && c.agent === card.agent && c.status === "held")) {
+      throw new WorkflowError(404, "no held claim for that path and agent");
+    }
   }
   if (card.type === "task_status" && !state.tasks.some((t) => t.id === card.taskId)) throw new WorkflowError(404, "unknown task");
   if (["revision", "approve", "reject"].includes(card.type)) {
     const r = state.reviews.find((x) => x.id === card.reviewId);
     if (!r) throw new WorkflowError(404, "unknown review");
+    if (card.expectedRevision && r.currentRevision !== card.expectedRevision) {
+      throw new WorkflowError(409, `stale revision: expected ${card.expectedRevision}, current is ${r.currentRevision}`);
+    }
     if ((card.type === "approve" || card.type === "reject") && r.currentRevision !== card.revision) {
       throw new WorkflowError(409, `revision ${card.revision} is not current (${r.currentRevision})`);
     }

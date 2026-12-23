@@ -7,10 +7,11 @@
 > [GitHub Marketplace](https://github.com/marketplace/actions/collaborate-check).
 > Pin the action by that **full commit SHA** with the tag as a comment, never
 > by a moving tag or branch. The published release has no binary assets yet,
-> so use the default `mode: source` (the release-built archives are still on
+> so use the default `checker-source: source` (the release-built archives are still on
 > a draft release).
-> You can also copy [`collaborate-coordination.yml`](../.github/workflows/collaborate-coordination.yml),
-> which runs the same checker and works today.
+> External repositories should install [`examples/github-action/coordinate.yml`](../examples/github-action/coordinate.yml)
+> rather than copying this repository's internal `collaborate-coordination.yml`
+> (which expects this repository's Go source tree).
 
 Collaborate Check packages the existing Go coordination checker
 ([`internal/ghcoord`](../internal/ghcoord), standalone binary

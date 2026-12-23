@@ -92,7 +92,18 @@ export async function POST(request) {
 
   const connectedIds = Array.from(current);
   const res = NextResponse.json(
-    { ok: true, id: item.id, connected, connectedIds, connectedCount: connectedIds.length },
+    {
+      ok: true,
+      id: item.id,
+      connected,
+      verified: false,
+      connectionState: connected ? "saved_unverified" : "not_connected",
+      connectedIds,
+      connectedCount: connectedIds.length,
+      savedCount: connectedIds.length,
+      verifiedCount: 0,
+      verificationNotice: "Selections are saved as bookmarks only — live provider OAuth and authorization are not verified yet.",
+    },
     { headers: { "Cache-Control": "no-store" } },
   );
   res.cookies.set(
