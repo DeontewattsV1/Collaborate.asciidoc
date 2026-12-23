@@ -2,6 +2,7 @@ import { createCipheriv, createDecipheriv, createHmac, randomBytes, scryptSync, 
 import { mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "fs";
 import { dirname } from "path";
 import { isDemoMode } from "./demo.js";
+import { PRODUCT_NAME } from "./brand.js";
 
 const keyCache = new Map();
 
@@ -29,7 +30,7 @@ export function getOwnerName(env) {
 
 export function getGroupName(env) {
   const source = env || process.env;
-  return String(source.GUILD_GROUP_NAME || "").trim().slice(0, 60) || "Dev Guild";
+  return String(source.GUILD_GROUP_NAME || "").trim().slice(0, 60) || PRODUCT_NAME;
 }
 
 function safeEqual(aStr, bStr) {

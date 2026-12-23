@@ -1,9 +1,35 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import lifeline from "../data/lifeline.json";
+import { PRODUCT_NAME } from "../lib/brand.js";
 
 export const REPO_DEPLOY_URL =
-  "https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FDeontewattsV1%2FCollaborate.asciidoc&root-directory=web%2Fdev-guild&env=GOOGLE_GENERATIVE_AI_API_KEY,GUILD_OWNER_TOKEN&envDescription=Free%20Gemini%20API%20key%20from%20Google%20AI%20Studio%20and%20your%20private%20group%20chat%20passphrase.&envLink=https%3A%2F%2Fgithub.com%2FDeontewattsV1%2FCollaborate.asciidoc%2Fblob%2Fmain%2Fdocs%2FDEV-GUILD.md&project-name=dev-guild&repository-name=dev-guild";
+  "https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FDeontewattsV1%2FCollaborate.asciidoc&root-directory=web%2Fdev-guild&env=GOOGLE_GENERATIVE_AI_API_KEY,GUILD_OWNER_TOKEN&envDescription=Free%20Gemini%20API%20key%20from%20Google%20AI%20Studio%20and%20your%20private%20group%20chat%20passphrase.&envLink=https%3A%2F%2Fgithub.com%2FDeontewattsV1%2FCollaborate.asciidoc%2Fblob%2Fmain%2FREADME.md%23quickstart&project-name=dev-guild&repository-name=dev-guild";
+
+export function BrandMark({ size = 20, decorative = true, dotColor = "#0A62C4" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      role={decorative ? undefined : "img"}
+      aria-hidden={decorative ? "true" : undefined}
+      aria-label={decorative ? undefined : PRODUCT_NAME}
+      style={{ display: "inline-block", flexShrink: 0 }}
+    >
+      <path
+        fill="currentColor"
+        d="M5.75 3.5 H7.75 A3.75 3.75 0 0 1 11.5 7.25 V8.6 L16.4 6.9 L11.5 12.2 V15.75 A3.75 3.75 0 0 1 7.75 19.5 H5.75 A3.75 3.75 0 0 1 2 15.75 V7.25 A3.75 3.75 0 0 1 5.75 3.5 Z"
+      />
+      <path
+        fill="currentColor"
+        d="M24.25 12.5 H26.25 A3.75 3.75 0 0 1 30 16.25 V24.75 A3.75 3.75 0 0 1 26.25 28.5 H24.25 A3.75 3.75 0 0 1 20.5 24.75 V23.4 L15.6 25.1 L20.5 19.8 V16.25 A3.75 3.75 0 0 1 24.25 12.5 Z"
+      />
+      <circle cx="16" cy="16" r="2.6" fill={dotColor} />
+    </svg>
+  );
+}
 
 export function iosClock() {
   const d = new Date();
@@ -128,6 +154,47 @@ export function ProfileSheet({ badge, profile, demoMode, groupMemberSet, onClose
           <div><h3>Voice</h3><p>{profile.voice}</p></div>
           <div><h3>Quirk</h3><p>{profile.quirk}</p></div>
           <div><h3>Expertise</h3><p>{profile.expertise}</p></div>
+          {profile.details ? (
+            <div className="contact-details">
+              <details open>
+                <summary>API</summary>
+                <p><strong>Base</strong> <code>{profile.details.api.baseUrl}</code></p>
+                <p><strong>Auth</strong> {profile.details.api.auth}</p>
+                {profile.details.api.note ? <p>{profile.details.api.note}</p> : null}
+                <pre>{JSON.stringify(profile.details.api.example, null, 2)}</pre>
+              </details>
+              <details>
+                <summary>Schemas</summary>
+                <p><strong>Request</strong></p>
+                <pre>{JSON.stringify(profile.details.schemas.request, null, 2)}</pre>
+                {profile.details.schemas.response ? (
+                  <>
+                    <p><strong>Response</strong></p>
+                    <pre>{JSON.stringify(profile.details.schemas.response, null, 2)}</pre>
+                  </>
+                ) : null}
+              </details>
+              <details>
+                <summary>MCP</summary>
+                <p><strong>{profile.details.mcp.server}</strong> · {profile.details.mcp.transport}</p>
+                {profile.details.mcp.command ? <p><code>{profile.details.mcp.command}</code></p> : null}
+                {(profile.details.mcp.tools || []).map((tool) => (
+                  <details key={tool.name} className="mcp-tool">
+                    <summary>{tool.name}</summary>
+                    <pre>{JSON.stringify(tool.inputSchema || { required: tool.required || [] }, null, 2)}</pre>
+                  </details>
+                ))}
+              </details>
+            </div>
+          ) : profile.kind !== "owner" && (!profile.lifeline || profile.lifeline === lifeline.id) ? (
+            <div className="lifeline">
+              <h3>{lifeline.title}</h3>
+              <p className="lifeline-activation">
+                <strong>Lifeline:</strong> activate with {lifeline.activation.requirement.toLowerCase()} ({lifeline.activation.primaryEnv}
+                {lifeline.activation.alternatives.length ? ", or " + lifeline.activation.alternatives.join(", ") : ""}).
+              </p>
+            </div>
+          ) : null}
           {profile.join ? (
             <div>
               <h3>How it joins</h3>
@@ -165,11 +232,11 @@ export function DemoSheet({ characters, onClose, onOpenDM }) {
           <button type="button" className="ios-text-btn" onClick={onClose}>Done</button>
         </div>
         <p className="presence" style={{ marginTop: 0 }}>
-          Chatting with {characters.length} guild characters powered by free{" "}
+          {characters.length} contacts are listed. The demo group chat still speaks with the five live demo agents, powered by free{" "}
           <code>gemini-3.5-flash-lite</code>. Turns stay in your browser session and never persist across visitors.
         </p>
         <div className="member-list">
-          {characters.map((c) => (
+          {characters.slice(0, 40).map((c) => (
             <div className="member-item" key={c.id}>
               <Avatar avatar={c.avatar} emoji={c.emoji} color={c.color} name={c.name} size="sm" />
               <div className="member-meta">

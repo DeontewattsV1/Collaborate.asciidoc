@@ -1,5 +1,7 @@
 # Infrastructure milestone register
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 Status of connecting the Dev Guild web app to durable, authorized services.
 This is a verification register, not a claim that production work is finished.
 

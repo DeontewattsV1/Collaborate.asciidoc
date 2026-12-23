@@ -37,6 +37,12 @@ import {
   validateHandoff,
 } from "../../../../lib/models.js";
 import { languageModel } from "../../../../lib/providers.js";
+import {
+  GUILD_STREAM_MAX_BODY_BYTES,
+  assertMessageLength,
+  guildBodyError,
+  readGuildJson,
+} from "../../../../lib/guildBody.js";
 import { deriveWorkflow, executionHold } from "../../../../lib/workflow.js";
 import {
   appendLine,
@@ -47,6 +53,7 @@ import {
   mergeGroupPrefs,
   vmFetch,
 } from "../../../../lib/store.js";
+import { rejectBot } from "../../../../lib/botid.js";
 
 export const dynamic = "force-dynamic";
 
@@ -131,6 +138,10 @@ function buildStandaloneTools({ threadId, from, known, catalog, token, send }) {
 }
 
 export async function POST(request) {
+  // Vercel BotID: reject automated browser traffic. Owner-token scripts
+  // that send Authorization: Bearer skip the browser-only challenge.
+  const botBlocked = await rejectBot(request, { allowBearer: true });
+  if (botBlocked) return botBlocked;
   const token = getOwnerToken();
   const jar = await cookies();
   const auth = checkGuildAuth({
@@ -144,9 +155,10 @@ export async function POST(request) {
 
   let body = {};
   try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "bad json" }, { status: 400 });
+    body = await readGuildJson(request, GUILD_STREAM_MAX_BODY_BYTES);
+  } catch (err) {
+    const mapped = guildBodyError(err);
+    return Response.json({ error: mapped.error }, { status: mapped.status });
   }
 
   let attachments = [];
@@ -170,6 +182,12 @@ export async function POST(request) {
   const autonomous = Boolean(demo && body.autonomous);
   // Intercept credentials before they reach the transcript, the model prompt
   // or the VM backend. Use the "Add secret" sheet to store one in the vault.
+  try {
+    assertMessageLength(body.text);
+  } catch (err) {
+    const mapped = guildBodyError(err);
+    return Response.json({ error: mapped.error }, { status: mapped.status });
+  }
   const scrubbed = redactSecrets(String(body.text || ""));
   const rawText = scrubbed.text.trim();
   const text = autonomous
@@ -188,7 +206,7 @@ export async function POST(request) {
     if (!autoInfo.allowed) {
       return Response.json(
         {
-          error: "Autonomous demo budget reached for now. You can still message the guild directly!",
+          error: "Autonomous demo budget reached for now. You can still message Ping-Pong directly!",
           autonomousPaused: true,
           retryAfterSeconds: autoInfo.retryAfterSeconds,
         },
@@ -524,7 +542,7 @@ export async function POST(request) {
     },
   });
 
-  const headers = { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" };
+  const headers = { "Content-Type": "text/event-stream", "Cache-Control": "no-store" };
   if (rateInfo) {
     headers["X-RateLimit-Limit"] = String(rateInfo.limit);
     headers["X-RateLimit-Remaining"] = String(rateInfo.remaining);

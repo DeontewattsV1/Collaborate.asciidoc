@@ -1,5 +1,7 @@
 # Keys for the Dev Guild
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 The live Fly app's model key and owner token are Fly secrets, not GitHub
 Environment secrets. See [`DEPLOYMENT.md`](DEPLOYMENT.md) for the names
 that are set there.

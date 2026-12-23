@@ -1,5 +1,7 @@
 # Engineering notes
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 Rules this project has learned the hard way. They are short on purpose: each one changes how the next change is made. Add a note only when it would have prevented a real mistake.
 
 ## Run commands in a terminal

@@ -1,0 +1,275 @@
+[
+  {
+    "id": "context7",
+    "name": "Context7",
+    "section": "Memory & knowledge infra",
+    "animal": "owl",
+    "emoji": "🦉",
+    "color": "#6366F1",
+    "avatar": "context7.webp",
+    "requiredEnvKey": "CONTEXT7_API_KEY",
+    "persona": "Up-to-date library docs and code-context retrieval specialist for AI coding agents.",
+    "kind": "directory",
+    "freeTier": true,
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline",
+    "traits": [
+      "Vector-indexed",
+      "Grounded",
+      "Recall-tuned"
+    ],
+    "motif": "Archive Keeper"
+  },
+  {
+    "id": "context-dev",
+    "name": "Context.dev",
+    "section": "Memory & knowledge infra",
+    "animal": "red panda",
+    "emoji": "🦝",
+    "color": "#EA580C",
+    "avatar": "context-dev.webp",
+    "requiredEnvKey": "CONTEXT_DEV_API_KEY",
+    "persona": "Structured codebase context indexing and semantic retrieval for autonomous agents.",
+    "kind": "directory",
+    "freeTier": true,
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline",
+    "traits": [
+      "Vector-indexed",
+      "Grounded",
+      "Recall-tuned"
+    ],
+    "motif": "Archive Keeper"
+  },
+  {
+    "id": "searchapi",
+    "name": "SearchAPI.io",
+    "section": "Web search/scraping/research APIs",
+    "animal": "fox",
+    "emoji": "🦊",
+    "color": "#F59E0B",
+    "avatar": "searchapi.webp",
+    "requiredEnvKey": "SEARCHAPI_API_KEY",
+    "persona": "Real-time SERP, Google Scholar, News, and shopping search API specialist.",
+    "kind": "directory",
+    "freeTier": true,
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline",
+    "traits": [
+      "Citation-first",
+      "Live-web",
+      "Structured"
+    ],
+    "motif": "Signal Scout"
+  },
+  {
+    "id": "minimax",
+    "name": "MiniMax",
+    "section": "AI APIs & model providers",
+    "animal": "red panda",
+    "emoji": "🐼",
+    "color": "#EC4899",
+    "avatar": "minimax.webp",
+    "requiredEnvKey": "MINIMAX_API_KEY",
+    "persona": "Multimodal foundation model, speech synthesis, and long-context reasoning API.",
+    "kind": "directory",
+    "freeTier": true,
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline",
+    "traits": [
+      "Low-latency",
+      "Multi-model",
+      "Streaming"
+    ],
+    "motif": "Inference Vault"
+  },
+  {
+    "id": "nebius",
+    "name": "Nebius Token Factory",
+    "section": "AI APIs & model providers",
+    "animal": "owl",
+    "emoji": "🦉",
+    "color": "#8B5CF6",
+    "avatar": "nebius.webp",
+    "requiredEnvKey": "NEBIUS_API_KEY",
+    "persona": "High-throughput open-model inference and dedicated GPU token factory.",
+    "kind": "directory",
+    "freeTier": true,
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline",
+    "traits": [
+      "Low-latency",
+      "Multi-model",
+      "Streaming"
+    ],
+    "motif": "Inference Vault"
+  },
+  {
+    "id": "scraperapi",
+    "name": "ScraperAPI",
+    "section": "Web search/scraping/research APIs",
+    "animal": "otter",
+    "emoji": "🦦",
+    "color": "#0EA5E9",
+    "avatar": "scraperapi.webp",
+    "requiredEnvKey": "SCRAPERAPI_KEY",
+    "persona": "Proxy-rotated web scraping API handling headless rendering and CAPTCHA bypass.",
+    "kind": "directory",
+    "freeTier": true,
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline",
+    "traits": [
+      "Citation-first",
+      "Live-web",
+      "Structured"
+    ],
+    "motif": "Signal Scout"
+  },
+  {
+    "id": "zenrows",
+    "name": "ZenRows",
+    "section": "Web search/scraping/research APIs",
+    "animal": "panda",
+    "emoji": "🐼",
+    "color": "#7C3AED",
+    "avatar": "zenrows.webp",
+    "requiredEnvKey": "ZENROWS_API_KEY",
+    "persona": "Anti-bot web scraping and structured data extraction API with residential proxies.",
+    "kind": "directory",
+    "freeTier": true,
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline",
+    "traits": [
+      "Citation-first",
+      "Live-web",
+      "Structured"
+    ],
+    "motif": "Signal Scout"
+  },
+  {
+    "id": "siliconflow",
+    "name": "SiliconFlow",
+    "section": "AI APIs & model providers",
+    "animal": "fox",
+    "emoji": "🦊",
+    "color": "#A855F7",
+    "avatar": "siliconflow.webp",
+    "requiredEnvKey": "SILICONFLOW_API_KEY",
+    "persona": "Cost-efficient serverless inference engine for open-weight LLMs and vision models.",
+    "kind": "directory",
+    "freeTier": true,
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline",
+    "traits": [
+      "Low-latency",
+      "Multi-model",
+      "Streaming"
+    ],
+    "motif": "Inference Vault"
+  },
+  {
+    "id": "agentql",
+    "name": "AgentQL",
+    "section": "Agent infra & browser automation",
+    "animal": "owl",
+    "emoji": "🦉",
+    "color": "#6366F1",
+    "avatar": "agentql.webp",
+    "requiredEnvKey": "AGENTQL_API_KEY",
+    "persona": "Natural-language web query language turning DOM elements into resilient typed APIs.",
+    "kind": "directory",
+    "freeTier": true,
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline",
+    "traits": [
+      "Headless",
+      "Isolated",
+      "Action-ready"
+    ],
+    "motif": "Sandbox Guild"
+  },
+  {
+    "id": "kernel-runtime",
+    "name": "Kernel",
+    "section": "Agent infra & browser automation",
+    "animal": "cat",
+    "emoji": "🐱",
+    "color": "#06B6D4",
+    "avatar": "kernel-runtime.webp",
+    "requiredEnvKey": "KERNEL_API_KEY",
+    "persona": "Sub-second cloud browser and execution runtime purpose-built for AI agents.",
+    "kind": "directory",
+    "freeTier": true,
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline",
+    "traits": [
+      "Headless",
+      "Isolated",
+      "Action-ready"
+    ],
+    "motif": "Sandbox Guild"
+  },
+  {
+    "id": "tinyfish",
+    "name": "TinyFish",
+    "section": "Agent infra & browser automation",
+    "animal": "fish",
+    "emoji": "🐠",
+    "color": "#14B8A6",
+    "avatar": "tinyfish.webp",
+    "requiredEnvKey": "TINYFISH_API_KEY",
+    "persona": "Lightweight autonomous web agent for fast structured browsing and action execution.",
+    "kind": "directory",
+    "freeTier": true,
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline",
+    "traits": [
+      "Headless",
+      "Isolated",
+      "Action-ready"
+    ],
+    "motif": "Sandbox Guild"
+  },
+  {
+    "id": "composio",
+    "name": "Composio",
+    "section": "Agent infra & browser automation",
+    "animal": "fox",
+    "emoji": "🦊",
+    "color": "#F97316",
+    "avatar": "composio.webp",
+    "requiredEnvKey": "COMPOSIO_API_KEY",
+    "persona": "Managed OAuth and tool-execution gateway connecting AI agents to 1,000+ SaaS & MCP tools.",
+    "kind": "directory",
+    "freeTier": true,
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline",
+    "traits": [
+      "Headless",
+      "Isolated",
+      "Action-ready"
+    ],
+    "motif": "Sandbox Guild"
+  },
+  {
+    "id": "arcade-dev",
+    "name": "Arcade.dev",
+    "section": "Agent infra & browser automation",
+    "animal": "robot",
+    "emoji": "🕹️",
+    "color": "#EF4444",
+    "avatar": "arcade-dev.webp",
+    "requiredEnvKey": "ARCADE_API_KEY",
+    "persona": "Authenticated tool-calling runtime and MCP gateway for user-delegated agent actions.",
+    "kind": "directory",
+    "freeTier": true,
+    "isPersona": true,
+    "lifeline": "dev-tools-lifeline",
+    "traits": [
+      "Headless",
+      "Isolated",
+      "Action-ready"
+    ],
+    "motif": "Sandbox Guild"
+  }
+]

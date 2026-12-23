@@ -45,7 +45,12 @@ const nextConfig = {
     "*": ["./certs/supabase-ca.crt"],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Session, health, and auth JSON must not be stored by browsers or
+      // shared caches. `no-store` is also safe for SSE (`/api/guild/stream`).
+      { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },
+    ];
   },
 };
 

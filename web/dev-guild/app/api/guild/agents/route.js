@@ -24,6 +24,7 @@ import { validEndpointUrl } from "../../../../lib/endpointUrl.js";
 export const dynamic = "force-dynamic";
 
 import { isDemoMode } from "../../../../lib/demo.js";
+import { rejectBot } from "../../../../lib/botid.js";
 
 export async function GET(request) {
   if (isDemoMode()) {
@@ -38,6 +39,10 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  // Vercel BotID: reject automated browser traffic. Owner-token scripts
+  // that send Authorization: Bearer skip the browser-only challenge.
+  const botBlocked = await rejectBot(request, { allowBearer: true });
+  if (botBlocked) return botBlocked;
   if (isDemoMode()) {
     return NextResponse.json({ error: "Custom agents are disabled in public demo mode." }, { status: 401 });
   }

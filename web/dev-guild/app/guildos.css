@@ -54,8 +54,8 @@ html[data-reduce-motion="1"] .os-wallpaper i { filter: blur(30px); }
 /* ---------- Guild Island ---------- */
 .guild-island { position: relative; z-index: 8; }
 .os-root > .guild-island { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 120px); }
-.root-bar-island { display: flex; justify-content: center; min-width: 0; max-width: min(62vw, 250px); }
-.root-bar-island .guild-island { max-width: 100%; }
+.root-bar-island { display: flex; justify-content: center; min-width: 0; max-width: 100%; overflow: visible; position: static; z-index: 1; }
+.root-bar-island .guild-island { position: static; max-width: 100%; }
 .gi-pill { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 36px; padding: 6px 14px; border: 0; border-radius: 999px; background: #000; color: #fff; font-size: 14px; box-shadow: 0 0 0 0.5px rgba(255,255,255,0.22), 0 6px 18px rgba(0,0,0,0.45); white-space: nowrap; overflow: hidden; }
 .gi-pill strong { font-weight: 650; }
 .gi-detail { color: rgba(255,255,255,0.72); overflow: hidden; text-overflow: ellipsis; }
@@ -104,10 +104,12 @@ html[data-reduce-motion="1"] .os-wallpaper i { filter: blur(30px); }
 .agent-more b { color: #fff; font-weight: 600; }
 
 /* ---------- Overlays: Control Center, switcher, sheets ---------- */
-.os-overlay { position: absolute; inset: 0; z-index: 40; background: rgba(0,0,0,0.45); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); display: flex; flex-direction: column; animation: fade-in 0.18s ease; }
+.os-overlay { position: absolute; inset: 0; z-index: 40; background: rgba(0,0,0,0.55); display: flex; flex-direction: column; animation: fade-in 0.18s ease; }
+.os-overlay::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
+.os-overlay > * { position: relative; z-index: 1; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-.os-overlay.cc { justify-content: flex-start; padding: calc(56px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); overflow-y: auto; }
-.cc-sheet { width: 100%; max-width: 420px; margin: 0 auto; }
+.os-overlay.cc { justify-content: flex-start; padding: calc(56px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+.cc-sheet { width: 100%; max-width: 420px; margin: 0 auto; overflow-y: auto; max-height: 100%; }
 .cc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .cc-block { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; border-radius: 28px; background: rgba(60,60,67,0.45); grid-column: span 2; }
 .cc-block.runtime { display: flex; flex-direction: column; gap: 8px; }

@@ -1,5 +1,7 @@
 # Observability (OpenTelemetry)
 
+<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+
 The `collaborate serve` broker exports OpenTelemetry traces and metrics over OTLP/HTTP when
 `OTEL_EXPORTER_OTLP_ENDPOINT` is set. With no endpoint configured, telemetry is fully disabled
 and the broker behaves exactly as before.
