@@ -1,10 +1,17 @@
 "use client";
 
 // Guild apps: the home grid, Claims, Tasks, Reviews, Audit, Files, Runtime,
-// Terminal and Settings screens from the "Dev Guild iOS" concept, wired to
+// Terminal and Settings screens for the Ping-Pong iOS shell, wired to
 // the real backend (/api/guild/workflow, /api/health, the Fly terminal).
 import { useCallback, useEffect, useState } from "react";
 import { timeLabel } from "./components";
+import {
+  INFRA_ALIAS_HOST,
+  PRODUCT_DOMAIN,
+  PRODUCT_NAME,
+  REPO_URL,
+  SHORT_LABEL,
+} from "../lib/brand.js";
 import {
   applyDemoOp,
   readDemoWorkflowMessages,
@@ -54,7 +61,7 @@ export const APPS = [
 async function call(path, options) {
   const res = await fetch(path, { ...options, headers: { "Content-Type": "application/json", ...(options && options.headers) } });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "The guild didn't answer.");
+  if (!res.ok) throw new Error(data.error || `${PRODUCT_NAME} didn't answer.`);
   return data;
 }
 
@@ -516,13 +523,13 @@ export function SettingsApp({ appearance, setAppearance, onSignOut, role, ownerN
       setInstallNote("Already running from the Home Screen.");
       return;
     }
-    setInstallNote("In Safari, tap Share, then Add to Home Screen. Dev Guild then opens full screen.");
+    setInstallNote(`In Safari, tap Share, then Add to Home Screen. ${SHORT_LABEL} then opens full screen.`);
   }
   return (
     <>
       <Group title="Account">
-        <Row title={ownerName || "Owner"} sub={demoMode ? "Signed in as the public demo visitor" : (role === "owner" ? "Guild owner" : `Signed in as ${role}`)} />
-        {demoMode ? <Row title="Owner sign-in" sub="The public demo has no PIN. Deploy your own guild to sign in as owner." right={<a className="pill-btn" href="https://github.com/DeontewattsV1/Collaborate.asciidoc/blob/main/docs/DEV-GUILD.md" target="_blank" rel="noreferrer">How</a>} /> : null}
+        <Row title={ownerName || "Owner"} sub={demoMode ? "Signed in as the public demo visitor" : (role === "owner" ? "Workspace owner" : `Signed in as ${role}`)} />
+        {demoMode ? <Row title="Owner sign-in" sub={`The public demo has no PIN. Deploy your own ${PRODUCT_NAME} workspace to sign in as owner.`} right={<a className="pill-btn" href={`${REPO_URL}/blob/main/README.md#quickstart`} target="_blank" rel="noreferrer">How</a>} /> : null}
         {onSignOut ? <Row title="Sign out" tone="red" onClick={onSignOut} /> : null}
       </Group>
       <Group title="Appearance" footer="Saved on this device only.">
@@ -536,7 +543,7 @@ export function SettingsApp({ appearance, setAppearance, onSignOut, role, ownerN
         <Toggle label="Reduce motion" checked={appearance.reduceMotion} onChange={(v) => setAppearance({ reduceMotion: v })} />
         <Toggle label="Haptics" checked={appearance.haptics} onChange={(v) => setAppearance({ haptics: v })} />
       </Group>
-      <Group title="Install" footer={installNote || "In Safari, tap Share, then Add to Home Screen to run Dev Guild full screen like an app."}>
+      <Group title="Install" footer={installNote || `In Safari, tap Share, then Add to Home Screen to run ${SHORT_LABEL} full screen like an app.`}>
         <Row title="Add to Home Screen" sub="Shows the Safari install steps." onClick={addToHome} right={<span className="pill-btn">Show</span>} />
       </Group>
     </>

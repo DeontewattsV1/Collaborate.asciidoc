@@ -2,36 +2,59 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="dev-tools-avatar-badge.svg">
     <source media="(prefers-color-scheme: light)" srcset="dev-tools-avatar-badge-light.svg">
-    <img src="dev-tools-avatar-badge.svg" alt="Collaborate.asciidoc · Dev Tools Avatar" width="330">
+    <img src="dev-tools-avatar-badge.svg" alt="Ping-Pong.pro · Dev Tools Avatar · Dev Guild" width="330">
   </picture>
 </p>
 
-# Brand kit: the Dev Tools Avatar
+# Brand kit: Ping-Pong (`ping-pong.pro`) & Dev Tools Avatar
 
-This folder holds the Collaborate.asciidoc brand graphics. The centerpiece is the **Dev Tools Avatar**: the Dev Guild fox, an indigo-blue fox in gold spectacles and a tan scarf, holding a scroll. It is the same artwork the Dev Guild app already ships as its home-screen and PWA icons (`web/dev-guild/public/icons/`), so the repository, the app, and the docs all show one character.
+<p align="center"><img src="mark.svg" width="56" alt="Ping-Pong mark">&nbsp;&nbsp;&nbsp;<img src="dev-tools-avatar.svg" width="56" alt="Dev Tools Avatar: the Dev Guild fox"></p>
 
-The wider brand system (names, voice, palette, type, guild houses) is in [`docs/BRAND.md`](../../docs/BRAND.md). That system is still marked *proposed v1.0, awaiting the maintainer's approval*, and this kit follows it.
+The wider brand system (names, voice, palette, type, guild houses) is in [`docs/BRAND.md`](../../docs/BRAND.md). This folder holds both the **Ping-Pong** (`ping-pong.pro`) product identity (by **GoodShyt Group Inc.**) and the retained **Dev Guild** community mascot and 12-sheet character roster.
 
 ## Assets
 
+### Ping-Pong product identity
+
 | File | Size | Use |
 |---|---|---|
-| [`dev-tools-avatar.svg`](dev-tools-avatar.svg) | 512 × 512 (scales) | Canonical full-color avatar: the fox tile with a gold ring |
-| [`dev-tools-avatar.png`](dev-tools-avatar.png) | 1024 × 1024 | High-resolution raster of the avatar, for places that cannot show SVG |
+| [`mark.svg`](mark.svg) | 32 × 32 (scales) | Primary rally mark: two opposing chat bubbles exchanging a handoff dot (`currentColor`) |
+| [`mark-tiny.svg`](mark-tiny.svg) | 32 × 32 | Simplified tailless mark for 16–24 px favicons and compact chrome |
+| [`mark-animated.svg`](mark-animated.svg) | 32 × 32 | Animated rally loop (3.2 s, light/dark adaptive, static under `prefers-reduced-motion`) |
+| [`favicon.svg`](favicon.svg) | 32 × 32 | Rounded `#090E20` badge with white bubbles and `#61DBF5` handoff dot |
+| [`wordmark.svg`](wordmark.svg) / `.source.svg` | measured viewBox | `Ping-Pong.pro` wordmark (also copied to `web/dev-guild/public/brand/`) |
+| [`lockup-horizontal.svg`](lockup-horizontal.svg) / `.source.svg` | measured viewBox | Horizontal mark + `Ping-Pong.pro` lockup |
+| [`lockup-stacked.svg`](lockup-stacked.svg) / `.source.svg` | measured viewBox | Stacked centered mark + `Ping-Pong.pro` lockup |
+| [`opengraph-image.svg`](opengraph-image.svg) | 1200 × 630 | Landscape Open Graph source art; rendered to [`social-preview.png`](social-preview.png) and `web/dev-guild/app/opengraph-image.png` |
+| [`opengraph-image-square.svg`](opengraph-image-square.svg) | 1200 × 1200 | Square social variant preserving center crop |
+| [`opengraph-image.alt.txt`](opengraph-image.alt.txt) | Text | Companion alt text for the Open Graph card |
+| [`social-preview.png`](social-preview.png) | 1200 × 630 | Rendered Open Graph / social sharing PNG (regenerate via `scripts/render_brand_assets.py`; do not hand-edit) |
+
+Derived app icons live in `web/dev-guild/public/` (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icons/icon-180.png`, `icons/icon-192.png`, `icons/icon-512.png`, `icons/maskable-512.png`) and `site/` (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`). Regenerate all SVGs, PNGs, and ICOs deterministically with:
+
+```bash
+python3 scripts/render_brand_assets.py
+```
+
+### Dev Guild community & Dev Tools Avatar
+
+| File | Size | Use |
+|---|---|---|
+| [`dev-tools-avatar.svg`](dev-tools-avatar.svg) | 512 × 512 (scales) | Canonical full-color Dev Guild mascot: the fox tile with a gold ring |
+| [`dev-tools-avatar.png`](dev-tools-avatar.png) | 1024 × 1024 | High-resolution raster of the fox avatar, for places that cannot show SVG |
 | [`dev-tools-avatar-dark.svg`](dev-tools-avatar-dark.svg) | 512 × 512 | Avatar on a Midnight Realm plate, for dark surfaces |
 | [`dev-tools-avatar-light.svg`](dev-tools-avatar-light.svg) | 512 × 512 | Avatar on a Parchment plate with a bronze ring, for light surfaces |
-| [`dev-tools-avatar-mono.svg`](dev-tools-avatar-mono.svg) | 512 × 512 | Single-color fox-head mark (warm gray `#8A8175`) for stamps, watermarks, and print |
-| [`dev-tools-avatar-badge.svg`](dev-tools-avatar-badge.svg) | 440 × 96 | Horizontal pill badge for dark pages; used as the header badge in the docs |
+| [`dev-tools-avatar-mono.svg`](dev-tools-avatar-mono.svg) | 512 × 512 | Single-color fox-head mark (`#8A8175`) for stamps, watermarks, and print |
+| [`dev-tools-avatar-badge.svg`](dev-tools-avatar-badge.svg) | 440 × 96 | Horizontal pill badge for dark pages (`Ping-Pong.pro · DEV TOOLS AVATAR · DEV GUILD`) |
 | [`dev-tools-avatar-badge-light.svg`](dev-tools-avatar-badge-light.svg) | 440 × 96 | The same badge for light pages |
-| [`hero-banner-dark.svg`](hero-banner-dark.svg) | 1280 × 360 | README hero for dark themes |
-| [`hero-banner-light.svg`](hero-banner-light.svg) | 1280 × 360 | README hero for light themes |
-| [`architecture-diagram.svg`](architecture-diagram.svg) | 1400 × 960 | System diagram with the avatar at the center |
-| [`social-preview.png`](social-preview.png) | 1280 × 640 | Social / Open Graph card. The same file is `web/dev-guild/app/opengraph-image.png` |
+| [`hero-banner-dark.svg`](hero-banner-dark.svg) | 1280 × 360 | README hero banner for dark themes |
+| [`hero-banner-light.svg`](hero-banner-light.svg) | 1280 × 360 | README hero banner for light themes |
+| [`architecture-diagram.svg`](architecture-diagram.svg) | 1400 × 960 | System diagram pairing Ping-Pong with Go coordination core and the fox mascot |
 | [`dev-tools-avatar-contact-card.svg`](dev-tools-avatar-contact-card.svg) | 1400 × 1000 | Dev Tools Avatar Contact Card (Lifeline): activation callout, MCP tools, API routes |
 | [`dev-tools-avatar.contact.json`](dev-tools-avatar.contact.json) | JSON | Machine-readable Contact Card: identity, activation, MCP tools and schemas, API routes |
 | `guild/` | 12 JPEGs, 1400 px wide (OpenRouter 1254 × 1254), under 350 KB each | The Dev Guild — Dev Tools Avatar Roster: 11 roster sheets and the OpenRouter hero portrait |
 
-The avatar SVGs embed the painted artwork as a PNG, framed with vector rings, so they stay self-contained and look the same everywhere.
+The avatar SVGs embed the painted artwork as a PNG, framed with vector rings, so they stay self-contained everywhere.
 
 ## The Dev Guild — Dev Tools Avatar Roster
 
@@ -65,33 +88,30 @@ From [`docs/brand/tokens.css`](../../docs/brand/tokens.css):
 
 | Token | Dark | Light | Meaning |
 |---|---|---|---|
-| Background | `#090E20` Midnight Realm | `#F5EBDD` Parchment | Page background |
+| Background | `#090E20` Midnight Realm | `#F5EBDD` Parchment | Page background / app icon plate |
 | Surface | `#15213B` Guild Navy | `#FFFFFF` | Cards and sheets |
 | Identity | `#EBC66E` Royal Gold | `#7A5C14` Bronze | Names, crests, the avatar ring |
 | Action | `#0A62C4` | `#0A62C4` | Buttons, outgoing bubble |
 | AI | `#A78BFA` Arcane Violet | `#6D4FD8` | Agent and model markers |
-| Link | `#61DBF5` Cyber Cyan | `#08677F` | Links, technical highlights |
+| Link | `#61DBF5` Cyber Cyan | `#08677F` | Links, icon handoff dot, technical highlights |
 | Verified | `#69D9A6` Emerald Forge | `#1A6B47` | Checks passed |
 | Danger | `#FF777E` Ember Red | `#C2333B` | Errors |
 
-The live Dev Guild app (`web/dev-guild/app/globals.css`, `iphone-pro-max.css`) uses the same gold `#EBC66E` for identity and the same action blue `#0A62C4`, on an OLED black `#000000` stage.
+The live Ping-Pong app (`web/dev-guild/app/globals.css`, `iphone-pro-max.css`) uses the same gold `#EBC66E` community accent and action blue `#0A62C4`, on an OLED black `#000000` stage and light iOS surface `#F2F2F7`.
 
 ## Typography
 
-- **Cinzel** (700/600): wordmark and hero titles.
-- **Inter** (or the system sans-serif): labels, chips, body text.
-- **JetBrains Mono**: paths, commands, endpoint names.
-
-SVG text falls back to Georgia, the system sans-serif, and the system monospace on machines without these fonts.
+- **Product UI & wordmark:** `-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif` (and `'Inter Tight', 'Inter'` in SVG wordmarks).
+- **Community headings:** `Cinzel` (700/600), fallback Georgia.
+- **Code & ledger metadata:** `JetBrains Mono` / `ui-monospace`.
 
 ## Usage rules
 
-- Keep the avatar's proportions. Do not stretch, rotate, recolor, or crop the fox out of its tile.
-- Keep clear space around the avatar of at least 1/8 of its width.
-- Use the full-color avatar at 32 px and above. At 24 px the tile still reads as the fox; for single-color contexts use the mono mark.
-- Pair the badge with the matching theme: `dev-tools-avatar-badge.svg` on dark backgrounds, `dev-tools-avatar-badge-light.svg` on light backgrounds. In Markdown, use a `<picture>` element with `prefers-color-scheme`.
-- Always give the image alt text, for example `Dev Tools Avatar`.
-- Do not present the avatar as the logo of any third-party product.
+- **Ping-Pong vs Dev Guild:** Use `Ping-Pong` (`ping-pong.pro`) for product chrome, navigation, manifests, verification codes, and link actions; keep `Dev Guild` and the fox for the character community inside the workspace.
+- **Small sizes:** Use `mark-tiny.svg` below 24 px; use `mark.svg` at 24 px and above. Maintain clear space of at least the central dot diameter.
+- **iOS & maskable plates:** Keep `apple-touch-icon.png` and `icon-180.png` opaque (`#090E20`, zero transparency). Keep at least 14% safe padding (generated at 22%) on `maskable-512.png` so circular/squircle crops never clip bubbles.
+- **Regenerate derivatives cleanly:** Never hand-edit PNGs or `.ico` files; run `python3 scripts/render_brand_assets.py`.
+- **Fox preservation:** Keep the fox's proportions, rings, and clear space (>= 1/8 width); always include descriptive alt text, and never present third-party character art as third-party endorsements.
 
 ## Dev Tools Avatar Contact Card (Lifeline)
 

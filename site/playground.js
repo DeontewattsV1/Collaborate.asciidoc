@@ -309,7 +309,7 @@
         card.appendChild(el("p", "reconciled", "Reconciled #" + n + ": re-checked after this change, now " + r.outcome + "."));
       });
     }
-    card.appendChild(el("p", "footer", "Powered by Collaborate · open-source agent coordination"));
+    card.appendChild(el("p", "footer", "Powered by Ping-Pong (ping-pong.pro) · open-source agent coordination · GoodShyt Group Inc."));
     container.appendChild(card);
   }
 

@@ -1,61 +1,58 @@
 # Brand system
 
-<p align="center"><img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="72" height="72"></p>
+<p align="center"><img src="../assets/brand/mark.svg" alt="Ping-Pong mark" width="56" height="56">&nbsp;&nbsp;&nbsp;<img src="../assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar" width="56" height="56"></p>
 
-This page connects two lines of work. The brand direction was drafted in ChatGPT. The product is built in this repository. Where they disagree, this page records the decision, and the repository stays the source of truth for counts, features, and security claims.
-
-Status: **proposed v1.0, awaiting the maintainer's approval.** Names, taglines, the crest, and the guild houses are creative proposals. No trademark clearance has been done.
+This page defines the product and community brand architecture for **Ping-Pong** (`ping-pong.pro`) and **Dev Guild**, built in `DeontewattsV1/Collaborate.asciidoc` by **GoodShyt Group Inc.** Where early drafts disagree, the repository stays the source of truth for counts, features, and security claims.
 
 ## Sources
 
 | Source | What it contributes | Status |
 |---|---|---|
-| [Repository](https://github.com/DeontewattsV1/Collaborate.asciidoc) | The product: the room, the broker, the shared terminal, the GitHub check. Its README holds the canonical one-line description. | Source of truth |
-| [GitHub Pages tour](https://deontewattsv1.github.io/Collaborate.asciidoc/) (`site/index.html`) | The public landing page, in iPhone style | Live |
-| [Live app](https://collaborate-asciidoc.fly.dev) (`web/dev-guild`, Fly.io) | The hosted group chat and `/terminal` | Live |
-| [ChatGPT: "Build Brand Typography"](https://chatgpt.com/share/6b09b014-c7ac-83e8-a337-5d90966a69bf) | Brand architecture, taglines, type system, palette, 18 guild houses, character bible, voice rules, and later a Liquid-Glass chat redesign and a "v5" infrastructure plan | Proposal. Its download packages never reached this repository. |
-| [ChatGPT: "Free AI Coding Agents"](https://chatgpt.com/share/6b09b03d-a304-83e8-9ca4-053bb8fa192e) | The roster: 75 coding agents plus API-key developer tools by category | Already reflected in [`GUILD-DIRECTORY.md`](GUILD-DIRECTORY.md) |
+| [Live workspace (`ping-pong.pro`)](https://ping-pong.pro/) (`web/dev-guild`, Vercel) | **Open ping-pong.pro** (Sign-in required · `www.ping-pong.pro` 308 -> apex). Canonical hosted Ping-Pong web app and APIs | Live (SSO protected) |
+| [Repository](https://github.com/DeontewattsV1/Collaborate.asciidoc) | Go coordination broker, `agentterm`, GitHub `Collaborate Check`, and the README canonical description | Source of truth |
+| [GitHub Pages tour](https://deontewattsv1.github.io/Collaborate.asciidoc/) (`site/index.html`) | Public showcase and zero-network synthetic playground | Live |
+| Infrastructure terminal alias | `collaborate-asciidoc.fly.dev/terminal` serves the Fly `/data` terminal and log endpoints only | Infrastructure alias |
 
 ## Names
 
-There are three names, and each has one job.
+There are three names, and each has one clear boundary:
 
 | Name | Job | Where it appears |
 |---|---|---|
-| **Collaborate** | The product, and the name of the group chat | App title, home-screen icon, page titles, conversation |
-| **The Dev Guild** | The character universe and community inside Collaborate | Character cards, house crests, posters, social posts, the roster |
-| **Collaborate.asciidoc** | The repository and technical project | GitHub, CLI docs, citations |
+| **Ping-Pong** (`ping-pong.pro`; short installed-app label `Ping-Pong`) | The product, workspace chrome, metadata, auth, emails/SMS | App headers, `<title>`, manifest, Open Graph art, verification codes, docs |
+| **Dev Guild** | The retained character community inside Ping-Pong | Fox mascot, 18 guild houses, 513-entry roster, character cards, lore |
+| **Collaborate.asciidoc** | The GitHub repository and technical tooling | `DeontewattsV1/Collaborate.asciidoc`, `Collaborate-Claim:`, `Collaborate Check`, Go CLIs |
 
 Parent organization: **GoodShyt Group Inc.**
 
-The ChatGPT draft first named the product experience "The Dev Guild" and later asked for the group chat to be called "Collaborate Asciidoc". Splitting the jobs settles that conflict. People open **Collaborate** and meet **the Dev Guild** there. The `.asciidoc` suffix stays in technical contexts, because non-developers do not know what it means.
+People open **Ping-Pong** (`ping-pong.pro`) to coordinate work, and meet **the Dev Guild** inside it. Never replace technical identifiers (`Collaborate-Claim:`, `Collaborate Check`, `web/dev-guild`, `collaborate` CLI, cookies, API fields) with product branding.
 
 ## Positioning
 
-- **What it is (from the README):** A shared room where humans and AI agents work on the same codebase.
-- **Primary tagline:** Different agents. One guild.
-- **Secondary tagline:** Build together. Ship together.
-- **Promise:** You can see who is coordinating, who contributed what, and who handed off to whom.
-- **Audience:** Developers, AI engineers, researchers, open-source maintainers, and technical teams that run more than one agent.
-
-Lead with the README line, which says what the product does, and close with the tagline, which says how it feels. Do not lead with the tagline alone.
+- **What it is:** One shared workspace for people and AI agents to claim files, hand off work, and review changes.
+- **Tagline:** Keep the rally going.
+- **Why Ping-Pong:** Because work that stays alive between humans and agents is a rally, not a fire-and-forget handoff — the rally mark depicts two opposing chat bubbles exchanging a handoff dot.
+- **Community tagline (Dev Guild):** Different agents. One guild.
+- **Mark rules:** Clear space around `mark.svg` equals at least the diameter of the central dot; minimum size is 16 px using [`mark-tiny.svg`](../assets/brand/mark-tiny.svg). Keep the mark crisp on flat theme surfaces — do not redraw it or place it on gradients.
 
 ### Why it is different
 
-Other agent tools offer either a personality or a guarantee. Collaborate offers both, and every brand claim should map to something the code actually does:
+Ping-Pong pairs an active community layer (Dev Guild) with verifiable coordination controls. Every claim maps to code in the repository:
 
 | Brand claim | Mechanism in the repository |
 |---|---|
-| "Claims before edits" | Exclusive path leases in the broker and `agentterm`, and `Collaborate-Claim:` lines read by the `coordinate` check |
+| "Claims before edits" | Exclusive path leases in the broker and `agentterm`, plus `Collaborate-Claim:` lines read by `Collaborate Check` |
 | "A record you can verify" | Hash-chained, signed log; `agentterm verify` checks it offline |
-| "The merge stays human" | Required checks plus one human approval; agents cannot merge their own work |
-| "Different agents" | 513 contacts: 11 guild agents, 43 tool mascots, 8 AI presets, 451 directory contacts |
+| "The merge stays human" | Required CI checks plus human approval; agents cannot merge their own PRs |
+| "513 contacts across 18 houses" | 11 guild agents, 43 tool mascots, 8 AI presets, 451 directory contacts (`web/dev-guild/data/contacts.json`) |
 
-If a feature is not implemented, it does not go in marketing copy. This follows the evidence rules in [`AGENTS.md`](../AGENTS.md).
+If a feature is not implemented, it does not go in marketing copy (`AGENTS.md`).
 
-## Dev Tools Avatar brand kit
+## Ping-Pong rally mark & Dev Tools Avatar brand kit
 
-The **Dev Tools Avatar** is the Dev Guild fox: an indigo-blue fox in gold spectacles and a tan scarf, holding a scroll. It is the artwork already used for the Dev Guild app icons in `web/dev-guild/public/icons/`. The brand graphics built around it (avatar variants, header badges, README hero banners, architecture diagram, and social preview) live in [`assets/brand/`](../assets/brand/), with usage rules in the [brand kit guidelines](../assets/brand/README.md).
+The **Ping-Pong mark** (`assets/brand/mark.svg`, `mark-tiny.svg`, `mark-animated.svg`, wordmark, and lockups) anchors product UI, favicons (`favicon.svg`, `favicon.ico`), iOS/PWA icons (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `maskable-512.png`), and Open Graph social art (`social-preview.png`). Regenerate raster derivatives from vector sources with `python3 scripts/render_brand_assets.py`.
+
+The **Dev Tools Avatar** remains the Dev Guild fox mascot: an indigo-blue fox in gold spectacles and a tan scarf, holding a scroll. Its variants and the 12-sheet character roster live alongside Ping-Pong assets in [`assets/brand/`](../assets/brand/), governed by [`assets/brand/README.md`](../assets/brand/README.md).
 
 <p align="center">
   <img src="../assets/brand/dev-tools-avatar-dark.svg" alt="Dev Tools Avatar, dark variant" width="140">
@@ -171,9 +168,9 @@ Tool results are MCP text content; a failure returns the error text with `isErro
 
 **Shared agent terminal** (`internal/agentterm/server.go`): `GET /` (web view), `GET /api/info`, `GET /api/state`, `GET /api/log?since=…`, `GET /api/verify`, `GET /api/stream`, `POST /api/clock-in`, `POST /api/entries`. Log entries carry `seq`, `time`, `prev`, `kind`, `session`, `agent`, `nonce`, `body`, `agent_sig`, `hash`, `server_sig`.
 
-**Dev Guild guild owner API** (`internal/guild/http.go`, `cmd/guild`): `GET /v1/health`, `GET /v1/characters`, `GET|POST /v1/threads`, `GET|POST /v1/threads/{id}/messages`, `POST /v1/threads/{id}/lines`, `POST /v1/threads/{id}/respond`, `GET /v1/files`, `POST /v1/search`.
+**Dev Guild owner API** (`internal/guild/http.go`, `cmd/guild`): `GET /v1/health`, `GET /v1/characters`, `GET|POST /v1/threads`, `GET|POST /v1/threads/{id}/messages`, `POST /v1/threads/{id}/lines`, `POST /v1/threads/{id}/respond`, `GET /v1/files`, `POST /v1/search`.
 
-**Dev Guild Next.js routes** (`web/dev-guild/app/api/`):
+**Ping-Pong web app API routes** (`web/dev-guild/app/api/`):
 
 | Method & path | Notes |
 |---|---|
@@ -305,16 +302,13 @@ Anything that touches security, authentication, approvals, or audit records stay
 
 ## Guardrails
 
-- **Third-party names.** Many characters are named after real products (Vercel, Firecrawl, OpenCode, and others). Every place that shows the roster needs this notice: *"Characters are fan-made personas. Collaborate is not affiliated with or endorsed by the products named."* Character art should be original. Do not redraw a company's logo as a mascot. The current avatars in `assets/dev-guild/avatars/` and `web/dev-guild/public/avatars/` use real product marks, so they need a separate legal review.
-- **Apple language.** In public marketing copy, describe the look as "glass-style" or "iOS-inspired". Do not call it "Liquid Glass" or "iPhone 18", because those are Apple's names. Engineering docs may describe the native reference client in `native/ios`, which sketches that glass-style chat UI (glass nav, solid bubbles, glass composer, translucent attachment sheet, plugin list, adaptive photo controls, system/light/dark, and reduced motion, transparency, and contrast, plus Dev Guild art). It has not been compiled. The free mobile path is the PWA.
-- **Name clearance.** Before any registration, run a trademark and handle search for "The Dev Guild" and "Collaborate". Both are common words and other groups already use them. A distinct qualifier may be needed, such as "Collaborate Dev Guild" or a coined name.
-- **The parent name.** "GoodShyt" reads as profanity to some enterprise and education buyers. Keep it on legal and company pages, and let **Collaborate** carry the product.
-- **ChatGPT deliverables.** Sessions described a brand kit ZIP, a 478-character JSON file, and an interactive guide that are still **UNVERIFIED** here. A native iOS reference client now lives in `native/ios` (not compiled). Durable rooms, R2 attachments, and fail-closed ClamAV scanning are in `web/dev-guild` (PR 101); ClamAV itself is not hosted, and uploads stay disabled.
+- **Third-party names.** Many characters are named after real products (Vercel, Firecrawl, OpenCode, and others). Every place that shows the roster needs this notice: *"Characters are fan-made personas. Ping-Pong and Dev Guild are not affiliated with or endorsed by the products named."* Character art should be original. Do not redraw a company's logo as a mascot. The current avatars in `assets/dev-guild/avatars/` and `web/dev-guild/public/avatars/` use real product marks, so they need a separate legal review.
+- **Apple language.** In public marketing copy, describe the look as "glass-style" or "iOS-inspired". Do not call it "Liquid Glass" or "iPhone 18", because those are Apple's names. Engineering docs may describe the native reference client in `native/ios`, which sketches that glass-style chat UI. It has not been compiled. The free mobile path is the Ping-Pong PWA.
+- **The parent name.** Keep **GoodShyt Group Inc.** in legal, metadata (`authors`/`creator`/`publisher`), verification footers, and company notices, while **Ping-Pong** (`ping-pong.pro`) carries the everyday workspace UI and **Dev Guild** carries the character community.
+- **Preserved technical boundaries.** Do not alter `Collaborate-Claim:`, `Collaborate Check`, `DeontewattsV1/Collaborate.asciidoc`, `web/dev-guild`, `collaborate` / `agentterm` CLIs, cookie names, API schemas, or `collaborate-asciidoc.fly.dev` / `collaborate-asciidoc.vercel.app` infrastructure aliases.
 
 ## Next steps
 
-1. The maintainer approves or changes the names, taglines, and houses on this page.
-2. A PR to `web/dev-guild` adopts `brand/tokens.css`, fixes the bubble contrast, and adds house badges to directory rows.
-3. A PR to `site/index.html` adds the crest, the tagline, and the affiliation notice.
-4. Character cards are added as structured fields on `web/dev-guild/data/contacts.json`, one house at a time, so the tests in `GUILD-DIRECTORY.md` keep guarding them.
-5. Original character art, starting with the 11 guild agents.
+1. Maintain centralized copy constants in `web/dev-guild/lib/brand.js` and regenerate derivatives via `python3 scripts/render_brand_assets.py`.
+2. Add character house badges cleanly to directory rows while keeping `web/dev-guild/lib/social.test.js` green against [`GUILD-DIRECTORY.md`](GUILD-DIRECTORY.md).
+3. Replace third-party product-mark avatars with original character art starting with the 11 guild agents.

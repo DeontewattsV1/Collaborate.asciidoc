@@ -10,6 +10,7 @@ import {
 } from "crypto";
 import { getOwnerToken, revokeSession, sessionEpoch } from "./auth.js";
 import { isDemoMode } from "./demo.js";
+import { formatVerificationEmail, formatVerificationSms } from "./brand.js";
 
 export const ACCOUNT_COOKIE_NAME = "guild_account";
 export const OAUTH_STATE_COOKIE_NAME = "guild_oauth_state";
@@ -660,8 +661,7 @@ async function deliverEmailOtp(destination, code, { env, fetchImpl = fetch } = {
       body: JSON.stringify({
         from,
         to: [destination],
-        subject: `Your Dev Guild verification code: ${code}`,
-        text: `Your Dev Guild sign-in code is ${code}. It expires in 10 minutes. If you did not request this, you can ignore this email.`,
+        ...formatVerificationEmail(code),
       }),
     });
     if (!res.ok) {
@@ -691,7 +691,7 @@ async function deliverSmsOtp(destination, code, { env, fetchImpl = fetch } = {})
       body: new URLSearchParams({
         To: destination,
         From: from,
-        Body: `Your Dev Guild verification code is ${code}. It expires in 10 minutes.`,
+        Body: formatVerificationSms(code),
       }),
     });
     if (!res.ok) {

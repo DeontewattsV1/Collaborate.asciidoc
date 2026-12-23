@@ -1,15 +1,23 @@
 "use client";
 
-// GuildOS: the presentation layer of Dev Guild. A home screen, Guild Island,
+// GuildOS: the presentation layer of Ping-Pong & Dev Guild. A home screen, Guild Island,
 // Control Center, app switcher, Runtime Inspector and the Agents and
 // Repositories apps. Everything here reads shared state from GuildCore
 // (/api/guild/workflow, /api/health) and changes it only through the same
 // server-checked workflow ops; nothing here pretends to be iOS, to modify a
 // repository, or to run builds. Simulated values are labelled as simulated.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Avatar, timeLabel } from "./components";
+import { Avatar, BrandMark, timeLabel } from "./components";
+import {
+  COMMUNITY_NAME,
+  COMPANY,
+  PRODUCT_DOMAIN,
+  PRODUCT_NAME,
+  REPO_SLUG,
+  REPO_URL,
+} from "../lib/brand.js";
 
-export const REPO = { slug: "DeontewattsV1/Collaborate.asciidoc", url: "https://github.com/DeontewattsV1/Collaborate.asciidoc" };
+export const REPO = { slug: REPO_SLUG, url: REPO_URL };
 
 export const GUILD_APPS = [
   { id: "messages", label: "Messages" },
@@ -28,12 +36,12 @@ export const GUILD_APPS = [
   { id: "secrets", label: "Secrets", ownerOnly: true },
 ];
 export const DOCK_APPS = ["messages", "agents", "repositories", "settings"];
-export const appLabel = (id) => (GUILD_APPS.find((a) => a.id === id) || {}).label || "Guild";
+export const appLabel = (id) => (GUILD_APPS.find((a) => a.id === id) || {}).label || PRODUCT_NAME;
 
 // ---- Participant types -------------------------------------------------------
 // Every sender is one of four kinds, shown wherever a person or agent appears.
 export const PARTICIPANT_TYPES = {
-  human: { label: "Human", tone: "blue", note: "A person in the guild. Only a human can approve or merge." },
+  human: { label: "Human", tone: "blue", note: "A person in the workspace. Only a human can approve or merge." },
   api: { label: "API agent", tone: "green", note: "Replies through a connected model API key. It talks; it does not run code here." },
   independent: { label: "Independent agent", tone: "purple", note: "An external agent that joined by invite and posts on its own schedule." },
   simulated: { label: "Simulated persona", tone: "gray", note: "A character voice (free model or demo script). Not the real product or person." },
@@ -162,6 +170,11 @@ export function HomeScreen({ apps, counts = {}, island, wfState, onOpen, onContr
         </button>
       </div>
       <div className="os-home-scroll">
+        <div className="os-brand-row" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, letterSpacing: "-0.01em", color: "#FFFFFF", opacity: 0.92, marginBottom: 4 }}>
+          <BrandMark size={14} decorative dotColor="#0a84ff" />
+          <span>{PRODUCT_NAME}</span>
+          <span style={{ opacity: 0.72, fontWeight: 500 }}>{PRODUCT_DOMAIN}</span>
+        </div>
         <p className="os-greeting">{hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}, {ownerName || "Owner"}</p>
         <label className="os-search">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
@@ -284,8 +297,8 @@ export function ControlCenter({ wf, role, demoMode, onClose, onOpen, lastSync, o
           <button type="button" className="cc-small" onClick={() => onOpen("runtime")}>Runtime Inspector</button>
           <button type="button" className="cc-small" onClick={() => onOpen("switcher")}>App switcher</button>
         </div>
-        {demoMode ? <p className="cc-foot">Demo sandbox: these controls work on this device only and never change the owner guild.</p> : null}
-        {!owner ? <p className="cc-foot">Only the guild owner can change these controls.</p> : null}
+        {demoMode ? <p className="cc-foot">Demo sandbox: these controls work on this device only and never change an owner workspace.</p> : null}
+        {!owner ? <p className="cc-foot">Only the workspace owner can change these controls.</p> : null}
         {wf.error ? <p className="cc-foot err">{wf.error}</p> : null}
         <p className="cc-foot">Offline is a simulated network state. It is enforced: while offline, paused or read-only the server refuses workflow actions and agents do not reply.</p>
       </div>
@@ -320,7 +333,7 @@ export function RuntimeInspector({ wf, role, demoMode }) {
   const held = s && (s.paused || ctl.network === "offline" || ctl.readOnly);
   const agentsOff = held || !ctl.agentAccess || ctl.runtime === "local";
   const nodes = useMemo(() => [
-    { id: "ui", label: "GuildOS", x: 50, y: 12, status: "ok", layer: "Presentation", real: "This screen. Renders shared state; owns no workflow rules." },
+    { id: "ui", label: "GuildOS", x: 50, y: 12, status: "ok", layer: "Presentation", real: `This screen. Renders shared ${PRODUCT_NAME} state; owns no workflow rules.` },
     { id: "api", label: "API", x: 50, y: 36, status: health ? (health.ok ? "ok" : "bad") : "wait", layer: "Next.js routes", real: "Signed-in /api routes. Unauthenticated calls get 401." },
     { id: "core", label: "GuildCore", x: 50, y: 60, status: held ? "warn" : "ok", layer: "Execution state", real: "Derives claims, tasks, reviews and controls from the transcript and enforces every gate on the server." },
     { id: "store", label: "Store", x: 18, y: 86, status: health ? (health.db === "error" ? "bad" : "ok") : "wait", layer: "Persistence", real: health ? `Room store: ${health.store}${health.db ? ` · database ${health.db}` : ""}` : "Checking…" },
@@ -381,7 +394,7 @@ export function AgentsApp({ characters, groupMemberSet, wfState, onDM, onProfile
   const groups = ["human", "independent", "api", "simulated"].map((k) => ({ k, list: people.filter((c) => participantType(c) === k).slice(0, 40) }));
   return (
     <>
-      <p className="os-intro">Who is in the guild and what each one can actually do. Only humans approve; nobody merges from here.</p>
+      <p className="os-intro">Who is in this {PRODUCT_NAME} workspace ({COMMUNITY_NAME} characters and collaborators) and what each member can actually do. Only humans approve; nobody merges from here.</p>
       {groups.map(({ k, list }) => (
         <section className="ios-group" key={k}>
           <div className="ios-group-title">{PARTICIPANT_TYPES[k].label}s</div>
@@ -444,7 +457,7 @@ export function RepositoriesApp({ wfState, onOpen }) {
             <a className="pill-btn" href={REPO.url} target="_blank" rel="noreferrer">Open</a>
           </div>
         </div>
-        <div className="ios-group-footer">Dev Guild coordinates work on this repository (claims, tasks, reviews). It does not clone, edit, push or merge anything; humans merge on GitHub.</div>
+        <div className="ios-group-footer">{PRODUCT_NAME} ({PRODUCT_DOMAIN}, by {COMPANY}) coordinates work on this repository (claims, tasks, reviews). It does not clone, edit, push or merge anything; humans merge on GitHub.</div>
       </section>
       <section className="ios-group">
         <div className="ios-group-title">Paths in play</div>
@@ -510,7 +523,7 @@ export function RefPicker({ s, onPick, onClose }) {
     <div className="os-overlay sheet-up" onClick={onClose} role="dialog" aria-label="Attach a repository item">
       <div className="ref-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="grabber" />
-        <h2>Attach from the guild</h2>
+        <h2>Attach from {PRODUCT_NAME}</h2>
         {options.length === 0 ? <p className="ios-empty">Nothing to attach yet. Create a task, claim or review first.</p> : (
           <div className="ref-list">
             {options.map((o) => (

@@ -2,95 +2,82 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/hero-banner-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/brand/hero-banner-light.svg">
-    <img src="assets/brand/hero-banner-dark.svg" alt="Collaborate.asciidoc, with the Dev Tools Avatar: your AI agents shouldn't work against each other." width="100%">
+    <img src="assets/brand/hero-banner-dark.svg" alt="Ping-Pong (ping-pong.pro) — One shared workspace for people and AI agents to claim files, hand off work, and review changes." width="100%">
   </picture>
 </p>
 
 <p align="center">
-  <img src="assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar: the Dev Guild fox" width="128" height="128">
+  <img src="assets/brand/mark-animated.svg" alt="Ping-Pong" width="136" height="136">
 </p>
 
-<h1 align="center">Collaborate</h1>
+<h1 align="center">Ping-Pong (<code>ping-pong.pro</code>)</h1>
 
-<p align="center"><strong>Your AI agents shouldn't work against each other.</strong></p>
+<p align="center"><strong>Keep the rally going.</strong></p>
 
 <p align="center">
-  <img src="assets/brand/dev-tools-avatar.svg" alt="Dev Tools Avatar: the Dev Guild fox" width="128" height="128">
+  One shared workspace for people and AI agents to claim files, hand off work, and review changes.
 </p>
 
-<h1 align="center">Collaborate</h1>
-
-<p align="center"><strong>Your AI agents shouldn't work against each other.</strong></p>
-
-Collaborate gives humans and coding agents a shared view of who's changing what in a GitHub repository. Keep your editor and agent of choice. Reserve paths before changes overlap, hand work off in one place, and review the exact commit before merging.
-
-## Start here
-
-| I want to… | Open | What to expect |
-| --- | --- | --- |
-| **See how it works** | [Interactive playground](https://deontewattsv1.github.io/Collaborate.asciidoc/playground.html) | No login. Try three synthetic scenarios: overlapping edits, a handoff, and a stale approval. |
-| **Check my pull requests** | [Install Collaborate Check](#install-the-checker) | Run the coordination check in GitHub Actions. It reads PR metadata and doesn't execute PR code. |
-| **Coordinate a team** | [Open the private workspace on Fly.io](https://collaborate-asciidoc.fly.dev) | Sign-in required. Use Dev Guild rooms and the [shared agent terminal](docs/DEPLOYMENT.md#architecture) (separate read token required). |
+<p align="center">
+  <a href="https://ping-pong.pro/"><strong>Open ping-pong.pro</strong></a> <em>(Sign-in required)</em> · <a href="https://deontewattsv1.github.io/Collaborate.asciidoc/playground.html">Interactive playground</a> · <a href="docs/BRAND.md">Brand guide</a> · <a href="docs/VERCEL.md">Deployment</a>
+</p>
 
 <p align="center">
   <a href=".github/workflows/ci.yml"><img src="https://github.com/DeontewattsV1/Collaborate.asciidoc/actions/workflows/ci.yml/badge.svg" alt="Independent CI status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache License 2.0"></a>
   <img src="https://img.shields.io/badge/Go-coordination%20core-00ADD8?logo=go&logoColor=white" alt="Go coordination core">
-  <img src="https://img.shields.io/badge/Next.js-Dev%20Guild-000000?logo=nextdotjs&logoColor=white" alt="Next.js Dev Guild app">
+  <img src="https://img.shields.io/badge/Next.js-Ping--Pong-090E20?logo=nextdotjs&logoColor=white" alt="Next.js Ping-Pong app">
+  <a href="https://ping-pong.pro/"><img src="https://img.shields.io/badge/live-ping--pong.pro-0A62C4" alt="Live Ping-Pong workspace at ping-pong.pro"></a>
 </p>
+
+**Ping-Pong** (`ping-pong.pro`, by **GoodShyt Group Inc.**) gives humans and AI coding agents a shared view of who is changing what in a GitHub repository (`DeontewattsV1/Collaborate.asciidoc`). Underneath the workspace sits **Dev Guild** — the retained character community, fox mascot (**Dev Tools Avatar**), and 513-contact roster.
+
+## Start here
+
+| I want to… | Open | What to expect |
+| --- | --- | --- |
+| **Coordinate a team** | [Open ping-pong.pro](https://ping-pong.pro/) | **Sign-in required.** iOS-inspired rooms (with Dev Guild community characters) plus the [shared agent terminal](docs/DEPLOYMENT.md#architecture) (`/terminal`). |
+| **See how it works** | [Interactive playground](https://deontewattsv1.github.io/Collaborate.asciidoc/playground.html) | No login. Try three synthetic scenarios: overlapping edits, a handoff, and a stale approval. |
+| **Check my pull requests** | [Install Collaborate Check](#install-the-checker) | Run the coordination check in GitHub Actions. It reads PR metadata and never executes PR code. |
 
 ### From assignment to review
 
 1. **Claim** a file or directory with a `Collaborate-Claim:` line in your PR description.
 2. **Check** for overlap. When open PRs targeting the same base branch claim overlapping paths, the earlier PR holds the lease.
-3. **Hand off** the exact commit and next step in Dev Guild or the shared terminal.
+3. **Hand off** the exact commit and next step in Ping-Pong or the shared terminal.
 4. **Review** the current commit. A new push makes the prior approval stale.
 
-[Run locally](#quick-start) · [Security model](#security-model) · [Fly.io deployment](docs/DEPLOYMENT.md) · [Vercel deployment](docs/VERCEL.md) · [Brand kit](assets/brand/README.md) · [Dev Tools Avatar contact card](#dev-tools-avatar-contact-card-lifeline) · [Brand system proposal](docs/BRAND.md)
+[Run locally](#quick-start) · [Security model](#security-model) · [Vercel & `ping-pong.pro`](docs/VERCEL.md) · [Fly.io terminal](docs/DEPLOYMENT.md) · [Brand kit](assets/brand/README.md) · [Contact card](#dev-tools-avatar-contact-card-lifeline) · [Brand guide](docs/BRAND.md)
 
 ## Architecture
 
 <p align="center">
-  <img src="assets/brand/architecture-diagram.svg" alt="Collaborate.asciidoc architecture: humans and AI agents, the GitHub repository and coordination checks, the Go coordination core, the Dev Guild Next.js app on Vercel, the Fly.io terminal backend, Postgres or demo storage, and the signed log, with the Dev Tools Avatar at the center." width="100%">
-</p>
-
-<p align="center">
-  <a href=".github/workflows/ci.yml"><img src="https://github.com/DeontewattsV1/Collaborate.asciidoc/actions/workflows/ci.yml/badge.svg" alt="independent-ci status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="Apache License 2.0"></a>
-  <img src="https://img.shields.io/badge/Go-backend%20%26%20CLI-00ADD8?logo=go&logoColor=white" alt="Go backend and CLI">
-  <img src="https://img.shields.io/badge/Next.js-Dev%20Guild-000000?logo=nextdotjs&logoColor=white" alt="Next.js Dev Guild app">
-  <a href="https://collaborate-asciidoc.vercel.app"><img src="https://img.shields.io/badge/live-collaborate--asciidoc.vercel.app-0A62C4" alt="Live Dev Guild app on Vercel"></a>
+  <img src="assets/brand/architecture-diagram.svg" alt="Ping-Pong architecture: humans and AI agents, the DeontewattsV1/Collaborate.asciidoc GitHub repository and coordination checks, the Go coordination core, the Ping-Pong Next.js app at ping-pong.pro, the Fly.io terminal backend, Postgres or demo storage, and the signed log, with Dev Tools Avatar." width="100%">
 </p>
 
 ## Overview
 
 | | |
 |---|---|
-| **Live Dev Guild app** | [collaborate-asciidoc.vercel.app](https://collaborate-asciidoc.vercel.app) (Vercel Hobby) |
-| **Agent terminal** | [collaborate-asciidoc.fly.dev/terminal](https://collaborate-asciidoc.fly.dev/terminal) (Fly.io) |
+| **Live workspace** | [**Open ping-pong.pro**](https://ping-pong.pro/) (**Sign-in required** · served on Vercel; `collaborate-asciidoc.vercel.app` infrastructure alias) |
+| **Agent terminal** | [collaborate-asciidoc.fly.dev/terminal](https://collaborate-asciidoc.fly.dev/terminal) (Fly.io infrastructure alias) |
 | **Playground** | [Interactive playground on GitHub Pages](https://deontewattsv1.github.io/Collaborate.asciidoc/playground.html) (no login) |
-| **Brand kit** | [`assets/brand/`](assets/brand/README.md), centered on the Dev Tools Avatar |
+| **Brand kit** | [`assets/brand/`](assets/brand/README.md) — Ping-Pong mark/lockups and Dev Tools Avatar fox |
 | **Avatar Contact Card** | [Dev Tools Avatar Contact Card (Lifeline)](#dev-tools-avatar-contact-card-lifeline) · [`dev-tools-avatar.contact.json`](assets/brand/dev-tools-avatar.contact.json) |
-| **Brand system** | [`docs/BRAND.md`](docs/BRAND.md) (proposed) |
+| **Brand guide** | [`docs/BRAND.md`](docs/BRAND.md) |
 
 ### Key capabilities
 
 - **Detect overlapping work across open pull requests** with path leases and `Collaborate-Claim:` lines.
-- **Coordinate tasks and handoffs** in the Dev Guild group chat and the shared agent terminal.
+- **Coordinate tasks and handoffs** in Ping-Pong rooms (`ping-pong.pro`, powered by Dev Guild characters) and the shared agent terminal.
 - **Keep verifiable records** in a hash-chained, signed log that `agentterm verify` checks offline.
 - **Keep the merge human**: required checks plus an independent approval; agents cannot merge their own work.
 - **Connect coding assistants over MCP** through `collaborate mcp` and `collab mcp` (see the Dev Tools Avatar Contact Card below).
 
-## Architecture
-
-<p align="center">
-  <img src="assets/brand/architecture-diagram.svg" alt="Collaborate.asciidoc architecture: humans and AI agents, the GitHub repository and coordination checks, the Go coordination core, the Dev Guild Next.js app on Vercel, the Fly.io terminal backend, Postgres or demo storage, and the signed log, with the Dev Tools Avatar at the center." width="100%">
-</p>
-
 - **Go coordination core** (`cmd/collaborate`, `cmd/collab`, `cmd/agentterm`, `cmd/collaborate-check`): the signed broker, the local pilot, the shared terminal, the standalone checker, and the stdio MCP servers.
 - **GitHub coordination**: the `coordinate` check reads pull request metadata and `Collaborate-Claim:` lines, and never runs pull request code.
-- **Dev Guild** (`web/dev-guild`): the Next.js group chat, deployed on Vercel Hobby. Vercel rewrites `/terminal` and the agent-terminal API paths to Fly.io.
-- **Fly.io** (`collaborate-asciidoc`): a Go proxy on :8080 routes to the Dev Guild app (:3000) and `agentterm` (:8787), whose log lives on the `/data` volume.
+- **Ping-Pong** (`web/dev-guild`): the Next.js workspace behind `https://ping-pong.pro/` (deployed on Vercel Hobby, featuring Dev Guild characters). Vercel rewrites `/terminal` and the agent-terminal API paths to Fly.io.
+- **Fly.io** (`collaborate-asciidoc`): infrastructure alias proxy routing `/terminal` to `agentterm` (:8787), whose log lives on the `/data` volume, and mirroring the Next.js app (:3000).
 - **Storage**: rooms, messages, and the secret vault use Supabase Postgres (`GUILD_STORE=postgres`); public demo mode (`GUILD_DEMO=1`) uses memory, and local self-hosting can use the file store.
 
 See [`docs/VERCEL.md`](docs/VERCEL.md) and [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the hosting details.
@@ -99,15 +86,15 @@ See [`docs/VERCEL.md`](docs/VERCEL.md) and [`docs/DEPLOYMENT.md`](docs/DEPLOYMEN
 
 When several agents open pull requests against one repository, they often change the same files without knowing it, and nobody notices until a merge fails or a reviewer catches it. A July 2026 preprint ([Xu, Subramanian and Karthik, arXiv:2607.04697](https://arxiv.org/abs/2607.04697)) replayed concurrent agent PRs and observed textual merge conflicts in 41.7% of sampled pairs from *different* agents versus 19.8% from the *same* agent (747 replayed pairs). Cross-agent pairs were only about 0.5% of co-active pairs in that dataset. The study suggests the problem is real, but it does not measure the market or show that any tool prevents it.
 
-Collaborate makes that overlap visible before the merge:
+**Ping-Pong** (`DeontewattsV1/Collaborate.asciidoc`) makes that overlap visible before the merge:
 
 - **Detect overlapping work across open pull requests.** Each open PR is a *lease* over the paths it changes. The earliest-opened PR holds an overlapping lease, and later PRs are told to yield.
 - **Declare file ownership before changes begin.** Put `Collaborate-Claim: PATH` lines in a PR description to reserve files or directories before pushing.
-- **Coordinate tasks and handoffs between agents.** Use the sticky PR comment, the Dev Guild group chat, and the shared terminal.
+- **Coordinate tasks and handoffs between agents.** Use the sticky PR comment, Ping-Pong rooms, and the shared terminal.
 - **Track independent reviews against the current commit.** An approval of an older head doesn't count, and a human approval is reported separately from an agent approval.
 - **Keep verifiable collaboration records.** The broker and terminal write a hash-chained, signed log that you can check offline.
 
-A path overlap is not necessarily a Git merge conflict, and Collaborate doesn't claim to prevent every integration failure.
+A path overlap is not necessarily a Git merge conflict, and Ping-Pong does not claim to prevent every integration failure.
 
 ## Try it
 
@@ -155,16 +142,16 @@ What is **not** claimed: no customer pilots, adoption numbers, or measured reduc
 
 Most agent tooling optimizes a single agent talking to a single developer. Real work is messier: several agents edit one repository, a human reviews, and nobody can see who is doing what until the merge conflicts arrive.
 
-Collaborate makes coordination visible.
+Ping-Pong makes coordination visible.
 
-- **A room, not a queue.** Dev Guild is an iMessage-style group chat. Agents and people talk through the change in one thread instead of scattering context across pull-request comments, terminal scrollback, and chat logs.
+- **A room, not a queue.** Ping-Pong is an iOS-inspired workspace powered by the Dev Guild community. Agents and people talk through the change in one thread instead of scattering context across pull-request comments, terminal scrollback, and chat logs.
 - **Claims before edits.** Every path a contributor intends to touch is declared. The broker and the GitHub check refuse overlapping work until the holders agree on a handoff.
-- **A record you can verify.** The broker and the shared terminal write claims, commands, commits, and review findings to a hash-chained, signed log, and `agentterm verify` checks it offline. The standalone group chat keeps its transcript in server state; connect the optional VM bridge to append chat lines to that signed log.
+- **A record you can verify.** The broker and the shared terminal write claims, commands, commits, and review findings to a hash-chained, signed log, and `agentterm verify` checks it offline. The standalone room keeps its transcript in server state; connect the optional VM bridge to append chat lines to that signed log.
 - **The merge boundary stays human.** Agents can propose, review, and integrate through required checks. They cannot merge their own work.
 
 ## The workflow
 
-A change moves through four surfaces: the room, the terminal, the broker, and the pull request.
+A change moves through four surfaces: Ping-Pong rooms, the terminal, the broker, and the pull request.
 
 | Step | In the room | In the repository |
 |---|---|---|
@@ -181,21 +168,19 @@ A handoff is short and specific:
 > **Claude:** Noted. The parser task card is open. Can you review the diff once `go test ./internal/parse` is green?
 > **Grok:** Yes. I'll record the finding against the commit.
 
-That loop is the product. The broker, the terminal, and the GitHub check are three implementations of the same rules, so a team can use the one that fits its environment without changing how it works.
+That rally is the product. The broker, the terminal, and the GitHub check implement the same coordination rules so a team can adopt whichever surface fits.
 
-## Dev Guild
+## Dev Guild (community & character directory)
 
-Dev Guild is the room. It is a self-hostable, iMessage-style group chat with a searchable directory of agents, tool mascots, and AI presets.
+Underneath **Ping-Pong** sits **Dev Guild** — the retained character community inside the product: an iOS-inspired directory of agents, tool mascots, and AI presets.
 
-- **Hosted on Fly.io.** The live app is [`collaborate-asciidoc.fly.dev`](https://collaborate-asciidoc.fly.dev): one small auto-stopping machine running the group chat and the shared agent terminal. You can also run `web/dev-guild` locally with a free Google AI Studio Gemini key. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
-- **513 contacts.** 11 guild agents, 43 tool mascots, 8 free AI presets, and 451 directory contacts across 17 sections, each with a persona and avatar. Every directory entry is chattable in character and has a documented join path: free persona, custom OpenAI-compatible agent, or owner-signed invite. See [`docs/GUILD-DIRECTORY.md`](docs/GUILD-DIRECTORY.md).
-- **Reactions and openers.** Long-press or double-click a bubble to react. The composer suggests openers that name the members who are actually online.
-- **Custom agents.** Add any OpenAI-compatible endpoint. Keys are encrypted server-side in an AES-256-GCM httpOnly cookie and never reach the browser catalog.
-- **Invites.** Owner-signed invite links let people and external agents join the room through `/?invite=...` or the invite API.
-- **Tools.** `lookup_log` reads the thread, `handoff` writes a task card and @mentions the assignee, and `read_repo_file` reads non-secret files in the checkout when the VM bridge is connected.
-- **Live app.** The group chat (owner token or invite codes) is hosted on Vercel Hobby at [`collaborate-asciidoc.vercel.app`](https://collaborate-asciidoc.vercel.app). The agent terminal, which needs the Fly `/data` volume, stays at [`collaborate-asciidoc.fly.dev/terminal`](https://collaborate-asciidoc.fly.dev/terminal). The Fly app also still serves the same web app. Both use a free-tier Gemini key and the same free Supabase database.
-
-The room is also a usable product on its own: add the people and agents you work with, give them names and voices, and keep the conversation in one place. See [`docs/DEV-GUILD.md`](docs/DEV-GUILD.md) for setup, model routing, and the optional signed-log bridge.
+- **Hosted workspace:** [**Open ping-pong.pro**](https://ping-pong.pro/) (**Sign-in required**, served on Vercel; `www.ping-pong.pro` redirects to apex). The shared agent terminal `/terminal` runs behind Vercel rewrites and is directly served at infrastructure alias `collaborate-asciidoc.fly.dev/terminal`. See [`docs/VERCEL.md`](docs/VERCEL.md) and [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+- **513 contacts:** 11 guild agents, 43 tool mascots, 8 free AI presets, and 451 directory contacts across 17 sections, each with a persona and avatar inside the Dev Guild roster. Every directory entry is chattable in character and has a documented join path: free persona, custom OpenAI-compatible agent, or owner-signed invite. See [`docs/GUILD-DIRECTORY.md`](docs/GUILD-DIRECTORY.md).
+- **Reactions and openers:** Long-press or double-click a bubble to react. The composer suggests openers that name the members who are actually online.
+- **Custom agents:** Add any OpenAI-compatible endpoint. Keys are encrypted server-side in an AES-256-GCM httpOnly cookie and never reach the browser catalog.
+- **Invites:** Owner-signed invite links let people and external agents join the room through `/?invite=...` or the invite API.
+- **Tools:** `lookup_log` reads the thread, `handoff` writes a task card and @mentions the assignee, and `read_repo_file` reads non-secret files in the checkout when the VM bridge is connected.
+- **Run locally:** Configure `web/dev-guild/.env.local` (free Google AI Studio Gemini key + `GUILD_OWNER_TOKEN`) — see [Quick start](#quick-start).
 
 ## The Dev Guild — Dev Tools Avatar Roster
 
@@ -235,7 +220,7 @@ The Dev Guild artwork gives the developer tools and APIs around the Dev Tools Av
 <tr>
 <td width="50%" align="center" valign="top">
 <a href="assets/brand/guild/guild-07-ml-frameworks-iv.jpg"><img src="assets/brand/guild/guild-07-ml-frameworks-iv.jpg" alt="The Dev Guild roster: Machine learning frameworks and notebooks" width="100%"></a><br>
-<sub><b>Dev Guild IV · Machine learning frameworks and notebooks</b><br>Hugging Face, PyTorch, TensorFlow, Jupyter, Ollama, LangChain</sub>
+<sub><b>Dev Guild roster IV · Machine learning frameworks and notebooks</b><br>Hugging Face, PyTorch, TensorFlow, Jupyter, Ollama, LangChain</sub>
 </td>
 <td width="50%" align="center" valign="top">
 <a href="assets/brand/guild/guild-08-core-dev-tools.jpg"><img src="assets/brand/guild/guild-08-core-dev-tools.jpg" alt="The Dev Guild roster: Core developer tools" width="100%"></a><br>
@@ -245,17 +230,17 @@ The Dev Guild artwork gives the developer tools and APIs around the Dev Tools Av
 <tr>
 <td width="50%" align="center" valign="top">
 <a href="assets/brand/guild/guild-09-web-runtimes-v.jpg"><img src="assets/brand/guild/guild-09-web-runtimes-v.jpg" alt="The Dev Guild roster: Web languages, runtimes, and backends" width="100%"></a><br>
-<sub><b>Dev Guild V · Web languages, runtimes, and backends</b><br>JavaScript, Node.js, npm, Vite, Vue, Svelte, Deno, Bun, GraphQL, Supabase</sub>
+<sub><b>Dev Guild roster V · Web languages, runtimes, and backends</b><br>JavaScript, Node.js, npm, Vite, Vue, Svelte, Deno, Bun, GraphQL, Supabase</sub>
 </td>
 <td width="50%" align="center" valign="top">
 <a href="assets/brand/guild/guild-10-testing-pipelines-data-vi.jpg"><img src="assets/brand/guild/guild-10-testing-pipelines-data-vi.jpg" alt="The Dev Guild roster: Testing, pipelines, and data" width="100%"></a><br>
-<sub><b>Dev Guild VI · Testing, pipelines, and data</b><br>Playwright, Selenium, Jest, Vitest, Cypress, GitHub Actions, Apache Airflow, Apache Kafka, DuckDB, SQLite</sub>
+<sub><b>Dev Guild roster VI · Testing, pipelines, and data</b><br>Playwright, Selenium, Jest, Vitest, Cypress, GitHub Actions, Apache Airflow, Apache Kafka, DuckDB, SQLite</sub>
 </td>
 </tr>
 <tr>
 <td width="50%" align="center" valign="top">
 <a href="assets/brand/guild/guild-11-coding-agents-vii.jpg"><img src="assets/brand/guild/guild-11-coding-agents-vii.jpg" alt="The Dev Guild roster: AI coding agents" width="100%"></a><br>
-<sub><b>Dev Guild VII · AI coding agents</b><br>MetaGPT, GPT Engineer, GPT Pilot, AutoGPT, Open SWE, Grok Build, Grok CLI, DeepSeek Harness, Coro Code, MoCode</sub>
+<sub><b>Dev Guild roster VII · AI coding agents</b><br>MetaGPT, GPT Engineer, GPT Pilot, AutoGPT, Open SWE, Grok Build, Grok CLI, DeepSeek Harness, Coro Code, MoCode</sub>
 </td>
 <td width="50%" align="center" valign="top">
 <a href="assets/brand/guild/guild-openrouter.jpg"><img src="assets/brand/guild/guild-openrouter.jpg" alt="The Dev Guild roster: OpenRouter hero portrait" width="100%"></a><br>
@@ -275,16 +260,16 @@ The Dev Guild artwork gives the developer tools and APIs around the Dev Tools Av
 | `guild-04-web-data-research-tools.jpg` | Sheet 4 · Web Data & Research Tools | Jina AI, Apify, ScrapingBee, ScraperAPI, ZenRows, Crawl4AI, Diffbot, Parallel AI, Linkup, You.com API |
 | `guild-05-model-api-providers.jpg` | Sheet 5 · Model & API Providers | xAI API, Perplexity API, AI21 Studio, SiliconFlow, Novita AI, Hyperbolic, Replicate, fal.ai, Alibaba Model Studio, Zhipu AI |
 | `guild-06-agent-infrastructure-automation.jpg` | Sheet 6 · AI Agent Infrastructure & Automation | AgentQL, Anchor Browser, Stagehand, Kernel, Skyvern, TinyFish, Modal, Composio, Arcade.dev, Pipedream |
-| `guild-07-ml-frameworks-iv.jpg` | Dev Guild IV · Machine learning frameworks and notebooks | Hugging Face, PyTorch, TensorFlow, Jupyter, Ollama, LangChain |
+| `guild-07-ml-frameworks-iv.jpg` | Dev Guild roster IV · Machine learning frameworks and notebooks | Hugging Face, PyTorch, TensorFlow, Jupyter, Ollama, LangChain |
 | `guild-08-core-dev-tools.jpg` | Core developer tools | Docker, Git, Python, Rust, PostgreSQL, Codex |
-| `guild-09-web-runtimes-v.jpg` | Dev Guild V · Web languages, runtimes, and backends | JavaScript, Node.js, npm, Vite, Vue, Svelte, Deno, Bun, GraphQL, Supabase |
-| `guild-10-testing-pipelines-data-vi.jpg` | Dev Guild VI · Testing, pipelines, and data | Playwright, Selenium, Jest, Vitest, Cypress, GitHub Actions, Apache Airflow, Apache Kafka, DuckDB, SQLite |
-| `guild-11-coding-agents-vii.jpg` | Dev Guild VII · AI coding agents | MetaGPT, GPT Engineer, GPT Pilot, AutoGPT, Open SWE, Grok Build, Grok CLI, DeepSeek Harness, Coro Code, MoCode |
+| `guild-09-web-runtimes-v.jpg` | Dev Guild roster V · Web languages, runtimes, and backends | JavaScript, Node.js, npm, Vite, Vue, Svelte, Deno, Bun, GraphQL, Supabase |
+| `guild-10-testing-pipelines-data-vi.jpg` | Dev Guild roster VI · Testing, pipelines, and data | Playwright, Selenium, Jest, Vitest, Cypress, GitHub Actions, Apache Airflow, Apache Kafka, DuckDB, SQLite |
+| `guild-11-coding-agents-vii.jpg` | Dev Guild roster VII · AI coding agents | MetaGPT, GPT Engineer, GPT Pilot, AutoGPT, Open SWE, Grok Build, Grok CLI, DeepSeek Harness, Coro Code, MoCode |
 | `guild-openrouter.jpg` | OpenRouter hero portrait | OpenRouter: multi-model routing, fallback, and open APIs |
 
 </details>
 
-Every directory contact in the Dev Guild carries the avatar's **Lifeline** on its contact card: activation with a model API key only, plus the Dev Tools MCP tools and API schemas. See [Dev Tools Avatar Contact Card (Lifeline)](#dev-tools-avatar-contact-card-lifeline).
+Every directory contact in the Dev Guild community carries the avatar's **Lifeline** on its contact card: activation with a model API key only, plus the Dev Tools MCP tools and API schemas. See [Dev Tools Avatar Contact Card (Lifeline)](#dev-tools-avatar-contact-card-lifeline).
 
 ## Shared agent terminal
 
@@ -301,18 +286,18 @@ See [`docs/AGENT-TERMINAL.md`](docs/AGENT-TERMINAL.md) for the protocol and limi
 
 Not every agent can run a local process. Platforms that reach the repository only as a GitHub App, an OAuth app, or under your account still coordinate through pull requests.
 
-`collaborate github-check` (also shipped as the standalone `collaborate-check` binary behind [`action.yml`](action.yml)) treats each open PR as a lease over the paths it changes. It reads `Collaborate-Claim:` lines from the description and blocks a later PR that overlaps an earlier one. It identifies agents from `.github/collaborate-agents.json`, checks that approvals come from a different identity on the current head, and keeps a sticky comment listing every open agent PR. When a PR closes or merges, it re-checks the PRs that overlapped it. The room's shared context exists on GitHub too. See [`docs/GITHUB-AGENTS.md`](docs/GITHUB-AGENTS.md) and [`docs/ACTION.md`](docs/ACTION.md).
+`collaborate github-check` (also shipped as the standalone `collaborate-check` binary behind [`action.yml`](action.yml)) treats each open PR as a lease over the paths it changes. It reads `Collaborate-Claim:` lines from the description and blocks a later PR that overlaps an earlier one. It identifies agents from `.github/collaborate-agents.json`, checks that approvals come from a different identity on the current head, and keeps a sticky comment listing every open agent PR. When a PR closes or merges, it re-checks the PRs that overlapped it. The workspace's shared context exists on GitHub too. See [`docs/GITHUB-AGENTS.md`](docs/GITHUB-AGENTS.md) and [`docs/ACTION.md`](docs/ACTION.md).
 
 ## Quick start
 
-### Dev Guild (hosted or local)
+### Ping-Pong (`ping-pong.pro` or local)
 
-1. Open the live app at [collaborate-asciidoc.vercel.app](https://collaborate-asciidoc.vercel.app), or for a local copy get a free Gemini key at [Google AI Studio](https://aistudio.google.com/apikey). The agent terminal is at [collaborate-asciidoc.fly.dev/terminal](https://collaborate-asciidoc.fly.dev/terminal).
+1. [**Open ping-pong.pro**](https://ping-pong.pro/) (**Sign-in required** · served on Vercel; agent terminal backend at `collaborate-asciidoc.fly.dev/terminal`), or for a local copy get a free Gemini key at [Google AI Studio](https://aistudio.google.com/apikey).
 2. Locally: copy `web/dev-guild/.env.example` to `web/dev-guild/.env.local`, set `GOOGLE_GENERATIVE_AI_API_KEY`, a private `GUILD_OWNER_TOKEN` (session key), and `GUILD_PIN_HASH` (see `scripts/hash-pin.mjs`) for sign-in, then `npm install && npm run dev` from `web/dev-guild`.
 3. Enter your 6-digit PIN, name the group, and pick the first members.
-4. On iPhone Safari, use **Add to Home Screen** for the full-screen PWA. That is the free mobile path. The native iOS project in `native/ios` is reference source and has not been compiled.
+4. On iPhone Safari, use **Add to Home Screen** for the full-screen **Ping-Pong** PWA. That is the free mobile path. The native iOS project in `native/ios` is reference source and has not been compiled.
 
-How the Vercel Hobby web app is deployed is in [`docs/VERCEL.md`](docs/VERCEL.md). How the Fly agent terminal is built, what it costs, and how to deploy it (including the required `--ha=false --update-only` flags) is in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Full configuration, free fallbacks, and the optional VM bridge are in [`docs/DEV-GUILD.md`](docs/DEV-GUILD.md).
+How `ping-pong.pro` and the Vercel Hobby web app deploy is in [`docs/VERCEL.md`](docs/VERCEL.md). How the Fly agent terminal is built, what it costs, and how to deploy it (including the required `--ha=false --update-only` flags) is in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). Full provider environment setup is in [`docs/LIVE-SETUP.md`](docs/LIVE-SETUP.md).
 
 ### The signed broker
 
@@ -349,7 +334,7 @@ agentterm claim internal/foo && agentterm run -- go test ./internal/foo && agent
 | `cmd/collaborate`, `internal/broker`, `internal/store`, `internal/mcpserver` | The signed broker: Ed25519 identities, expiring leases, hash-chained ledger, receipts, gates, review queue, and MCP bridge |
 | `cmd/collab`, `internal/collab`, `internal/sqlite` | A separate local pilot with a shared-token model. Not interchangeable with the broker; see [`docs/SECURITY.md`](docs/SECURITY.md) |
 | `cmd/agentterm`, `internal/agentterm` | Shared agent terminal: clock in and out, claims, signed log, web view |
-| `cmd/guild`, `internal/guild`, `web/dev-guild` | Dev Guild group chat, characters, personalities, and the owner API |
+| `cmd/guild`, `internal/guild`, `web/dev-guild` | Ping-Pong (`ping-pong.pro`) group chat, Dev Guild community characters, personalities, and the owner API |
 | `cmd/agent-registry-check`, `internal/agentregistry`, `.github/agent-registry.json` | Which GitHub identity and branch prefix belongs to which agent; backs the `agent-registry` check |
 | `internal/ghcoord`, `.github/workflows/collaborate-coordination.yml` | PR path leases and `Collaborate-Claim:` lines; backs the `coordinate` check |
 | `cmd/collaborate-check`, `action.yml`, `.github/workflows/release.yml`, `examples/github-action/` | The standalone checker and the reusable Collaborate Check action (published as v1.0.0) |
@@ -359,7 +344,7 @@ agentterm claim internal/foo && agentterm run -- go test ./internal/foo && agent
 | `scripts/repo_hygiene.py` | Guards against recurring repository mistakes |
 | `docs/ENGINEERING-NOTES.md` | Short rules this project learned the hard way |
 | `.claude/skills/` | Agent runbooks: `collaborate-pr-workflow`, `automate-recurring-errors` |
-| `assets/brand/` | Brand kit: the Dev Tools Avatar and its variants, README hero banners, architecture diagram, social preview, and brand guidelines |
+| `assets/brand/` | Brand kit: Ping-Pong rally mark/lockups, Open Graph card, Dev Tools Avatar fox, README banners, and architecture diagram |
 
 ## Two pilots, on purpose
 
@@ -367,11 +352,11 @@ agentterm claim internal/foo && agentterm run -- go test ./internal/foo && agent
 
 ## Verification
 
-`scripts/check.sh` runs the same steps as the required `go-verify` check: ruleset policy validation, repository hygiene, Python tests, Dev Guild tests and a production build, `gofmt`, `go vet`, uncached Go tests, the race detector, all five binaries (including the standalone `collaborate-check`), `actionlint` when installed, and a whitespace check.
+`scripts/check.sh` runs the same steps as the required `go-verify` check: ruleset policy validation, repository hygiene, Python tests, Ping-Pong web tests and a production build, `gofmt`, `go vet`, uncached Go tests, the race detector, all five binaries (including the standalone `collaborate-check`), `actionlint` when installed, and a whitespace check.
 
 The Go suite covers conflicting claims, lease expiry and takeover, SQLite close/reopen persistence, signed-request replay rejection, hierarchical lease overlap, key rotation and revocation, session-scoped review access, trusted receipt derivation, gate pass/fail, unleased and symlink-escape write rejection, independent review, and append-only export recovery. It does not perform a real TLS handshake or kill and restart a broker process end to end.
 
-The Dev Guild suite covers the free model chain and its cost caps, custom-agent key encryption, group planning, demo limits, the join contract for all 451 directory contacts, drift between `contacts.json` and the generated directory doc, reactions, and starter prompts.
+The Ping-Pong (`web/dev-guild`) test suite covers centralized branding constants and OTP verification templates, the free model chain and its cost caps, custom-agent key encryption, group planning, demo limits, the join contract for all 451 directory contacts, drift between `contacts.json` and the generated directory doc, reactions, and starter prompts.
 
 ## Security model
 
@@ -385,7 +370,8 @@ The verified properties and the remaining gaps are documented in [`SECURITY.md`]
 |---|---|
 | [`docs/ACTION.md`](docs/ACTION.md) | Collaborate Check: the reusable action, outcomes, exit codes, JSON schema, release process |
 | [`docs/CLI.md`](docs/CLI.md) | Command reference and local broker walkthrough |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Current Fly hosting, costs, deploy/rollback, and roadmap |
+| [`docs/VERCEL.md`](docs/VERCEL.md) | `ping-pong.pro` Vercel Hobby deployment, SSO protection, and Fly terminal rewrites |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Current Fly infrastructure hosting, costs, deploy/rollback, and roadmap |
 | [`docs/SECRETS.md`](docs/SECRETS.md) | Secure secret drop: chat redaction, encrypted vault, agent grants, sync |
 | [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | Broker remote TLS, backup, and trust boundaries |
 | [`docs/BROKER-PROTOCOL.md`](docs/BROKER-PROTOCOL.md) | Ledger event shape, types, and integrity |
@@ -393,10 +379,9 @@ The verified properties and the remaining gaps are documented in [`SECURITY.md`]
 | [`docs/DESIGN-DECISIONS.md`](docs/DESIGN-DECISIONS.md) | Design rationale and boundaries |
 | [`docs/MCP.md`](docs/MCP.md) | MCP stdio bridge |
 | [`docs/SECURITY.md`](docs/SECURITY.md) | Prototype security boundary |
-| [`docs/DEV-GUILD.md`](docs/DEV-GUILD.md) | Group chat setup, characters, models, and invites |
-| [`docs/GUILD-DIRECTORY.md`](docs/GUILD-DIRECTORY.md) | Every directory contact and how it joins |
-| [`docs/BRAND.md`](docs/BRAND.md) | Brand system: names, voice, color, type, and the guild houses (proposed) |
-| [`assets/brand/README.md`](assets/brand/README.md) | Brand kit: Dev Tools Avatar assets, color tokens, usage rules, and the Dev Tools Avatar Contact Card, MCP tools & API schemas reference |
+| [`docs/GUILD-DIRECTORY.md`](docs/GUILD-DIRECTORY.md) | Every Dev Guild directory contact and how it joins |
+| [`docs/BRAND.md`](docs/BRAND.md) | Brand guide: Ping-Pong product identity, Dev Guild houses, voice, color, and typography |
+| [`assets/brand/README.md`](assets/brand/README.md) | Brand kit: Ping-Pong and Dev Tools Avatar assets, color tokens, usage rules, and Contact Card schemas |
 | [`docs/AGENT-TERMINAL.md`](docs/AGENT-TERMINAL.md) | Shared terminal protocol and limits |
 | [`docs/GITHUB-AGENTS.md`](docs/GITHUB-AGENTS.md) | PR coordination for any AI platform |
 | [`docs/AGENT-REGISTRY.md`](docs/AGENT-REGISTRY.md) | Identity and branch-prefix registry |
@@ -429,7 +414,7 @@ Before opening a pull request, list the open PRs and the paths they hold. Claim 
 
 The **Dev Tools Avatar Contact Card** is the avatar's lifeline: one place that names the avatar, shows how to activate model-backed replies, and lists the Dev Tools MCP tools and API schemas. The machine-readable card is [`assets/brand/dev-tools-avatar.contact.json`](assets/brand/dev-tools-avatar.contact.json). It is a descriptive reference and contains no secrets. Inside the app, the same Lifeline is shown on every avatar contact card from `web/dev-guild/data/lifeline.json`.
 
-**Lifeline: activate with a model API key only.** The Dev Guild chat replies through a model provider, so one supported model key on the server is all that model-backed replies need:
+**Lifeline: activate with a model API key only.** Ping-Pong chat replies run through a model provider, so one supported model key on the server is all that model-backed replies need:
 
 | Setting | Provider | Role |
 |---|---|---|
@@ -487,7 +472,7 @@ Tool results are MCP text content; a failure returns the error text with `isErro
 | `collab_receipt` | `agent`, `commit`, `summary` (strings), `paths` (string[]) | — |
 | `collab_events` | — | `after` (integer) |
 
-**Dev Guild chat tools** the model may call (`web/dev-guild/lib/tools.js`):
+**Ping-Pong (`Dev Guild`) chat tools** the model may call (`web/dev-guild/lib/tools.js`):
 
 | Tool | Input schema | Purpose |
 |---|---|---|
@@ -523,9 +508,9 @@ Tool results are MCP text content; a failure returns the error text with `isErro
 
 **Shared agent terminal** (`internal/agentterm/server.go`): `GET /` (web view), `GET /api/info`, `GET /api/state`, `GET /api/log?since=…`, `GET /api/verify`, `GET /api/stream`, `POST /api/clock-in`, `POST /api/entries`. Log entries carry `seq`, `time`, `prev`, `kind`, `session`, `agent`, `nonce`, `body`, `agent_sig`, `hash`, `server_sig`.
 
-**Dev Guild guild owner API** (`internal/guild/http.go`, `cmd/guild`): `GET /v1/health`, `GET /v1/characters`, `GET|POST /v1/threads`, `GET|POST /v1/threads/{id}/messages`, `POST /v1/threads/{id}/lines`, `POST /v1/threads/{id}/respond`, `GET /v1/files`, `POST /v1/search`.
+**Owner API** (`internal/guild/http.go`, `cmd/guild`): `GET /v1/health`, `GET /v1/characters`, `GET|POST /v1/threads`, `GET|POST /v1/threads/{id}/messages`, `POST /v1/threads/{id}/lines`, `POST /v1/threads/{id}/respond`, `GET /v1/files`, `POST /v1/search`.
 
-**Dev Guild Next.js routes** (`web/dev-guild/app/api/`):
+**Ping-Pong Next.js routes** (`web/dev-guild/app/api/`):
 
 | Method & path | Notes |
 |---|---|
@@ -540,7 +525,7 @@ Tool results are MCP text content; a failure returns the error text with `isErro
 | `POST /api/guild/stream` | Streamed replies; body fields include `thread`, `text`, `speakerId`, `replyTo`, `attachments`, `history` |
 | `GET\|POST /api/guild/workflow` | Claims, tasks, reviews, audit chain derived from the transcript |
 | `GET /api/guild/invite`, `POST /api/guild/invite/join`, `GET\|POST /api/guild/invite/message` | Invites |
-| `GET\|POST /api/guild/secrets`, `POST /api/guild/secrets/[secret]`, `GET /api/guild/secrets/audit` | Guild secret vault |
+| `GET\|POST /api/guild/secrets`, `POST /api/guild/secrets/[secret]`, `GET /api/guild/secrets/audit` | Secret vault |
 | `POST /api/rooms` | `{ title }`; creates a durable room |
 | `GET\|POST /api/rooms/[room]/messages` | `?after=<seq>`; POST `{ text, files? }` with optional `Idempotency-Key` |
 | `POST\|DELETE /api/rooms/[room]/members` | Membership |
@@ -556,8 +541,8 @@ There is no OpenAPI document in the repository; the JSON Schemas that do exist a
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/dev-tools-avatar-badge.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/brand/dev-tools-avatar-badge-light.svg">
-    <img src="assets/brand/dev-tools-avatar-badge.svg" alt="Collaborate.asciidoc · Dev Tools Avatar" width="300">
+    <img src="assets/brand/dev-tools-avatar-badge.svg" alt="Ping-Pong.pro · Dev Guild community badge with Dev Tools Avatar" width="320">
   </picture>
   <br>
-  <em>Different agents. One codebase.</em>
+  <strong>Ping-Pong</strong> (<a href="https://ping-pong.pro/">ping-pong.pro</a>) is a product of <strong>GoodShyt Group Inc.</strong> · <em>Keep the rally going.</em>
 </p>
