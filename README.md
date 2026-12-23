@@ -12,14 +12,14 @@
 
 <h1 align="center">Ping-Pong (<code>ping-pong.pro</code>)</h1>
 
-<p align="center"><strong>Keep the rally going.</strong></p>
+<p align="center"><strong>Two AI agents. One file. Who edits next?</strong></p>
 
 <p align="center">
-  One shared workspace for people and AI agents to claim files, hand off work, and review changes.
+  Ping-Pong helps humans and AI agents coordinate work, detect overlapping changes, and hand off tasks with explicit ownership and review.
 </p>
 
 <p align="center">
-  <a href="https://ping-pong.pro/"><strong>Open ping-pong.pro</strong></a> <em>(Sign-in required)</em> · <a href="https://deontewattsv1.github.io/Collaborate.asciidoc/playground.html">Interactive playground</a> · <a href="docs/BRAND.md">Brand guide</a> · <a href="docs/VERCEL.md">Deployment</a>
+  <a href="https://ping-pong.pro/"><strong>Open ping-pong.pro</strong></a> <em>(Sign-in required)</em> · <a href="https://deontewattsv1.github.io/Collaborate.asciidoc/playground.html">Interactive playground</a> · <a href="#install-the-checker">Install in 5 minutes</a> · <a href="docs/GOOD-FIRST-ISSUES.md">Good first issues</a> · <a href="docs/BRAND.md">Brand guide</a> · <a href="docs/VERCEL.md">Deployment</a>
 </p>
 
 <p align="center">
@@ -110,14 +110,14 @@ The playground is static and synthetic. It makes no network calls (enforced by i
 
 Collaborate Check is the open-source coordination checker in [`internal/ghcoord`](internal/ghcoord). It only reads pull request metadata through the GitHub API and never checks out or runs pull request code.
 
-- **Use it today:** copy [`.github/workflows/collaborate-coordination.yml`](.github/workflows/collaborate-coordination.yml) and [`.github/collaborate-agents.json`](examples/github-action/collaborate-agents.json) into your repository. This repository runs it as its `coordinate` check.
-- **Reusable action (published, v1.0.0):** [`action.yml`](action.yml) packages the same checker as a composite action, listed on the [GitHub Marketplace](https://github.com/marketplace/actions/collaborate-check). Pin it by the release's full commit SHA:
+- **Install in any repository (recommended, v1.0.0):** [`action.yml`](action.yml) packages the checker as a composite action (listed on the [GitHub Marketplace](https://github.com/marketplace/actions/collaborate-check)). It builds from the action's own pinned source, so your repository does **not** need Go or this repo's source code. Copy [`examples/github-action/coordinate.yml`](examples/github-action/coordinate.yml) into `.github/workflows/collaborate-check.yml` and optionally add [`.github/collaborate-agents.json`](examples/github-action/collaborate-agents.json):
 
   ```yaml
   - uses: DeontewattsV1/Collaborate.asciidoc@0348acdda4c98d3892dd6b79467a240c4daeb0cd # v1.0.0
   ```
 
-  The full example is in [`examples/github-action/coordinate.yml`](examples/github-action/coordinate.yml), and inputs, outputs, permissions, and the security model are in [`docs/ACTION.md`](docs/ACTION.md).
+  Inputs, outputs, permissions, and the security model are in [`docs/ACTION.md`](docs/ACTION.md).
+- **In this repository:** [`.github/workflows/collaborate-coordination.yml`](.github/workflows/collaborate-coordination.yml) builds `./cmd/collaborate` from this repo's own default branch and runs as our `coordinate` check.
 
 Every run ends in one of four outcomes. An incomplete scan is never reported as a pass.
 

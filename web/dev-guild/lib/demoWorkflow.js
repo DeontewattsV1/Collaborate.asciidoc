@@ -1,3 +1,5 @@
+import { normalizeClaimPath, pathsOverlap } from "./workflow.js";
+
 // Client-side workflow sandbox for the public demo. Changes stay in
 // localStorage and never call POST /api/guild/workflow, so owner/DB state
 // cannot be mutated from GUILD_DEMO=1.
@@ -20,6 +22,7 @@ export function emptyDemoMessages() {
 
 export function foldDemoWorkflow(messages = []) {
   const claims = new Map();
+  const handoffs = new Map();
   const tasks = new Map();
   const reviews = new Map();
   let paused = false;
@@ -46,11 +49,31 @@ export function foldDemoWorkflow(messages = []) {
       continue;
     }
     if (card.type === "claim") {
-      claims.set(`${card.path}|${card.agent}`, { id: m.id, path: card.path, agent: card.agent, mode: card.mode || "write", intent: card.intent || "", status: "held", at, by: m.from });
+      const p = normalizeClaimPath(card.path);
+      claims.set(`${p}|${card.agent}`, { id: m.id, path: p, agent: card.agent, mode: card.mode || "write", intent: card.intent || "", status: "held", at, by: m.from });
+    }
+    if (card.type === "handoff") {
+      const p = normalizeClaimPath(card.path);
+      const hid = card.handoffId || m.id;
+      handoffs.set(hid, { id: hid, path: p, from: card.from, to: card.to, intent: card.intent || "", status: "pending", at, by: m.from });
+    }
+    if (card.type === "accept_handoff" && handoffs.has(card.handoffId)) {
+      const h = handoffs.get(card.handoffId);
+      const prev = claims.get(`${h.path}|${h.from}`);
+      if (h.status === "pending" && prev && prev.status === "held" && prev.mode === "write") {
+        handoffs.set(h.id, { ...h, status: "accepted", acceptedAt: at });
+        claims.set(`${h.path}|${h.from}`, { ...prev, status: "released", releasedAt: at, handedTo: h.to });
+        claims.set(`${h.path}|${h.to}`, { id: m.id, path: h.path, agent: h.to, mode: "write", intent: h.intent || `Handoff from @${h.from}`, status: "held", at, by: m.from, handedFrom: h.from });
+      }
+    }
+    if (card.type === "decline_handoff" && handoffs.has(card.handoffId)) {
+      const h = handoffs.get(card.handoffId);
+      if (h.status === "pending") handoffs.set(h.id, { ...h, status: "declined", declinedAt: at });
     }
     if (card.type === "release") {
-      const c = claims.get(`${card.path}|${card.agent}`);
-      if (c) claims.set(`${card.path}|${card.agent}`, { ...c, status: "released", releasedAt: at });
+      const p = normalizeClaimPath(card.path);
+      const c = claims.get(`${p}|${card.agent}`);
+      if (c) claims.set(`${p}|${card.agent}`, { ...c, status: "released", releasedAt: at });
     }
     if (card.type === "task") {
       tasks.set(card.taskId, { id: card.taskId, title: card.title, detail: card.detail || "", agent: card.agent, path: card.path || "", status: "queued", at, from: m.from });
@@ -70,23 +93,33 @@ export function foldDemoWorkflow(messages = []) {
     }
     if ((card.type === "approve" || card.type === "reject") && reviews.has(card.reviewId)) {
       const r = reviews.get(card.reviewId);
-      reviews.set(card.reviewId, { ...r, status: card.type === "approve" ? "approved" : "rejected", approvedRevision: card.type === "approve" ? card.revision : r.approvedRevision, history: [...r.history, { revision: card.revision, event: card.type, at }] });
+      if (r.currentRevision === card.revision) {
+        reviews.set(card.reviewId, { ...r, status: card.type === "approve" ? "approved" : "rejected", approvedRevision: card.type === "approve" ? card.revision : r.approvedRevision, history: [...r.history, { revision: card.revision, event: card.type, at }] });
+      }
     }
   }
   const claimList = Array.from(claims.values());
+  const heldWrites = claimList.filter((c) => c.mode === "write" && c.status === "held");
   const conflictMap = new Map();
-  for (const c of claimList) {
-    if (c.mode !== "write" || c.status !== "held") continue;
-    const list = conflictMap.get(c.path) || [];
-    list.push(c.agent);
-    conflictMap.set(c.path, list);
+  for (let i = 0; i < heldWrites.length; i += 1) {
+    for (let j = i + 1; j < heldWrites.length; j += 1) {
+      const a = heldWrites[i];
+      const b = heldWrites[j];
+      if (a.agent === b.agent || !pathsOverlap(a.path, b.path)) continue;
+      const key = a.path.length >= b.path.length ? a.path : b.path;
+      const set = conflictMap.get(key) || new Set();
+      set.add(a.agent);
+      set.add(b.agent);
+      conflictMap.set(key, set);
+    }
   }
-  const conflicts = Array.from(conflictMap.entries()).filter(([, agents]) => agents.length > 1).map(([path, agents]) => ({ path, agents }));
+  const conflicts = Array.from(conflictMap.entries()).map(([path, agents]) => ({ path, agents: Array.from(agents) }));
   return {
     paused,
     pausedAt,
     control,
     claims: claimList,
+    handoffs: Array.from(handoffs.values()),
     conflicts,
     tasks: Array.from(tasks.values()),
     reviews: Array.from(reviews.values()),
@@ -149,12 +182,21 @@ export function normalizeDemoOp(input = {}) {
   }
   if (type === "pause") return { type, on: Boolean(input.on) };
   if (type === "claim") {
-    const path = String(input.path || "").trim();
+    const path = normalizeClaimPath(input.path);
     const agent = String(input.agent || "").trim();
     if (!path || !agent) throw new Error("path and agent are required");
     return { type, path, agent, mode: input.mode === "read" ? "read" : "write", intent: String(input.intent || "") };
   }
-  if (type === "release") return { type, path: String(input.path || ""), agent: String(input.agent || "") };
+  if (type === "release") return { type, path: normalizeClaimPath(input.path), agent: String(input.agent || "") };
+  if (type === "handoff") {
+    const path = normalizeClaimPath(input.path);
+    const from = String(input.from || "").trim();
+    const to = String(input.to || "").trim();
+    if (!path || !from || !to || from === to) throw new Error("path, from, and distinct to are required");
+    return { type, handoffId: newId("h"), path, from, to, intent: String(input.intent || "") };
+  }
+  if (type === "accept_handoff") return { type, handoffId: String(input.handoffId || "") };
+  if (type === "decline_handoff") return { type, handoffId: String(input.handoffId || "") };
   if (type === "task") {
     const title = String(input.title || "").trim();
     const agent = String(input.agent || "").trim();

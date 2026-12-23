@@ -161,24 +161,111 @@ test("agent access off and local runtime gate agent execution only", () => {
   assert.doesNotThrow(() => owner({ type: "release", path: "a.go", agent: "codex" }, local), "a claim can always be released");
 });
 
-test("handoff moves a write claim between agents and clears the conflict", () => {
+test("handoff requires explicit acceptance before ownership transfers", () => {
   const msgs = [
     msg({ type: "claim", path: "auth.go", mode: "write", agent: "codex" }),
-    msg({ type: "claim", path: "auth.go", mode: "write", agent: "claude" }),
   ];
   const before = deriveWorkflow(msgs);
-  assert.equal(before.conflicts.length, 1);
   assert.throws(() => owner({ type: "handoff", path: "auth.go", from: "gemini", to: "claude" }, before), /no write claim/);
   assert.throws(() => normalizeOp({ op: "handoff", path: "a.go", from: "x", to: "x" }), /different/);
-  const card = normalizeOp({ op: "handoff", path: "auth.go", from: "claude", to: "gemini", intent: "review it" });
-  owner(card, before);
-  const after = deriveWorkflow([...msgs, msg(card)]);
-  assert.deepEqual(after.conflicts, [{ path: "auth.go", agents: ["codex", "gemini"] }], "still two writers");
-  const second = normalizeOp({ op: "handoff", path: "auth.go", from: "gemini", to: "codex" });
-  owner(second, after);
-  assert.deepEqual(deriveWorkflow([...msgs, msg(card), msg(second)]).conflicts, [], "one writer left");
-  assert.equal(after.claims.find((c) => c.agent === "claude").status, "released");
-  assert.equal(after.claims.find((c) => c.agent === "gemini").handedFrom, "claude");
+
+  const req = normalizeOp({ op: "handoff", path: "auth.go", from: "codex", to: "gemini", intent: "review it" }, { rand: fixedRand });
+  owner(req, before);
+  const pendingState = deriveWorkflow([...msgs, msg(req)]);
+  assert.equal(pendingState.handoffs.length, 1);
+  assert.equal(pendingState.handoffs[0].status, "pending");
+  assert.equal(pendingState.claims.find((c) => c.agent === "codex").status, "held", "sender keeps lock until accepted");
+  assert.equal(pendingState.claims.find((c) => c.agent === "gemini"), undefined, "recipient does not own it yet");
+  assert.equal(island(pendingState).title, "Handoff");
+
+  // Unauthorized third party cannot accept another agent's handoff.
+  assert.throws(
+    () => assertAllowed({ type: "accept_handoff", handoffId: req.handoffId }, { role: "invite", actor: "claude", state: pendingState }),
+    (e) => e.status === 403,
+  );
+
+  // Declining leaves sender in possession and closes the handoff.
+  const decl = normalizeOp({ op: "decline_handoff", handoffId: req.handoffId, note: "busy" });
+  const declinedState = deriveWorkflow([...msgs, msg(req), msg(decl)]);
+  assert.equal(declinedState.handoffs[0].status, "declined");
+  assert.equal(declinedState.claims.find((c) => c.agent === "codex").status, "held");
+
+  // Accepting as the target transfers exclusive ownership.
+  const accept = normalizeOp({ op: "accept_handoff", handoffId: req.handoffId });
+  assertAllowed(accept, { role: "invite", actor: "gemini", state: pendingState });
+  const acceptedState = deriveWorkflow([...msgs, msg(req), msg(accept)]);
+  assert.deepEqual(acceptedState.conflicts, []);
+  assert.equal(acceptedState.claims.find((c) => c.agent === "codex").status, "released");
+  assert.equal(acceptedState.claims.find((c) => c.agent === "gemini").status, "held");
+  assert.equal(acceptedState.claims.find((c) => c.agent === "gemini").handedFrom, "codex");
+});
+
+test("hierarchical write claims detect parent/child overlap and enforce exclusive ownership", async () => {
+  const { pathsOverlap, normalizeClaimPath } = await import("./workflow.js");
+  assert.equal(normalizeClaimPath("./src//auth/"), "src/auth");
+  assert.equal(pathsOverlap("src/auth", "src/auth/session.js"), true);
+  assert.equal(pathsOverlap("src/auth/session.js", "src/auth"), true);
+  assert.equal(pathsOverlap("src/auth", "src/authz/session.js"), false);
+  assert.equal(pathsOverlap("src/ui/Login.js", "src/auth/session.js"), false);
+
+  // Historical transcript with parent/child write claims is flagged as a conflict.
+  const hist = deriveWorkflow([
+    msg({ type: "claim", path: "src/auth", mode: "write", agent: "codex" }),
+    msg({ type: "claim", path: "src/auth/session.js", mode: "write", agent: "claude" }),
+  ]);
+  assert.deepEqual(hist.conflicts, [{ path: "src/auth/session.js", agents: ["codex", "claude"] }]);
+
+  // Live guard enforces exclusive ownership (409) in both parent->child and child->parent orders.
+  const parentHeld = deriveWorkflow([msg({ type: "claim", path: "src/auth", mode: "write", agent: "codex" })]);
+  assert.throws(
+    () => owner({ type: "claim", path: "src/auth/session.js", mode: "write", agent: "claude" }, parentHeld),
+    (e) => e.status === 409 && /overlaps/.test(e.message),
+  );
+  const childHeld = deriveWorkflow([msg({ type: "claim", path: "src/auth/session.js", mode: "write", agent: "claude" })]);
+  assert.throws(
+    () => owner({ type: "claim", path: "src/auth", mode: "write", agent: "codex" }, childHeld),
+    (e) => e.status === 409 && /overlaps/.test(e.message),
+  );
+  // Read claim and unrelated write claim remain allowed.
+  assert.doesNotThrow(() => owner({ type: "claim", path: "src/auth/session.js", mode: "read", agent: "gemini" }, parentHeld));
+  assert.doesNotThrow(() => owner({ type: "claim", path: "src/authz/policy.js", mode: "write", agent: "claude" }, parentHeld));
+});
+
+test("idempotencyKey deduplicates retried tasks and expectedSeq/expectedRevision reject stale changes", () => {
+  const t1 = normalizeOp({ op: "task", title: "Rotate token", agent: "codex", idempotencyKey: "req-123" }, { rand: fixedRand });
+  const t2 = normalizeOp({ op: "task", title: "Rotate token", agent: "codex", idempotencyKey: "req-123" }, { rand: () => 0.987654 });
+  const s = deriveWorkflow([msg(t1), msg(t2)]);
+  assert.equal(s.tasks.length, 1, "retry with same idempotencyKey must not duplicate task");
+  assert.ok(s.idempotencyKeys.includes("req-123"));
+
+  assert.throws(
+    () => assertAllowed({ type: "claim", path: "a.go", mode: "write", agent: "codex", expectedSeq: 1 }, { role: "owner", state: s, headSeq: 5 }),
+    (e) => e.status === 409 && /stale state/.test(e.message),
+  );
+  const revState = deriveWorkflow([msg({ type: "review", reviewId: "r_stale", title: "Rev", revision: "rev2", author: "codex", reviewer: "owner" })]);
+  const upd = normalizeOp({ op: "revision", reviewId: "r_stale", revision: "rev3", expectedRevision: "rev1" });
+  assert.throws(() => owner(upd, revState), (e) => e.status === 409 && /stale revision/.test(e.message));
+});
+
+test("handoff at message 1001 is preserved across paginated store reads", async () => {
+  const { collectAllPages } = await import("./store.js");
+  const all = [];
+  all.push({ seq: 1, id: "m1", from: "owner", kind: "card", time: "2026-12-01T00:00:00Z", card: { type: "claim", path: "src/app.js", mode: "write", agent: "codex" } });
+  for (let i = 2; i <= 1000; i += 1) {
+    all.push({ seq: i, id: `m${i}`, from: "codex", kind: "agent", time: "2026-12-01T00:00:00Z", text: `chat ${i}` });
+  }
+  const hid = "h_1001";
+  all.push({ seq: 1001, id: "m1001", from: "owner", kind: "card", time: "2026-12-01T00:01:00Z", card: { type: "handoff", handoffId: hid, path: "src/app.js", from: "codex", to: "gemini" } });
+  all.push({ seq: 1002, id: "m1002", from: "gemini", kind: "card", time: "2026-12-01T00:01:05Z", card: { type: "accept_handoff", handoffId: hid } });
+
+  const loaded = await collectAllPages(
+    async ({ after, limit }) => all.filter((m) => m.seq > after).slice(0, limit),
+    { after: 0, pageSize: 1000 },
+  );
+  assert.equal(loaded.length, 1002);
+  const state = deriveWorkflow(loaded);
+  assert.equal(state.claims.find((c) => c.agent === "codex").status, "released");
+  assert.equal(state.claims.find((c) => c.agent === "gemini").status, "held");
 });
 
 test("activity reflects shared state and labels build progress as simulated", () => {
