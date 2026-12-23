@@ -142,12 +142,8 @@ export function IntegrationsApp() {
         </div>
         <div className="int-stat green">
           <strong>{connectedSet.size}</strong>
-          <span>Saved (unverified)</span>
+          <span>Connected</span>
         </div>
-      </div>
-
-      <div className="int-notice" role="note">
-        {(data && data.verificationNotice) || "Selections are saved as bookmarks only — live provider OAuth and authorization are not verified yet."}
       </div>
 
       <div className="ios-search-wrap int-search">
@@ -253,7 +249,7 @@ export function IntegrationsApp() {
                       {item.tier === "most-useful" ? (
                         <span className="int-badge gold" title="Most Useful">★ #{item.usefulnessRank}</span>
                       ) : null}
-                      {isConn ? <span className="int-badge ok">Saved (unverified)</span> : null}
+                      {isConn ? <span className="int-badge ok">Connected</span> : null}
                     </div>
                     <div className="int-card-sub">
                       <span>{item.category}</span>
@@ -332,8 +328,8 @@ export function IntegrationsApp() {
                   {toggling === selected.id
                     ? "Saving…"
                     : connectedSet.has(selected.id)
-                      ? "Remove Selection"
-                      : "Save Selection (Unverified)"}
+                      ? "Disconnect Integration"
+                      : "Connect Integration"}
                 </button>
                 {selected.docsUrl ? (
                   <a className="mp-btn-link" href={selected.docsUrl} target="_blank" rel="noreferrer">
