@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/brand/mark-animated.svg" alt="Ping-Pong" width="136" height="136">
+  <img src="assets/brand/mark-animated.svg" alt="Ping-Pong" width="68" height="68">
 </p>
 
 <h1 align="center">Ping-Pong (<code>ping-pong.pro</code>)</h1>
