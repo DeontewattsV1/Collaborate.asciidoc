@@ -5,7 +5,7 @@
       svg { color: #FFFFFF; }
     }
     .pp-rally-dot {
-      transform-origin: 16px 16px;
+      transform-origin: 32px 32px;
       animation: pp-rally 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
     @keyframes pp-rally {
