@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Avatar, DemoSheet, PhoneFrame, ProfileSheet, timeLabel } from "./components";
+import { Avatar, BrandMark, DemoSheet, PhoneFrame, ProfileSheet, timeLabel } from "./components";
 import { REACTIONS, roomVibe, starterPrompts } from "../lib/social.js";
 import { redactSecrets } from "../lib/secrets/detector.js";
 import { SecretCard, SecretSheet } from "./secrets";
+import { AccountAuthModal, MultiProviderAuth, providerBadgeLabel } from "./authModal";
+import { IntegrationsApp } from "./integrations";
+import { PRODUCT_DOMAIN, PRODUCT_NAME, TAGLINE } from "../lib/brand.js";
 import {
   APPS, AppsHome, AuditApp, ClaimsApp, FilesApp, haptic, Icon, Island, ReviewsApp, RuntimeApp, SettingsApp, TasksApp, TerminalApp,
   useAppearance, useWorkflow, WorkflowCard,
@@ -16,9 +19,9 @@ import {
 const STARTER_IDS = ["claude", "grok", "gemini", "codex", "tay"];
 const DEMO_CAST_IDS = ["claude", "grok", "chatgpt", "gemini", "tay"];
 const DEMO_TOPICS = [
-  "keeping multi-agent PRs conflict-free with Collaborate-Claim paths",
-  "why agentterm writes a SHA-256 hash-chained log for every guild message",
-  "routing Dev Guild replies through free Gemini models with zero credit card",
+  "keeping Ping-Pong agent PRs conflict-free with Collaborate-Claim paths",
+  "why agentterm writes a SHA-256 hash-chained log for every message",
+  "routing Dev Guild character replies through free Gemini models with zero credit card",
   "making an open-source multi-agent group chat feel like native iOS Messages",
   "keeping diffs narrow so go-verify and scripts/check.sh stay green",
 ];
@@ -30,7 +33,7 @@ async function api(path, options) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const error = new Error(data.error || "The guild didn't answer.");
+    const error = new Error(data.error || `${PRODUCT_NAME} didn't answer.`);
     error.status = res.status;
     error.data = data;
     throw error;
@@ -89,6 +92,11 @@ export default function App() {
   const [guestKind, setGuestKind] = useState("person");
   const [guestPersona, setGuestPersona] = useState("");
   const [loginError, setLoginError] = useState("");
+  const [account, setAccount] = useState(null);
+  const [authProviders, setAuthProviders] = useState([]);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authToast, setAuthToast] = useState("");
+  const [showPinForm, setShowPinForm] = useState(false);
 
   const [characters, setCharacters] = useState([]);
   const [threads, setThreads] = useState([]);
@@ -130,7 +138,7 @@ export default function App() {
   const [inviteInfo, setInviteInfo] = useState(null);
   const [copied, setCopied] = useState("");
 
-  const [setupTitle, setSetupTitle] = useState("Dev Guild");
+  const [setupTitle, setSetupTitle] = useState(PRODUCT_NAME);
   const [setupOwner, setSetupOwner] = useState("");
   const [setupMembers, setSetupMembers] = useState([]);
   const [setupFilter, setSetupFilter] = useState("");
@@ -147,6 +155,10 @@ export default function App() {
   const [customApiKey, setCustomApiKey] = useState("");
   const [customBusy, setCustomBusy] = useState(false);
   const [customMsg, setCustomMsg] = useState("");
+  const [composeFilter, setComposeFilter] = useState("");
+  const [chatFilter, setChatFilter] = useState("");
+  const [showChatFilter, setShowChatFilter] = useState(false);
+  const [filePreview, setFilePreview] = useState(null);
 
   const scroller = useRef(null);
   const sectionRefs = useRef({});
@@ -171,7 +183,7 @@ export default function App() {
 
   const groupMemberSet = useMemo(() => new Set((guildThread && guildThread.members) || []), [guildThread]);
   // Workflow and Control Center state is workspace-wide: always the guild thread.
-  const wf = useWorkflow("guild", authed && !demoMode);
+  const wf = useWorkflow("guild", authed, demoMode);
   const wfRefresh = wf.refresh;
   useEffect(() => { if (mobileList) wfRefresh(); }, [mobileList, sidebarTab, openApp, wfRefresh]);
   const workflowAgents = useMemo(() => {
@@ -202,6 +214,7 @@ export default function App() {
     if (id === "home") { setSidebarTab("home"); setOpenApp(null); return; }
     if (id === "messages") { setSidebarTab("chats"); setOpenApp(null); return; }
     if (id === "contacts") { setSidebarTab("contacts"); setOpenApp(null); return; }
+    if (id === "integrations") { setSidebarTab("integrations"); setOpenApp(null); return; }
     if (id === "settings") { setSidebarTab("settings"); setOpenApp(null); return; }
     setSidebarTab("apps");
     setOpenApp(id);
@@ -255,6 +268,22 @@ export default function App() {
       const params = new URLSearchParams(window.location.search);
       const inv = params.get("invite") || "";
       if (inv) setInviteParam(inv);
+      const authStatus = params.get("auth");
+      const authErr = params.get("auth_error");
+      const authProv = params.get("provider");
+      if (authStatus === "signed_in" && authProv) {
+        setAuthToast(`Signed in with ${providerBadgeLabel(authProv)}.`);
+        params.delete("auth");
+        params.delete("provider");
+        const cleanUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : "");
+        window.history.replaceState({}, "", cleanUrl);
+      } else if (authErr) {
+        setLoginError(`Sign-in failed (${authErr}). Please try again.`);
+        params.delete("auth_error");
+        params.delete("provider");
+        const cleanUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : "");
+        window.history.replaceState({}, "", cleanUrl);
+      }
     } catch {
       // ignore
     }
@@ -265,6 +294,8 @@ export default function App() {
         setLiveDemo(Boolean(data.liveDemo));
         if (data.rateLimit) setRateInfo(data.rateLimit);
         if (data.role) setRole(data.role);
+        if (data.account !== undefined) setAccount(data.account || null);
+        if (Array.isArray(data.authProviders)) setAuthProviders(data.authProviders);
         if (data.participant && data.participant.name) {
           setOwnerName(data.participant.name);
           setSetupOwner(data.participant.name);
@@ -497,7 +528,7 @@ export default function App() {
       });
       if (!res.ok || !res.body) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error || "The guild didn't answer.");
+        throw new Error(err.error || `${PRODUCT_NAME} didn't answer.`);
       }
       const hdrRemaining = res.headers.get("X-RateLimit-Remaining");
       const hdrLimit = res.headers.get("X-RateLimit-Limit");
@@ -583,7 +614,7 @@ export default function App() {
       await api("/api/guild/v1/group", {
         method: "POST",
         body: JSON.stringify({
-          title: setupTitle.trim() || "Dev Guild",
+          title: setupTitle.trim() || PRODUCT_NAME,
           ownerName: setupOwner.trim() || "Owner",
           members: startEmpty ? [] : setupMembers,
           setupDone: true,
@@ -610,7 +641,7 @@ export default function App() {
     try {
       await api("/api/guild/v1/group", {
         method: "POST",
-        body: JSON.stringify({ title: setupTitle.trim() || "Dev Guild", ownerName: setupOwner.trim() || "Owner", setupDone: true }),
+        body: JSON.stringify({ title: setupTitle.trim() || PRODUCT_NAME, ownerName: setupOwner.trim() || "Owner", setupDone: true }),
       });
       await loadRoster();
       setSettingsMsg("Group settings saved.");
@@ -827,22 +858,44 @@ export default function App() {
     }
     return (
       <PhoneFrame>
-        <main className="login">
-          <form onSubmit={signIn}>
-            <img className="avatar-lg" alt="" src="/avatars/claude.webp" />
-            <h1>Dev Guild</h1>
-            <p>Enter your 6-digit PIN to open your group chat.</p>
-            <input autoFocus type="password" inputMode="numeric" pattern="[0-9]*" maxLength={6} autoComplete="one-time-code" placeholder="6-digit PIN" value={pass} onChange={(e) => setPass(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-label="PIN" />
-            {loginError ? <div className="err">{loginError}</div> : null}
-            <button type="submit">Open the guild</button>
-          </form>
+        <main className="login login-multi">
+          <div className="login-card">
+            <img className="avatar-lg" alt={`${PRODUCT_NAME} mark`} src="/favicon.svg" style={{ borderRadius: 20 }} />
+            <h1>{PRODUCT_NAME}</h1>
+            <p>{PRODUCT_DOMAIN} — {TAGLINE} Sign in with GitHub, Apple, Google, Email, Phone, or your Owner PIN.</p>
+            <MultiProviderAuth
+              providers={authProviders}
+              demoMode={demoMode}
+              account={account}
+              onSignedIn={(acct) => {
+                setAccount(acct);
+                setOwnerName(acct.name);
+                setRole("member");
+                setAuthed(true);
+                setSidebarTab("home");
+                setMobileList(true);
+              }}
+            />
+            <div className="mp-divider">
+              <button type="button" className="ios-text-btn" onClick={() => setShowPinForm((v) => !v)}>
+                {showPinForm ? "Hide Owner PIN" : "Owner 6-digit PIN"}
+              </button>
+            </div>
+            {showPinForm ? (
+              <form className="pin-inline-form" onSubmit={signIn}>
+                <input type="password" inputMode="numeric" pattern="[0-9]*" maxLength={6} autoComplete="one-time-code" placeholder="6-digit Owner PIN" value={pass} onChange={(e) => setPass(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-label="PIN" />
+                {loginError ? <div className="err">{loginError}</div> : null}
+                <button type="submit">Open with PIN</button>
+              </form>
+            ) : loginError ? <div className="err">{loginError}</div> : null}
+          </div>
         </main>
       </PhoneFrame>
     );
   }
 
   const showOnboarding = !demoMode && role === "owner" && guildThread && guildThread.setupDone === false && characters.length > 0;
-  const title = thread ? thread.title : "Dev Guild";
+  const title = thread ? thread.title : PRODUCT_NAME;
   const memberCount = thread && thread.group ? Math.max((thread.members || []).length - 1, 0) : 0;
   const subtitle = thread && thread.group
     ? (demoMode ? `${memberCount} demo agents ›` : (memberCount === 0 ? "Empty group ›" : `${memberCount} members ›`))
@@ -878,8 +931,10 @@ export default function App() {
             onOpen={openGuildApp}
             onControl={() => setCcOpen(true)}
             onSwitcher={() => setSwitcherOpen(true)}
-            ownerName={role === "owner" ? effectiveOwnerName : "Guest"}
+            ownerName={account ? account.name : (role === "owner" ? effectiveOwnerName : "Guest")}
             demoMode={demoMode}
+            account={account}
+            onOpenAuth={() => setAuthModalOpen(true)}
           />
           {wf.state ? <GuildIsland island={wf.state.island} activity={wf.state.activity} onOpen={openGuildApp} /> : null}
         </div>
@@ -893,31 +948,48 @@ export default function App() {
                 </button>
               </div>
               {!scrolled && wf.state ? <div className="root-bar-island"><GuildIsland island={wf.state.island} activity={wf.state.activity} onOpen={openGuildApp} /></div> : null}
-              <div className="root-bar-title" aria-hidden={!scrolled} style={!scrolled && wf.state ? { display: "none" } : undefined}>{sidebarTab === "contacts" ? "Contacts" : sidebarTab === "apps" ? appLabel(openApp) : sidebarTab === "settings" ? "Settings" : "Messages"}</div>
+              <div className="root-bar-title" aria-hidden={!scrolled} style={!scrolled && wf.state ? { display: "none" } : undefined}>{sidebarTab === "contacts" ? "Contacts" : sidebarTab === "integrations" ? "Integrations" : sidebarTab === "apps" ? appLabel(openApp) : sidebarTab === "settings" ? "Settings" : "Messages"}</div>
               <div className="root-bar-right">
+                <button type="button" className={`os-account-pill compact${account ? " signed-in" : ""}`} onClick={() => setAuthModalOpen(true)} aria-label={account ? `Account: ${account.name}` : "Sign in"}>
+                  <span className="os-account-dot" aria-hidden="true" />
+                  <span>{account ? providerBadgeLabel(account.provider) : "Sign In"}</span>
+                </button>
                 <button type="button" className="ios-icon-btn cc-btn" onClick={() => setCcOpen(true)} aria-label="Open Control Center">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 8h10M18 8h2M4 16h2M10 16h10" /><circle cx="16" cy="8" r="2" /><circle cx="8" cy="16" r="2" /></svg>
                 </button>
                 {sidebarTab === "chats" || sidebarTab === "contacts" ? (
                   <>
+                    {sidebarTab === "chats" ? (
+                      <button type="button" className="ios-icon-btn" onClick={() => setShowChatFilter((v) => !v)} aria-label="Filter messages">⌕</button>
+                    ) : null}
                     {!demoMode && role === "owner" ? (
                       <button type="button" className="ios-icon-btn" onClick={() => openGroupSheet("custom")} aria-label="Add custom agent">+</button>
                     ) : null}
-                    <button type="button" className="ios-icon-btn" onClick={() => { setSidebarTab("chats"); setComposing(!composing); }} aria-label="New message">✎</button>
+                    <button type="button" className="ios-icon-btn" onClick={() => { setSidebarTab("chats"); setComposing((v) => !v); setComposeFilter(""); }} aria-label="New message">✎</button>
                   </>
                 ) : null}
               </div>
             </div>
             <div className="root-top">
-              <h1>{sidebarTab === "contacts" ? "Contacts" : sidebarTab === "apps" ? appLabel(openApp) : sidebarTab === "settings" ? "Settings" : "Messages"}</h1>
+              <h1>{sidebarTab === "contacts" ? "Contacts" : sidebarTab === "integrations" ? "Integrations" : sidebarTab === "apps" ? appLabel(openApp) : sidebarTab === "settings" ? "Settings" : "Messages"}</h1>
             </div>
           </header>
 
           {composing ? (
             <div className="list-scroll" onScroll={onListScroll}>
+              <div className="ios-search-wrap">
+                <div className="ios-search-box">
+                  <span aria-hidden="true">🔍</span>
+                  <input type="search" placeholder={`Search ${characters.length} contacts...`} aria-label="Search compose list" value={composeFilter} onChange={(e) => setComposeFilter(e.target.value)} />
+                </div>
+              </div>
               <div className="ios-section-title"><span>New 1:1 Message</span></div>
               <div className="ios-inset-card" style={{ margin: "0 12px" }}>
-                {characters.slice(0, 60).map((c) => (
+                {characters.filter((c) => {
+                  const q = composeFilter.trim().toLowerCase();
+                  if (!q) return true;
+                  return c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || (c.role || "").toLowerCase().includes(q);
+                }).slice(0, 80).map((c) => (
                   <button type="button" className="chat-row" key={c.id} onClick={() => openDM(c.id)}>
                     <Avatar avatar={c.avatar} emoji={c.emoji} color={c.color} name={c.name} />
                     <div className="chat-row-body">
@@ -934,7 +1006,7 @@ export default function App() {
           ) : sidebarTab === "apps" ? (
             <div className="list-scroll app-scroll" onScroll={onListScroll}>
               {wf.error ? <div className="err-banner">{wf.error}</div> : null}
-              {demoMode ? <p className="ios-empty">Guild apps are off in the public demo. Sign in to your own guild to use claims, tasks and reviews.</p> : null}
+              {demoMode ? <p className="ios-empty">Demo sandbox: claims, tasks, reviews and Control Center stay on this device. Owner storage is unchanged.</p> : null}
               {!openApp ? (
                 <AppsHome
                   onOpen={openGuildApp}
@@ -947,20 +1019,24 @@ export default function App() {
                     files: wf.state.files.length,
                   } : {}}
                 />
-              ) : openApp === "claims" ? <ClaimsApp wf={wf} agents={workflowAgents} readOnly={demoMode} />
-                : openApp === "tasks" ? <TasksApp wf={wf} agents={workflowAgents} readOnly={demoMode} />
-                : openApp === "reviews" ? <ReviewsApp wf={wf} agents={workflowAgents} role={role} readOnly={demoMode} />
+              ) : openApp === "claims" ? <ClaimsApp wf={wf} agents={workflowAgents} readOnly={false} />
+                : openApp === "tasks" ? <TasksApp wf={wf} agents={workflowAgents} readOnly={false} />
+                : openApp === "reviews" ? <ReviewsApp wf={wf} agents={workflowAgents} role={demoMode ? "owner" : role} readOnly={false} />
                 : openApp === "audit" ? <AuditApp wf={wf} />
-                : openApp === "files" ? <FilesApp wf={wf} uploadsNote="Uploads are scanned and fail closed: if the scanner or storage is down, nothing is stored." />
-                : openApp === "runtime" ? <><RuntimeInspector wf={wf} role={role} /><RuntimeApp wf={wf} role={role} /></>
+                : openApp === "files" ? <FilesApp wf={wf} demoMode={demoMode} preview={filePreview} onPreview={setFilePreview} uploadsNote={demoMode ? "Demo preview only. Uploads stay disabled in the public demo." : "Uploads are scanned and fail closed: if the scanner or storage is down, nothing is stored."} />
+                : openApp === "runtime" ? <><RuntimeInspector wf={wf} role={role} demoMode={demoMode} /><RuntimeApp wf={wf} role={demoMode ? "owner" : role} /></>
                 : openApp === "agents" ? <AgentsApp characters={characters} groupMemberSet={groupMemberSet} wfState={wf.state} onDM={openDM} onProfile={setProfile} />
                 : openApp === "repositories" ? <RepositoriesApp wfState={wf.state} onOpen={openGuildApp} />
                 : openApp === "terminal" ? <TerminalApp />
                 : null}
             </div>
+          ) : sidebarTab === "integrations" ? (
+            <div className="list-scroll app-scroll" onScroll={onListScroll}>
+              <IntegrationsApp />
+            </div>
           ) : sidebarTab === "settings" ? (
             <div className="list-scroll app-scroll" onScroll={onListScroll}>
-              <SettingsApp appearance={appearance} setAppearance={setAppearance} onSignOut={demoMode ? null : signOut} role={role} ownerName={effectiveOwnerName} />
+              <SettingsApp appearance={appearance} setAppearance={setAppearance} onSignOut={demoMode ? null : signOut} role={role} ownerName={effectiveOwnerName} demoMode={demoMode} account={account} onOpenAuth={() => setAuthModalOpen(true)} />
             </div>
           ) : sidebarTab === "contacts" ? (
             <>
@@ -1018,11 +1094,15 @@ export default function App() {
                                 </div>
                               </button>
                               <div className="contact-actions">
-                                {!demoMode ? (
+                                {demoMode ? (
+                                  <button type="button" className={DEMO_CAST_IDS.includes(c.id) ? "pill-btn on" : "pill-btn"} onClick={() => setError(DEMO_CAST_IDS.includes(c.id) ? `${c.name} is in the live demo group.` : `${c.name} stays out of the shared demo group. Tap Chat for a 1:1.`)}>
+                                    {DEMO_CAST_IDS.includes(c.id) ? "In" : "+"}
+                                  </button>
+                                ) : (
                                   <button type="button" className={inGroup ? "pill-btn on" : "pill-btn"} onClick={() => toggleGroupMember(c.id)}>
                                     {inGroup ? "In" : "+"}
                                   </button>
-                                ) : null}
+                                )}
                                 <button type="button" className="pill-btn primary" onClick={() => openDM(c.id)}>Chat</button>
                               </div>
                             </div>
@@ -1052,7 +1132,19 @@ export default function App() {
             </>
           ) : (
             <div className="list-scroll" onScroll={onListScroll}>
-              {threads.map((t) => {
+              {showChatFilter ? (
+                <div className="ios-search-wrap">
+                  <div className="ios-search-box">
+                    <span aria-hidden="true">🔍</span>
+                    <input type="search" placeholder="Filter conversations..." aria-label="Filter conversations" value={chatFilter} onChange={(e) => setChatFilter(e.target.value)} />
+                  </div>
+                </div>
+              ) : null}
+              {threads.filter((t) => {
+                const q = chatFilter.trim().toLowerCase();
+                if (!q) return true;
+                return `${t.title || ""} ${t.last || ""}`.toLowerCase().includes(q);
+              }).map((t) => {
                 const faceId = (t.members || []).find((id) => id !== "owner") || "claude";
                 const faceChar = byId[faceId];
                 return (
@@ -1129,9 +1221,9 @@ export default function App() {
           ) : null}
 
           {error ? <div className="err-banner">{error}</div> : null}
-          {!demoMode && (holdReasonOf(wf.state) || heldNote) ? (
+          {(holdReasonOf(wf.state) || heldNote) ? (
             <button type="button" className="held-banner" onClick={() => setCcOpen(true)}>
-              <span className="gi-dot tone-orange" />{holdReasonOf(wf.state) || heldNote} <u>Control Center</u>
+              <span className="gi-dot tone-orange" />{holdReasonOf(wf.state) || heldNote}{demoMode ? " (demo sandbox)" : ""} <u>Control Center</u>
             </button>
           ) : null}
 
@@ -1366,17 +1458,19 @@ export default function App() {
                 ))}
               </div>
             ) : null}
-            <label className={demoMode ? "plus-circle disabled" : "plus-circle"} title={demoMode ? "Attachments disabled in demo" : "Attach image or PDF"}>
-              +
-              {!demoMode ? (
-                <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" aria-label="Attach image or PDF" onChange={(e) => setFiles(Array.from(e.target.files || []))} />
-              ) : null}
-            </label>
-            {!demoMode ? (
-              <button type="button" className="plus-circle repo-btn" title="Attach a task, claim, review or audit event" aria-label="Attach repository item" onClick={() => { wfRefresh(); setRefPicker(true); }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="7" cy="6" r="2.5" /><circle cx="7" cy="18" r="2.5" /><circle cx="17" cy="9" r="2.5" /><path d="M7 8.5v7M17 11.5c0 3-4 3.5-8 5" /></svg>
+            {demoMode ? (
+              <button type="button" className="plus-circle" title="Preview a file in the demo sandbox" aria-label="Preview a file" onClick={() => { setError(""); openGuildApp("files"); }}>
+                +
               </button>
-            ) : null}
+            ) : (
+              <label className="plus-circle" title="Attach image or PDF">
+                +
+                <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf" aria-label="Attach image or PDF" onChange={(e) => setFiles(Array.from(e.target.files || []))} />
+              </label>
+            )}
+            <button type="button" className="plus-circle repo-btn" title="Attach a task, claim, review or audit event" aria-label="Attach repository item" onClick={() => { wfRefresh(); setRefPicker(true); }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="7" cy="6" r="2.5" /><circle cx="7" cy="18" r="2.5" /><circle cx="17" cy="9" r="2.5" /><path d="M7 8.5v7M17 11.5c0 3-4 3.5-8 5" /></svg>
+            </button>
             {!demoMode && role === "owner" ? (
               <button type="button" className="plus-circle key-btn" title="Add secret" aria-label="Add secret" onClick={() => setSecretDraft({})}>
                 <span aria-hidden="true">🔑</span>
@@ -1398,7 +1492,7 @@ export default function App() {
         </section>
       )}
 
-      {ccOpen ? <ControlCenter wf={wf} role={role} onClose={() => setCcOpen(false)} onOpen={openGuildApp} lastSync={lastSync} onSync={syncNow} /> : null}
+      {ccOpen ? <ControlCenter wf={wf} role={role} demoMode={demoMode} onClose={() => setCcOpen(false)} onOpen={openGuildApp} lastSync={lastSync} onSync={syncNow} /> : null}
       {switcherOpen ? <AppSwitcher recent={recentApps} onOpen={openGuildApp} onClose={() => setSwitcherOpen(false)} /> : null}
       {refPicker ? <RefPicker s={wf.state} onClose={() => setRefPicker(false)} onPick={(r) => { setRefDraft((prev) => (prev.some((x) => x.type === r.type && x.id === r.id) ? prev : [...prev, r].slice(-3))); setRefPicker(false); }} /> : null}
       {secretDraft ? (
@@ -1431,7 +1525,7 @@ export default function App() {
             </div>
             <p className="presence" style={{ marginTop: 0 }}>Name your group and pick which agents or free AI personas join.</p>
             <div className="two-col">
-              <label><span>Group Name</span><input className="field-input" value={setupTitle} onChange={(e) => setSetupTitle(e.target.value)} placeholder="My Dev Guild" /></label>
+              <label><span>Group Name</span><input className="field-input" value={setupTitle} onChange={(e) => setSetupTitle(e.target.value)} placeholder={`My ${PRODUCT_NAME}`} /></label>
               <label><span>Your Name</span><input className="field-input" value={setupOwner} onChange={(e) => setSetupOwner(e.target.value)} placeholder="Your display name" /></label>
             </div>
             <div className="quick-row">
@@ -1494,7 +1588,7 @@ export default function App() {
             ) : null}
             {groupSheet === "settings" && role === "owner" ? (
               <form className="sheet-body form-stack" onSubmit={saveGroupSettings}>
-                <label><span>Group Name</span><input className="field-input" value={setupTitle} onChange={(e) => setSetupTitle(e.target.value)} placeholder="My Dev Guild" /></label>
+                <label><span>Group Name</span><input className="field-input" value={setupTitle} onChange={(e) => setSetupTitle(e.target.value)} placeholder={`My ${PRODUCT_NAME}`} /></label>
                 <label><span>Your Display Name</span><input className="field-input" value={setupOwner} onChange={(e) => setSetupOwner(e.target.value)} placeholder="Owner" /></label>
                 {settingsMsg ? <p className="presence">{settingsMsg}</p> : null}
                 <button type="submit" className="pill-btn primary full" disabled={setupBusy}>{setupBusy ? "Saving..." : "Save Group Settings"}</button>
@@ -1540,7 +1634,7 @@ export default function App() {
             {groupSheet === "invite" ? (
               <div className="sheet-body form-stack">
                 {role !== "owner" ? (
-                  <p className="presence">Only the guild owner can view or share the invite link.</p>
+                  <p className="presence">Only the workspace owner can view or share the invite link.</p>
                 ) : inviteInfo ? (
                   <>
                     <div>
@@ -1571,6 +1665,33 @@ export default function App() {
           </article>
         </div>
       ) : null}
+
+      {authToast ? (
+        <div className="mp-toast" role="status">
+          <span>{authToast}</span>
+          <button type="button" className="ios-text-btn" onClick={() => setAuthToast("")}>OK</button>
+        </div>
+      ) : null}
+      <AccountAuthModal
+        open={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        providers={authProviders}
+        demoMode={demoMode}
+        account={account}
+        onSignedIn={(acct) => {
+          setAccount(acct);
+          if (acct && acct.name) setOwnerName(acct.name);
+          setAuthToast(`Signed in with ${providerBadgeLabel(acct.provider)}.`);
+          setAuthModalOpen(false);
+        }}
+        onSignOut={async () => {
+          try { await fetch("/api/logout", { method: "POST" }); } catch { /* ignore */ }
+          setAccount(null);
+          setAuthToast("Signed out.");
+          if (!demoMode) window.location.href = "/";
+          else setAuthModalOpen(false);
+        }}
+      />
     </PhoneFrame>
   );
 }

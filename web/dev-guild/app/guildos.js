@@ -1,19 +1,28 @@
 "use client";
 
-// GuildOS: the presentation layer of Dev Guild. A home screen, Guild Island,
+// GuildOS: the presentation layer of Ping-Pong & Dev Guild. A home screen, Guild Island,
 // Control Center, app switcher, Runtime Inspector and the Agents and
 // Repositories apps. Everything here reads shared state from GuildCore
 // (/api/guild/workflow, /api/health) and changes it only through the same
 // server-checked workflow ops; nothing here pretends to be iOS, to modify a
 // repository, or to run builds. Simulated values are labelled as simulated.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Avatar, timeLabel } from "./components";
+import { Avatar, BrandMark, timeLabel } from "./components";
+import {
+  COMMUNITY_NAME,
+  COMPANY,
+  PRODUCT_DOMAIN,
+  PRODUCT_NAME,
+  REPO_SLUG,
+  REPO_URL,
+} from "../lib/brand.js";
 
-export const REPO = { slug: "DeontewattsV1/Collaborate.asciidoc", url: "https://github.com/DeontewattsV1/Collaborate.asciidoc" };
+export const REPO = { slug: REPO_SLUG, url: REPO_URL };
 
 export const GUILD_APPS = [
   { id: "messages", label: "Messages" },
   { id: "contacts", label: "Contacts" },
+  { id: "integrations", label: "Integrations" },
   { id: "repositories", label: "Repositories" },
   { id: "terminal", label: "Terminal" },
   { id: "agents", label: "Agents" },
@@ -27,12 +36,12 @@ export const GUILD_APPS = [
   { id: "secrets", label: "Secrets", ownerOnly: true },
 ];
 export const DOCK_APPS = ["messages", "agents", "repositories", "settings"];
-export const appLabel = (id) => (GUILD_APPS.find((a) => a.id === id) || {}).label || "Guild";
+export const appLabel = (id) => (GUILD_APPS.find((a) => a.id === id) || {}).label || PRODUCT_NAME;
 
 // ---- Participant types -------------------------------------------------------
 // Every sender is one of four kinds, shown wherever a person or agent appears.
 export const PARTICIPANT_TYPES = {
-  human: { label: "Human", tone: "blue", note: "A person in the guild. Only a human can approve or merge." },
+  human: { label: "Human", tone: "blue", note: "A person in the workspace. Only a human can approve or merge." },
   api: { label: "API agent", tone: "green", note: "Replies through a connected model API key. It talks; it does not run code here." },
   independent: { label: "Independent agent", tone: "purple", note: "An external agent that joined by invite and posts on its own schedule." },
   simulated: { label: "Simulated persona", tone: "gray", note: "A character voice (free model or demo script). Not the real product or person." },
@@ -56,6 +65,7 @@ export function TypeBadge({ who, compact = false }) {
 // Original full-colour glyphs on rounded squares (no third-party artwork).
 const GLYPHS = {
   messages: { bg: ["#5df07a", "#0fb83a"], art: <><path d="M30 14c-10.5 0-19 6.9-19 15.4 0 4.9 2.8 9.2 7.2 12l-1.7 6.3 7.3-3.8c1.9.5 4 .8 6.2.8 10.5 0 19-6.9 19-15.3S40.5 14 30 14z" fill="#fff" /><circle cx="22" cy="29.5" r="2.4" fill="#12b83f" /><circle cx="30" cy="29.5" r="2.4" fill="#12b83f" /><circle cx="38" cy="29.5" r="2.4" fill="#12b83f" /></> },
+  integrations: { bg: ["#38bdf8", "#2563eb"], art: <><circle cx="20" cy="21" r="5" fill="#fff" /><circle cx="40" cy="21" r="5" fill="#fff" /><circle cx="30" cy="40" r="5.5" fill="#fff" /><path d="M24 24l4.5 11.5M36 24l-4.5 11.5M25 21h10" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></> },
   contacts: { bg: ["#c9ccd3", "#8a8f99"], art: <><rect x="14" y="12" width="32" height="36" rx="6" fill="#fff" /><circle cx="30" cy="26" r="6" fill="#8a8f99" /><path d="M19.5 41c1.6-5 5.6-7.6 10.5-7.6s8.9 2.6 10.5 7.6" fill="#8a8f99" /><rect x="10" y="18" width="5" height="3" rx="1.5" fill="#6b707a" /><rect x="10" y="28" width="5" height="3" rx="1.5" fill="#6b707a" /><rect x="10" y="38" width="5" height="3" rx="1.5" fill="#6b707a" /></> },
   repositories: { bg: ["#6e7bff", "#3a2fd0"], art: <><circle cx="21" cy="17" r="4.5" fill="none" stroke="#fff" strokeWidth="3.2" /><circle cx="21" cy="43" r="4.5" fill="none" stroke="#fff" strokeWidth="3.2" /><circle cx="40" cy="25" r="4.5" fill="none" stroke="#fff" strokeWidth="3.2" /><path d="M21 21.5v17M40 29.5c0 7-8 7.5-16.5 11" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" /></> },
   terminal: { bg: ["#3a3a3c", "#0b0b0c"], art: <><path d="M16 22l9 8-9 8" fill="none" stroke="#32d74b" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" /><path d="M29 39h14" stroke="#e5e5ea" strokeWidth="3.6" strokeLinecap="round" /></> },
@@ -131,7 +141,7 @@ export function GuildIsland({ island, activity, onOpen }) {
 }
 
 // ---- Home Screen -------------------------------------------------------------------
-export function HomeScreen({ apps, counts = {}, island, wfState, onOpen, onControl, onSwitcher, ownerName, demoMode }) {
+export function HomeScreen({ apps, counts = {}, island, wfState, onOpen, onControl, onSwitcher, ownerName, demoMode, account, onOpenAuth }) {
   const [q, setQ] = useState("");
   const grid = apps.filter((a) => !DOCK_APPS.includes(a.id));
   const dock = DOCK_APPS.map((id) => apps.find((a) => a.id === id)).filter(Boolean);
@@ -149,11 +159,22 @@ export function HomeScreen({ apps, counts = {}, island, wfState, onOpen, onContr
         <button type="button" className="os-chip-btn" onClick={onSwitcher} aria-label="App switcher">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="5" width="12" height="15" rx="3" /><path d="M19 7v11a3 3 0 0 1-3 3H8" /></svg>
         </button>
+        {onOpenAuth ? (
+          <button type="button" className={`os-account-pill${account ? " signed-in" : ""}`} onClick={onOpenAuth} aria-label={account ? `Account: ${account.name}` : "Sign in"}>
+            <span className="os-account-dot" aria-hidden="true" />
+            <span>{account ? account.name : "Sign In"}</span>
+          </button>
+        ) : null}
         <button type="button" className="os-chip-btn" onClick={onControl} aria-label="Open Control Center">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 8h10M18 8h2M4 16h2M10 16h10" /><circle cx="16" cy="8" r="2" /><circle cx="8" cy="16" r="2" /></svg>
         </button>
       </div>
       <div className="os-home-scroll">
+        <div className="os-brand-row" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, letterSpacing: "-0.01em", color: "#FFFFFF", opacity: 0.92, marginBottom: 4 }}>
+          <BrandMark size={14} decorative dotColor="#0a84ff" />
+          <span>{PRODUCT_NAME}</span>
+          <span style={{ opacity: 0.72, fontWeight: 500 }}>{PRODUCT_DOMAIN}</span>
+        </div>
         <p className="os-greeting">{hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}, {ownerName || "Owner"}</p>
         <label className="os-search">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
@@ -173,7 +194,7 @@ export function HomeScreen({ apps, counts = {}, island, wfState, onOpen, onContr
               <button type="button" className={`os-widget status tone-${island ? island.tone : "gray"}`} onClick={() => onOpen(island && island.app !== "home" ? island.app : "runtime")}>
                 <span className="os-widget-kicker">Status</span>
                 <strong>{island ? island.title : demoMode ? "Demo" : "Loading"}</strong>
-                <span>{island ? island.body : demoMode ? "Workflow apps are off in the public demo." : "Reading shared state…"}</span>
+                <span>{island ? island.body : demoMode ? "Demo sandbox controls stay on this device." : "Reading shared state…"}</span>
               </button>
               <button type="button" className="os-widget work" onClick={() => onOpen(pendingReviews ? "reviews" : held ? "claims" : "tasks")}>
                 <span className="os-widget-kicker">Work</span>
@@ -235,10 +256,10 @@ function Tile({ on, label, sub, onClick, disabled, tone = "blue", wide, icon }) 
   );
 }
 
-export function ControlCenter({ wf, role, onClose, onOpen, lastSync, onSync }) {
+export function ControlCenter({ wf, role, demoMode, onClose, onOpen, lastSync, onSync }) {
   const s = wf.state;
   const ctl = (s && s.control) || { network: "online", agentAccess: true, runtime: "hybrid", readOnly: false };
-  const owner = role === "owner";
+  const owner = role === "owner" || demoMode;
   const lock = !owner || !s || wf.busy;
   const set = (patch) => wf.act({ op: "control", ...patch });
   return (
@@ -276,7 +297,8 @@ export function ControlCenter({ wf, role, onClose, onOpen, lastSync, onSync }) {
           <button type="button" className="cc-small" onClick={() => onOpen("runtime")}>Runtime Inspector</button>
           <button type="button" className="cc-small" onClick={() => onOpen("switcher")}>App switcher</button>
         </div>
-        {!owner ? <p className="cc-foot">Only the guild owner can change these controls.</p> : null}
+        {demoMode ? <p className="cc-foot">Demo sandbox: these controls work on this device only and never change an owner workspace.</p> : null}
+        {!owner ? <p className="cc-foot">Only the workspace owner can change these controls.</p> : null}
         {wf.error ? <p className="cc-foot err">{wf.error}</p> : null}
         <p className="cc-foot">Offline is a simulated network state. It is enforced: while offline, paused or read-only the server refuses workflow actions and agents do not reply.</p>
       </div>
@@ -301,7 +323,7 @@ function simulatedLatency(id, tick) {
   return 12 + ((h + tick * 7) % 40);
 }
 
-export function RuntimeInspector({ wf, role }) {
+export function RuntimeInspector({ wf, role, demoMode }) {
   const health = useHealth();
   const [sel, setSel] = useState("core");
   const [tick, setTick] = useState(0);
@@ -311,7 +333,7 @@ export function RuntimeInspector({ wf, role }) {
   const held = s && (s.paused || ctl.network === "offline" || ctl.readOnly);
   const agentsOff = held || !ctl.agentAccess || ctl.runtime === "local";
   const nodes = useMemo(() => [
-    { id: "ui", label: "GuildOS", x: 50, y: 12, status: "ok", layer: "Presentation", real: "This screen. Renders shared state; owns no workflow rules." },
+    { id: "ui", label: "GuildOS", x: 50, y: 12, status: "ok", layer: "Presentation", real: `This screen. Renders shared ${PRODUCT_NAME} state; owns no workflow rules.` },
     { id: "api", label: "API", x: 50, y: 36, status: health ? (health.ok ? "ok" : "bad") : "wait", layer: "Next.js routes", real: "Signed-in /api routes. Unauthenticated calls get 401." },
     { id: "core", label: "GuildCore", x: 50, y: 60, status: held ? "warn" : "ok", layer: "Execution state", real: "Derives claims, tasks, reviews and controls from the transcript and enforces every gate on the server." },
     { id: "store", label: "Store", x: 18, y: 86, status: health ? (health.db === "error" ? "bad" : "ok") : "wait", layer: "Persistence", real: health ? `Room store: ${health.store}${health.db ? ` · database ${health.db}` : ""}` : "Checking…" },
@@ -328,7 +350,7 @@ export function RuntimeInspector({ wf, role }) {
         <div className="ios-group-title">Mode</div>
         <div className="ri-seg" role="group" aria-label="Runtime mode">
           {["local", "hybrid", "cloud"].map((m) => (
-            <button type="button" key={m} className={ctl.runtime === m ? "active" : ""} disabled={role !== "owner" || !s || wf.busy} onClick={() => ctl.runtime !== m && wf.act({ op: "control", runtime: m })}>{m}</button>
+            <button type="button" key={m} className={ctl.runtime === m ? "active" : ""} disabled={(role !== "owner" && !demoMode) || !s || wf.busy} onClick={() => ctl.runtime !== m && wf.act({ op: "control", runtime: m })}>{m}</button>
           ))}
         </div>
         <div className="ios-group-footer">Local holds all agent execution. Hybrid and Cloud let agents reply. This selects a policy; it does not move servers.</div>
@@ -372,7 +394,7 @@ export function AgentsApp({ characters, groupMemberSet, wfState, onDM, onProfile
   const groups = ["human", "independent", "api", "simulated"].map((k) => ({ k, list: people.filter((c) => participantType(c) === k).slice(0, 40) }));
   return (
     <>
-      <p className="os-intro">Who is in the guild and what each one can actually do. Only humans approve; nobody merges from here.</p>
+      <p className="os-intro">Who is in this {PRODUCT_NAME} workspace ({COMMUNITY_NAME} characters and collaborators) and what each member can actually do. Only humans approve; nobody merges from here.</p>
       {groups.map(({ k, list }) => (
         <section className="ios-group" key={k}>
           <div className="ios-group-title">{PARTICIPANT_TYPES[k].label}s</div>
@@ -431,11 +453,11 @@ export function RepositoriesApp({ wfState, onOpen }) {
         <div className="ios-group-card">
           <div className="ios-row">
             <AppGlyph id="repositories" size={40} />
-            <div className="ios-row-main"><div className="ios-row-title">{REPO.slug}</div><div className="ios-row-sub">GitHub · read-only reference</div></div>
+            <div className="ios-row-main"><div className="ios-row-title repo-slug"><span>DeontewattsV1/</span><span>Collaborate.asciidoc</span></div><div className="ios-row-sub">GitHub · read-only reference</div></div>
             <a className="pill-btn" href={REPO.url} target="_blank" rel="noreferrer">Open</a>
           </div>
         </div>
-        <div className="ios-group-footer">Dev Guild coordinates work on this repository (claims, tasks, reviews). It does not clone, edit, push or merge anything; humans merge on GitHub.</div>
+        <div className="ios-group-footer">{PRODUCT_NAME} ({PRODUCT_DOMAIN}, by {COMPANY}) coordinates work on this repository (claims, tasks, reviews). It does not clone, edit, push or merge anything; humans merge on GitHub.</div>
       </section>
       <section className="ios-group">
         <div className="ios-group-title">Paths in play</div>
@@ -501,7 +523,7 @@ export function RefPicker({ s, onPick, onClose }) {
     <div className="os-overlay sheet-up" onClick={onClose} role="dialog" aria-label="Attach a repository item">
       <div className="ref-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="grabber" />
-        <h2>Attach from the guild</h2>
+        <h2>Attach from {PRODUCT_NAME}</h2>
         {options.length === 0 ? <p className="ios-empty">Nothing to attach yet. Create a task, claim or review first.</p> : (
           <div className="ref-list">
             {options.map((o) => (
