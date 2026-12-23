@@ -1426,7 +1426,7 @@ html[data-theme="light"] {
 .facts .lifeline-note { color: var(--muted); }
 
 .repo-slug { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
-.repo-slug span:last-child { font-weight: 700; overflow-wrap: anywhere; }
+.repo-slug span:last-child { font-weight: 700; overflow-wrap: normal; word-break: keep-all; }
 .contact-details { display: flex; flex-direction: column; gap: 8px; }
 .contact-details details { border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 8px 10px; }
 .contact-details summary { cursor: pointer; font-weight: 650; }
