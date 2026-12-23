@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, unlinkSync } from "node:fs";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -561,4 +561,76 @@ test("replaying the original OTP cookie does not reset failed attempts", async (
     env,
   });
   assert.equal(locked.ok, false);
+});
+
+test("concurrent OTP verifies consume a code only once", async () => {
+  resetOtpStateForTest();
+  const env = sessionEnv({ GUILD_DEMO: "1" });
+  const req = await requestOtpChallenge({
+    channel: "email",
+    destination: "once@example.com",
+    clientKey: "once",
+    env,
+  });
+  const results = await Promise.all([0, 1, 2, 3].map(() => verifyOtpChallenge({
+    channel: "email",
+    destination: "once@example.com",
+    code: req.demoCode,
+    challengeCookie: req.challengeCookie,
+    env,
+  })));
+  assert.equal(results.filter((result) => result.ok).length, 1);
+});
+
+test("concurrent OTP guesses cannot exceed the attempt cap", async () => {
+  resetOtpStateForTest();
+  const env = sessionEnv({ GUILD_DEMO: "1" });
+  const req = await requestOtpChallenge({
+    channel: "email",
+    destination: "cap@example.com",
+    clientKey: "cap",
+    env,
+  });
+  const wrong = req.demoCode === "000000" ? "111111" : "000000";
+  const guesses = await Promise.all(Array.from({ length: 12 }, () => verifyOtpChallenge({
+    channel: "email",
+    destination: "cap@example.com",
+    code: wrong,
+    challengeCookie: req.challengeCookie,
+    env,
+  })));
+  assert.equal(guesses.every((result) => result.ok === false), true);
+  const stored = JSON.parse(readFileSync(`${env.GUILD_SESSION_FILE}.otp.json`, "utf8"));
+  assert.equal(stored["email:cap@example.com"].attempts, 5);
+  const locked = await verifyOtpChallenge({
+    channel: "email",
+    destination: "cap@example.com",
+    code: req.demoCode,
+    challengeCookie: req.challengeCookie,
+    env,
+  });
+  assert.equal(locked.ok, false);
+});
+
+test("demo OTP still verifies when the local challenge file is missing", async () => {
+  resetOtpStateForTest();
+  const env = sessionEnv({ GUILD_DEMO: "1", GUILD_STORE: "postgres", DATABASE_URL: "postgres://unused" });
+  const req = await requestOtpChallenge({
+    channel: "email",
+    destination: "demo-isolate@example.com",
+    clientKey: "demo-isolate",
+    env,
+  });
+  assert.equal(req.ok, true);
+  unlinkSync(`${env.GUILD_SESSION_FILE}.otp.json`);
+  resetOtpStateForTest();
+  const verified = await verifyOtpChallenge({
+    channel: "email",
+    destination: "demo-isolate@example.com",
+    code: req.demoCode,
+    challengeCookie: req.challengeCookie,
+    env,
+  });
+  assert.equal(verified.ok, true);
+  assert.equal(verified.account.demo, true);
 });

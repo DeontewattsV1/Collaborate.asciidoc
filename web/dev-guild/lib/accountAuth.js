@@ -1059,29 +1059,34 @@ export async function verifyOtpChallenge({ channel, destination, code, name = ""
     console.error("OTP challenge state was not readable", err instanceof Error ? err.message : "unknown error");
     return { ok: false, status: 503, error: "Could not check the verification code. Try again." };
   }
-  if (!challenge || !record || record.nonce !== challenge.nonce || record.consumed) {
+  // Demo mode never writes the shared database. A verify that lands on an
+  // isolate without the local challenge file can still check the signed cookie.
+  const demoCookieOnly = Boolean(challenge && !record && isDemoMode(s) && challenge.demo);
+  if (!challenge || (!demoCookieOnly && (!record || record.nonce !== challenge.nonce || record.consumed))) {
     return { ok: false, status: 401, error: "No active verification code found. Request a new code.", clearChallenge: true };
   }
-  if (record.expiresAt <= now || challenge.expiresAt <= now) {
-    await consumeOtpRecord(key, challenge.nonce, s).catch(() => false);
+  if ((record && record.expiresAt <= now) || challenge.expiresAt <= now) {
+    if (record) await consumeOtpRecord(key, challenge.nonce, s).catch(() => false);
     return { ok: false, status: 401, error: "Verification code expired. Request a new code.", clearChallenge: true };
   }
-  if (record.attempts >= OTP_MAX_VERIFY_ATTEMPTS) {
-    await consumeOtpRecord(key, challenge.nonce, s).catch(() => false);
-    return { ok: false, status: 429, error: "Too many wrong codes. Request a new verification code.", clearChallenge: true };
-  }
 
-  let attempts;
-  try {
-    attempts = await noteOtpAttempt(key, challenge.nonce, s);
-  } catch (err) {
-    console.error("OTP attempt was not stored", err instanceof Error ? err.message : "unknown error");
-    return { ok: false, status: 503, error: "Could not check the verification code. Try again." };
+  if (!demoCookieOnly) {
+    let attempts;
+    try {
+      attempts = await noteOtpAttempt(key, challenge.nonce, s, OTP_MAX_VERIFY_ATTEMPTS);
+    } catch (err) {
+      console.error("OTP attempt was not stored", err instanceof Error ? err.message : "unknown error");
+      return { ok: false, status: 503, error: "Could not check the verification code. Try again." };
+    }
+    if (attempts == null) {
+      return { ok: false, status: 401, error: "No active verification code found. Request a new code.", clearChallenge: true };
+    }
+    if (attempts > OTP_MAX_VERIFY_ATTEMPTS) {
+      await consumeOtpRecord(key, challenge.nonce, s).catch(() => false);
+      return { ok: false, status: 429, error: "Too many wrong codes. Request a new verification code.", clearChallenge: true };
+    }
+    challenge.attempts = attempts;
   }
-  if (attempts == null) {
-    return { ok: false, status: 401, error: "No active verification code found. Request a new code.", clearChallenge: true };
-  }
-  challenge.attempts = attempts;
 
   let matched = false;
   if (challenge.delivery === "twilio-verify") {
@@ -1105,6 +1110,9 @@ export async function verifyOtpChallenge({ channel, destination, code, name = ""
   }
 
   if (!matched) {
+    if (demoCookieOnly) {
+      return { ok: false, status: 401, error: "Incorrect verification code." };
+    }
     const remaining = Math.max(0, OTP_MAX_VERIFY_ATTEMPTS - challenge.attempts);
     if (remaining === 0) {
       await consumeOtpRecord(key, challenge.nonce, s).catch(() => false);
@@ -1120,15 +1128,17 @@ export async function verifyOtpChallenge({ channel, destination, code, name = ""
     };
   }
 
-  let claimed = false;
-  try {
-    claimed = await consumeOtpRecord(key, challenge.nonce, s);
-  } catch (err) {
-    console.error("OTP challenge was not consumed", err instanceof Error ? err.message : "unknown error");
-    return { ok: false, status: 503, error: "Could not finish verification. Try again." };
-  }
-  if (!claimed) {
-    return { ok: false, status: 401, error: "No active verification code found. Request a new code.", clearChallenge: true };
+  if (!demoCookieOnly) {
+    let claimed = false;
+    try {
+      claimed = await consumeOtpRecord(key, challenge.nonce, s);
+    } catch (err) {
+      console.error("OTP challenge was not consumed", err instanceof Error ? err.message : "unknown error");
+      return { ok: false, status: 503, error: "Could not finish verification. Try again." };
+    }
+    if (!claimed) {
+      return { ok: false, status: 401, error: "No active verification code found. Request a new code.", clearChallenge: true };
+    }
   }
   otpChallenges.delete(key);
   const idDigest = createHmac("sha256", "dev-guild-account-id").update(`${channel}:${normalized}`).digest("hex").slice(0, 16);

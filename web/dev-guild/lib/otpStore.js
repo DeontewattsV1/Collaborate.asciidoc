@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import pg from "pg";
 import { pgPoolOptions } from "./pgOptions.js";
@@ -7,9 +7,12 @@ import { usesPostgres } from "./store.js";
 // One-time-code state shared by every isolate. Vercel does not share /tmp, so
 // production (GUILD_STORE=postgres) keeps the active nonce, attempt count, and
 // consumed flag in Postgres. Local and demo hosts use a file beside the
-// session revocation file.
+// session revocation file. Demo mode stays off Postgres on purpose: a host
+// that sets both GUILD_DEMO=1 and DATABASE_URL must not write challenge rows
+// into the shared production database.
 
 const memory = globalThis.__guildOtpStore || (globalThis.__guildOtpStore = new Map());
+const fileChains = globalThis.__guildOtpFileChains || (globalThis.__guildOtpFileChains = new Map());
 
 function filePath(env) {
   const source = env || process.env;
@@ -41,6 +44,51 @@ function prune(state, now) {
   return state;
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function withFileLock(env, fn) {
+  const file = filePath(env);
+  const previous = fileChains.get(file) || Promise.resolve();
+  let release;
+  const current = new Promise((resolve) => {
+    release = resolve;
+  });
+  fileChains.set(file, previous.then(() => current, () => current));
+  await previous.catch(() => {});
+  const lock = `${file}.lock`;
+  const started = Date.now();
+  try {
+    for (;;) {
+      try {
+        mkdirSync(lock);
+        break;
+      } catch (err) {
+        if (!err || err.code !== "EEXIST") throw err;
+        try {
+          if (Date.now() - statSync(lock).mtimeMs > 5000) {
+            rmSync(lock, { recursive: true, force: true });
+            continue;
+          }
+        } catch {
+          // The lock disappeared between the failed mkdir and the stat.
+        }
+        if (Date.now() - started > 4000) throw new Error("OTP store lock timed out");
+        await sleep(10);
+      }
+    }
+    try {
+      return await fn();
+    } finally {
+      rmSync(lock, { recursive: true, force: true });
+    }
+  } finally {
+    release();
+    if (fileChains.get(file) === current) fileChains.delete(file);
+  }
+}
+
 function poolFor(env) {
   const source = env || process.env;
   const connectionString = String(source.DATABASE_URL || process.env.DATABASE_URL || "").trim();
@@ -63,6 +111,15 @@ async function ensureTable(pool) {
     )
   `);
   globalThis.__guildOtpTableReady = true;
+}
+
+function rowFromFile(row) {
+  return {
+    nonce: row.nonce,
+    attempts: Number(row.attempts) || 0,
+    expiresAt: Number(row.expiresAt) || 0,
+    consumed: Boolean(row.consumed),
+  };
 }
 
 export function resetOtpStoreForTest() {
@@ -88,10 +145,12 @@ export async function replaceOtpChallenge(destKey, challenge, env) {
     );
     return;
   }
-  const state = prune(readFileState(env), Date.now());
-  state[destKey] = row;
-  writeFileState(state, env);
-  memory.set(destKey, row);
+  await withFileLock(env, () => {
+    const state = prune(readFileState(env), Date.now());
+    state[destKey] = row;
+    writeFileState(state, env);
+    memory.set(destKey, row);
+  });
 }
 
 export async function readOtpRecord(destKey, env) {
@@ -111,36 +170,47 @@ export async function readOtpRecord(destKey, env) {
       consumed: Boolean(row.consumed),
     };
   }
-  const cached = memory.get(destKey);
-  if (cached) return { ...cached };
   const state = readFileState(env);
   const row = state[destKey];
-  if (!row) return null;
-  memory.set(destKey, row);
-  return { ...row };
+  if (row) {
+    const copy = rowFromFile(row);
+    memory.set(destKey, copy);
+    return { ...copy };
+  }
+  const cached = memory.get(destKey);
+  return cached ? { ...cached } : null;
 }
 
-export async function noteOtpAttempt(destKey, nonce, env) {
+export async function noteOtpAttempt(destKey, nonce, env, maxAttempts = 5) {
+  const limit = Number(maxAttempts) > 0 ? Number(maxAttempts) : 5;
   if (usesPostgres(env)) {
     const pool = poolFor(env);
     await ensureTable(pool);
     const { rows } = await pool.query(
       `update guild_otp_challenges
           set attempts = attempts + 1
-        where dest_key = $1 and nonce = $2 and consumed = false
+        where dest_key = $1 and nonce = $2 and consumed = false and attempts < $3
         returning attempts`,
-      [destKey, nonce],
+      [destKey, nonce, limit],
     );
-    return rows[0] ? Number(rows[0].attempts) : null;
+    if (rows[0]) return Number(rows[0].attempts);
+    const current = await readOtpRecord(destKey, env);
+    if (current && current.nonce === nonce && !current.consumed && current.attempts >= limit) {
+      return limit + 1;
+    }
+    return null;
   }
-  const current = await readOtpRecord(destKey, env);
-  if (!current || current.nonce !== nonce || current.consumed) return null;
-  current.attempts += 1;
-  const state = prune(readFileState(env), Date.now());
-  state[destKey] = current;
-  writeFileState(state, env);
-  memory.set(destKey, current);
-  return current.attempts;
+  return withFileLock(env, () => {
+    const state = prune(readFileState(env), Date.now());
+    const current = state[destKey] ? rowFromFile(state[destKey]) : memory.get(destKey);
+    if (!current || current.nonce !== nonce || current.consumed) return null;
+    if (current.attempts >= limit) return limit + 1;
+    current.attempts += 1;
+    state[destKey] = current;
+    writeFileState(state, env);
+    memory.set(destKey, current);
+    return current.attempts;
+  });
 }
 
 export async function consumeOtpRecord(destKey, nonce, env) {
@@ -155,12 +225,14 @@ export async function consumeOtpRecord(destKey, nonce, env) {
     );
     return rowCount === 1;
   }
-  const current = await readOtpRecord(destKey, env);
-  if (!current || current.nonce !== nonce || current.consumed) return false;
-  current.consumed = true;
-  const state = prune(readFileState(env), Date.now());
-  state[destKey] = current;
-  writeFileState(state, env);
-  memory.set(destKey, current);
-  return true;
+  return withFileLock(env, () => {
+    const state = prune(readFileState(env), Date.now());
+    const current = state[destKey] ? rowFromFile(state[destKey]) : memory.get(destKey);
+    if (!current || current.nonce !== nonce || current.consumed) return false;
+    current.consumed = true;
+    state[destKey] = current;
+    writeFileState(state, env);
+    memory.set(destKey, current);
+    return true;
+  });
 }
