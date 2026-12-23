@@ -95,9 +95,10 @@ Configured Apple sign-in uses a cross-site form POST. The OAuth state cookie
 for that flow is `SameSite=None; Secure` so the callback can read it. Email
 codes go through Resend when `RESEND_API_KEY` and `AUTH_EMAIL_FROM` are set,
 otherwise through SMTP when `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, and
-`AUTH_EMAIL_FROM` are set. The one-time code challenge is stored in an
-`HttpOnly` cookie so a verify request can land on a different serverless
-isolate than the request that sent the code.
+`AUTH_EMAIL_FROM` are set. SMTP authentication runs only after TLS. The
+challenge cookie identifies the browser, and the active nonce, attempt count,
+and consumed flag live in Postgres when `GUILD_STORE=postgres`, so a resend or
+a successful verify invalidates the previous code on every isolate.
 
 Account logout writes the session id to the same revocation file as owner
 sessions. On Vercel that file lives under `/tmp` and is not shared across

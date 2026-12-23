@@ -13,6 +13,13 @@ import tls from "node:tls";
 import { getOwnerToken, readRevocations, revokeSession, sessionEpoch } from "./auth.js";
 import { isDemoMode } from "./demo.js";
 import { formatVerificationEmail, formatVerificationSms } from "./brand.js";
+import {
+  consumeOtpRecord,
+  noteOtpAttempt,
+  readOtpRecord,
+  replaceOtpChallenge,
+  resetOtpStoreForTest,
+} from "./otpStore.js";
 
 export const ACCOUNT_COOKIE_NAME = "guild_account";
 export const OAUTH_STATE_COOKIE_NAME = "guild_oauth_state";
@@ -33,6 +40,7 @@ const keyCache = new Map();
 const otpChallenges = globalThis.__guildOtpChallenges || (globalThis.__guildOtpChallenges = new Map());
 const otpRateLimits = globalThis.__guildOtpRateLimits || (globalThis.__guildOtpRateLimits = new Map());
 const consumedOtpNonces = globalThis.__guildConsumedOtpNonces || (globalThis.__guildConsumedOtpNonces = new Map());
+const revokedAccountSids = globalThis.__guildRevokedAccountSids || (globalThis.__guildRevokedAccountSids = new Map());
 
 function processDemoFallbackSecret() {
   if (!globalThis.__guildDemoAccountSecret) {
@@ -279,6 +287,8 @@ export function readAccountSession(raw, { env, now = Date.now() } = {}) {
   // Account cookies store iat/exp in seconds. The revocation file uses milliseconds.
   if (rev.notBefore > 0 && data.iat <= Math.floor(rev.notBefore / 1000)) return null;
   if (Object.hasOwn(rev.revoked, String(data.sid))) return null;
+  const localRev = revokedAccountSids.get(data.sid);
+  if (localRev && localRev > Date.now()) return null;
   return {
     sid: data.sid,
     iat: data.iat,
@@ -297,13 +307,15 @@ export function readAccountSession(raw, { env, now = Date.now() } = {}) {
 export function revokeAccountSession(raw, { env, now = Date.now() } = {}) {
   const acct = readAccountSession(raw, { env, now });
   if (!acct) return false;
+  const expMs = Math.max(acct.exp * 1000, Date.now() + 60_000);
+  revokedAccountSids.set(acct.sid, expMs);
   try {
     // revokeSession expects the env object and a millisecond expiry.
     // Keep the id revoked until the cookie would have expired. Tests may pass a
     // frozen clock, so never store an expiry that the revocation file will drop.
-    revokeSession(acct.sid, Math.max(acct.exp * 1000, Date.now() + 60_000), env);
-  } catch {
-    // non-fatal if the session file isn't writable in serverless demo
+    revokeSession(acct.sid, expMs, env);
+  } catch (err) {
+    console.error("Account revocation was not written", err instanceof Error ? err.message : "unknown error");
   }
   return readAccountSession(raw, { env, now }) == null;
 }
@@ -701,6 +713,7 @@ function openSmtpSession(socket) {
   };
   const flush = () => {
     if (!pending) return;
+    if (!buf.endsWith("\n")) return;
     const lines = buf.split(/\r?\n/).filter(Boolean);
     const last = lines[lines.length - 1] || "";
     if (!/^\d{3} /.test(last)) return;
@@ -735,13 +748,46 @@ function openSmtpSession(socket) {
   };
 }
 
+function smtpMailbox(from) {
+  const angled = String(from || "").match(/<([^<>\s]+@[^<>\s]+)>/);
+  const mailbox = (angled ? angled[1] : String(from || "")).trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mailbox)) {
+    throw new Error("SMTP sender address is invalid.");
+  }
+  return mailbox;
+}
+
+function waitForSocket(socket, event, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      socket.destroy();
+      reject(new Error("SMTP connection timed out."));
+    }, timeoutMs);
+    const done = (err) => {
+      clearTimeout(timer);
+      socket.off(event, onReady);
+      socket.off("error", onError);
+      if (err) reject(err);
+      else resolve();
+    };
+    const onReady = () => done();
+    const onError = (err) => done(err);
+    socket.once(event, onReady);
+    socket.once("error", onError);
+  });
+}
+
 async function deliverSmtpOtp(destination, code, env) {
   const host = String(env.SMTP_HOST || "").trim();
   const port = Number(env.SMTP_PORT || 587) || 587;
   const user = String(env.SMTP_USER || "").trim();
   const pass = String(env.SMTP_PASS || "").trim();
   const from = String(env.AUTH_EMAIL_FROM || "").trim();
+  const mailbox = smtpMailbox(from);
   const implicitTls = String(env.SMTP_SECURE || "").trim() === "1" || port === 465;
+  const timeoutMs = Number(env.SMTP_TIMEOUT_MS || 10_000) || 10_000;
+  const ca = String(env.SMTP_CA || "").trim();
+  const tlsOptions = { host, port, ...(net.isIP(host) ? {} : { servername: host }), ...(ca ? { ca } : {}) };
   const message = formatVerificationEmail(code);
   const payload = [
     `From: ${from}`,
@@ -755,13 +801,11 @@ async function deliverSmtpOtp(destination, code, env) {
   ].join("\r\n");
 
   let socket = implicitTls
-    ? tls.connect({ host, port, servername: host })
+    ? tls.connect(tlsOptions)
     : net.connect({ host, port });
   let smtp = openSmtpSession(socket);
-  await new Promise((resolve, reject) => {
-    socket.once(implicitTls ? "secureConnect" : "connect", resolve);
-    socket.once("error", reject);
-  });
+  let secured = implicitTls;
+  await waitForSocket(socket, implicitTls ? "secureConnect" : "connect", timeoutMs);
   try {
     const greet = await smtp.read();
     if (greet.code !== 220) throw new Error("SMTP greeting failed.");
@@ -773,16 +817,15 @@ async function deliverSmtpOtp(destination, code, env) {
       socket.removeAllListeners("data");
       socket.removeAllListeners("error");
       socket.removeAllListeners("close");
-      socket = tls.connect({ socket, servername: host });
+      socket = tls.connect({ socket, servername: host, ...(ca ? { ca } : {}) });
       smtp = openSmtpSession(socket);
-      await new Promise((resolve, reject) => {
-        socket.once("secureConnect", resolve);
-        socket.once("error", reject);
-      });
+      await waitForSocket(socket, "secureConnect", timeoutMs);
+      secured = true;
       ehlo = await smtp.send("EHLO dev-guild");
       if (ehlo.code !== 250) throw new Error("SMTP EHLO failed.");
     }
     if (user && pass) {
+      if (!secured) throw new Error("SMTP authentication requires TLS.");
       const auth = await smtp.send("AUTH LOGIN");
       if (auth.code !== 334) throw new Error("SMTP AUTH failed.");
       const userReply = await smtp.send(Buffer.from(user).toString("base64"));
@@ -790,7 +833,7 @@ async function deliverSmtpOtp(destination, code, env) {
       const passReply = await smtp.send(Buffer.from(pass).toString("base64"));
       if (passReply.code !== 235) throw new Error("SMTP AUTH failed.");
     }
-    const mail = await smtp.send(`MAIL FROM:<${from}>`);
+    const mail = await smtp.send(`MAIL FROM:<${mailbox}>`);
     if (mail.code !== 250) throw new Error("SMTP sender rejected.");
     const rcpt = await smtp.send(`RCPT TO:<${destination}>`);
     if (rcpt.code !== 250 && rcpt.code !== 251) throw new Error("SMTP recipient rejected.");
@@ -955,6 +998,12 @@ export async function requestOtpChallenge({ channel, destination, clientKey = "l
     attempts: 0,
   };
   const key = `${channel}:${normalized}`;
+  try {
+    await replaceOtpChallenge(key, challenge, s);
+  } catch (err) {
+    console.error("OTP challenge was not stored", err instanceof Error ? err.message : "unknown error");
+    return { ok: false, status: 503, error: "Could not start verification. Try again." };
+  }
   otpChallenges.set(key, challenge);
   if (otpChallenges.size > 10_000) {
     otpChallenges.delete(otpChallenges.keys().next().value);
@@ -972,26 +1021,6 @@ export async function requestOtpChallenge({ channel, destination, clientKey = "l
   };
 }
 
-function otpNonceRevoked(nonce, env) {
-  if (!nonce) return true;
-  if (consumedOtpNonces.has(nonce)) return true;
-  const rev = readRevocations(env);
-  return Object.hasOwn(rev.revoked, `otp:${nonce}`);
-}
-
-function consumeOtpNonce(nonce, expiresAt, env) {
-  if (!nonce) return;
-  consumedOtpNonces.set(nonce, expiresAt);
-  if (consumedOtpNonces.size > 10_000) {
-    consumedOtpNonces.delete(consumedOtpNonces.keys().next().value);
-  }
-  try {
-    revokeSession(`otp:${nonce}`, Math.max(Number(expiresAt) || 0, Date.now() + OTP_TTL_MS), env);
-  } catch {
-    // The in-memory mark still blocks replay on this isolate.
-  }
-}
-
 function readOtpChallenge(challengeCookie, channel, destination, env) {
   const secret = getAccountSigningSecret(env);
   if (challengeCookie && secret) {
@@ -1000,7 +1029,7 @@ function readOtpChallenge(challengeCookie, channel, destination, env) {
       return data;
     }
   }
-  return otpChallenges.get(`${channel}:${destination}`) || null;
+  return null;
 }
 
 export async function verifyOtpChallenge({ channel, destination, code, name = "", challengeCookie = "", env, now = Date.now(), fetchImpl = fetch } = {}) {
@@ -1023,22 +1052,36 @@ export async function verifyOtpChallenge({ channel, destination, code, name = ""
 
   const key = `${channel}:${normalized}`;
   const challenge = readOtpChallenge(challengeCookie, channel, normalized, s);
-  if (!challenge || otpNonceRevoked(challenge.nonce, s)) {
+  let record;
+  try {
+    record = challenge ? await readOtpRecord(key, s) : null;
+  } catch (err) {
+    console.error("OTP challenge state was not readable", err instanceof Error ? err.message : "unknown error");
+    return { ok: false, status: 503, error: "Could not check the verification code. Try again." };
+  }
+  if (!challenge || !record || record.nonce !== challenge.nonce || record.consumed) {
     return { ok: false, status: 401, error: "No active verification code found. Request a new code.", clearChallenge: true };
   }
-  if (challenge.expiresAt <= now) {
-    otpChallenges.delete(key);
-    consumeOtpNonce(challenge.nonce, challenge.expiresAt, s);
+  if (record.expiresAt <= now || challenge.expiresAt <= now) {
+    await consumeOtpRecord(key, challenge.nonce, s).catch(() => false);
     return { ok: false, status: 401, error: "Verification code expired. Request a new code.", clearChallenge: true };
   }
-  if (challenge.attempts >= OTP_MAX_VERIFY_ATTEMPTS) {
-    otpChallenges.delete(key);
-    consumeOtpNonce(challenge.nonce, challenge.expiresAt, s);
+  if (record.attempts >= OTP_MAX_VERIFY_ATTEMPTS) {
+    await consumeOtpRecord(key, challenge.nonce, s).catch(() => false);
     return { ok: false, status: 429, error: "Too many wrong codes. Request a new verification code.", clearChallenge: true };
   }
 
-  challenge.attempts += 1;
-  otpChallenges.set(key, challenge);
+  let attempts;
+  try {
+    attempts = await noteOtpAttempt(key, challenge.nonce, s);
+  } catch (err) {
+    console.error("OTP attempt was not stored", err instanceof Error ? err.message : "unknown error");
+    return { ok: false, status: 503, error: "Could not check the verification code. Try again." };
+  }
+  if (attempts == null) {
+    return { ok: false, status: 401, error: "No active verification code found. Request a new code.", clearChallenge: true };
+  }
+  challenge.attempts = attempts;
 
   let matched = false;
   if (challenge.delivery === "twilio-verify") {
@@ -1064,8 +1107,7 @@ export async function verifyOtpChallenge({ channel, destination, code, name = ""
   if (!matched) {
     const remaining = Math.max(0, OTP_MAX_VERIFY_ATTEMPTS - challenge.attempts);
     if (remaining === 0) {
-      otpChallenges.delete(key);
-      consumeOtpNonce(challenge.nonce, challenge.expiresAt, s);
+      await consumeOtpRecord(key, challenge.nonce, s).catch(() => false);
     }
     return {
       ok: false,
@@ -1078,8 +1120,17 @@ export async function verifyOtpChallenge({ channel, destination, code, name = ""
     };
   }
 
+  let claimed = false;
+  try {
+    claimed = await consumeOtpRecord(key, challenge.nonce, s);
+  } catch (err) {
+    console.error("OTP challenge was not consumed", err instanceof Error ? err.message : "unknown error");
+    return { ok: false, status: 503, error: "Could not finish verification. Try again." };
+  }
+  if (!claimed) {
+    return { ok: false, status: 401, error: "No active verification code found. Request a new code.", clearChallenge: true };
+  }
   otpChallenges.delete(key);
-  consumeOtpNonce(challenge.nonce, challenge.expiresAt, s);
   const idDigest = createHmac("sha256", "dev-guild-account-id").update(`${channel}:${normalized}`).digest("hex").slice(0, 16);
   const defaultName = channel === "email"
     ? normalized.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).slice(0, 40)
@@ -1103,4 +1154,6 @@ export function resetOtpStateForTest() {
   otpChallenges.clear();
   otpRateLimits.clear();
   consumedOtpNonces.clear();
+  revokedAccountSids.clear();
+  resetOtpStoreForTest();
 }

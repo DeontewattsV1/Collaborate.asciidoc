@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync } from "node:fs";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import tls from "node:tls";
 import test from "node:test";
 import {
   buildOAuthAuthorizeUrl,
@@ -188,7 +190,7 @@ test("email and phone OTP validation, rate limiting, and verification flow", asy
   assert.equal(normalizePhone("+44 7700 900077"), "+447700900077");
   assert.equal(normalizePhone("123"), null);
 
-  const demoEnv = { GUILD_DEMO: "1" };
+  const demoEnv = sessionEnv({ GUILD_DEMO: "1" });
   const t0 = 1_700_000_000_000;
 
   // Email OTP in demo mode returns a 6-digit demoCode
@@ -220,6 +222,7 @@ test("email and phone OTP validation, rate limiting, and verification flow", asy
     channel: "email",
     destination: "dev@example.com",
     code: reqEmail.demoCode === "000000" ? "111111" : "000000",
+    challengeCookie: reqEmail.challengeCookie,
     env: demoEnv,
     now: t0 + 10_000,
   });
@@ -231,6 +234,7 @@ test("email and phone OTP validation, rate limiting, and verification flow", asy
     channel: "email",
     destination: "dev@example.com",
     code: reqEmail.demoCode,
+    challengeCookie: wrong.challengeCookie || reqEmail.challengeCookie,
     env: demoEnv,
     now: t0 + 15_000,
   });
@@ -243,6 +247,7 @@ test("email and phone OTP validation, rate limiting, and verification flow", asy
     channel: "email",
     destination: "dev@example.com",
     code: reqEmail.demoCode,
+    challengeCookie: reqEmail.challengeCookie,
     env: demoEnv,
     now: t0 + 16_000,
   });
@@ -261,6 +266,7 @@ test("email and phone OTP validation, rate limiting, and verification flow", asy
     channel: "phone",
     destination: "+14155550199",
     code: reqPhone.demoCode,
+    challengeCookie: reqPhone.challengeCookie,
     env: demoEnv,
     now: t0 + 41_000,
   });
@@ -379,47 +385,60 @@ test("OTP delivery failures do not echo the provider response", async () => {
   assert.equal(String(result.error).includes("provider-secret-detail"), false);
 });
 
-test("SMTP email delivery sends a verification code", async () => {
+function attachSmtpHandler(socket, received, mailFrom) {
+  socket.write("220 localhost ESMTP\r\n");
+  let buf = "";
+  let dataMode = false;
+  let authStep = 0;
+  socket.on("data", (chunk) => {
+    buf += chunk.toString("utf8");
+    if (dataMode) {
+      if (buf.includes("\r\n.\r\n")) {
+        received.push(buf);
+        dataMode = false;
+        buf = "";
+        socket.write("250 queued\r\n");
+      }
+      return;
+    }
+    const lines = buf.split("\r\n");
+    buf = lines.pop() || "";
+    for (const line of lines) {
+      if (line.startsWith("EHLO")) socket.write("250-localhost\r\n250 AUTH LOGIN\r\n");
+      else if (line === "AUTH LOGIN") {
+        authStep = 1;
+        socket.write("334 VXNlcm5hbWU6\r\n");
+      } else if (authStep === 1) {
+        authStep = 2;
+        socket.write("334 UGFzc3dvcmQ6\r\n");
+      } else if (authStep === 2) {
+        authStep = 0;
+        socket.write("235 ok\r\n");
+      } else if (line === mailFrom) socket.write("250 ok\r\n");
+      else if (line.startsWith("RCPT TO:")) socket.write("250 ok\r\n");
+      else if (line === "DATA") {
+        dataMode = true;
+        socket.write("354 end with .\r\n");
+      } else if (line === "QUIT") socket.write("221 bye\r\n");
+      else socket.write("500 unexpected\r\n");
+    }
+  });
+}
+
+test("SMTP email delivery sends a verification code over TLS", async () => {
   resetOtpStateForTest();
+  const dir = mkdtempSync(join(tmpdir(), "guild-smtp-"));
+  const keyPath = join(dir, "key.pem");
+  const certPath = join(dir, "cert.pem");
+  execFileSync("openssl", [
+    "req", "-x509", "-newkey", "rsa:2048", "-keyout", keyPath, "-out", certPath,
+    "-days", "1", "-nodes", "-subj", "/CN=127.0.0.1",
+    "-addext", "subjectAltName=IP:127.0.0.1",
+  ], { stdio: "ignore" });
+  const cert = readFileSync(certPath);
   const received = [];
-  const server = net.createServer((socket) => {
-    socket.write("220 localhost ESMTP\r\n");
-    let buf = "";
-    let dataMode = false;
-    let authStep = 0;
-    socket.on("data", (chunk) => {
-      buf += chunk.toString("utf8");
-      if (dataMode) {
-        if (buf.includes("\r\n.\r\n")) {
-          received.push(buf);
-          dataMode = false;
-          buf = "";
-          socket.write("250 queued\r\n");
-        }
-        return;
-      }
-      const lines = buf.split("\r\n");
-      buf = lines.pop() || "";
-      for (const line of lines) {
-        if (line.startsWith("EHLO")) socket.write("250-localhost\r\n250 AUTH LOGIN\r\n");
-        else if (line === "AUTH LOGIN") {
-          authStep = 1;
-          socket.write("334 VXNlcm5hbWU6\r\n");
-        } else if (authStep === 1) {
-          authStep = 2;
-          socket.write("334 UGFzc3dvcmQ6\r\n");
-        } else if (authStep === 2) {
-          authStep = 0;
-          socket.write("235 ok\r\n");
-        } else if (line === "MAIL FROM:<auth@example.com>") socket.write("250 ok\r\n");
-        else if (line.startsWith("RCPT TO:")) socket.write("250 ok\r\n");
-        else if (line === "DATA") {
-          dataMode = true;
-          socket.write("354 end with .\r\n");
-        } else if (line === "QUIT") socket.write("221 bye\r\n");
-        else socket.write("500 unexpected\r\n");
-      }
-    });
+  const server = tls.createServer({ key: readFileSync(keyPath), cert }, (socket) => {
+    attachSmtpHandler(socket, received, "MAIL FROM:<auth@example.com>");
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address();
@@ -432,16 +451,114 @@ test("SMTP email delivery sends a verification code", async () => {
         GUILD_ACCOUNT_SECRET: "secret-abc-123",
         SMTP_HOST: "127.0.0.1",
         SMTP_PORT: String(port),
+        SMTP_SECURE: "1",
         SMTP_USER: "guild",
         SMTP_PASS: "secret",
-        AUTH_EMAIL_FROM: "auth@example.com",
+        SMTP_CA: cert.toString(),
+        AUTH_EMAIL_FROM: "Guild <auth@example.com>",
+        SMTP_TIMEOUT_MS: "2000",
       }),
     });
     assert.equal(result.ok, true);
     assert.equal(received.length, 1);
     assert.match(received[0], /smtp@example.com/);
+    assert.match(received[0], /From: Guild <auth@example.com>/);
     assert.match(received[0], /sign-in code/);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test("SMTP refuses to send credentials before TLS", async () => {
+  resetOtpStateForTest();
+  const server = net.createServer((socket) => {
+    attachSmtpHandler(socket, [], "MAIL FROM:<auth@example.com>");
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  try {
+    const result = await requestOtpChallenge({
+      channel: "email",
+      destination: "smtp@example.com",
+      clientKey: "smtp-plain",
+      env: sessionEnv({
+        GUILD_ACCOUNT_SECRET: "secret-abc-123",
+        SMTP_HOST: "127.0.0.1",
+        SMTP_PORT: String(port),
+        SMTP_USER: "guild",
+        SMTP_PASS: "secret",
+        AUTH_EMAIL_FROM: "auth@example.com",
+        SMTP_TIMEOUT_MS: "2000",
+      }),
+    });
+    assert.equal(result.ok, false);
+    assert.equal(result.status, 502);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test("a resent OTP rejects the previous challenge cookie", async () => {
+  resetOtpStateForTest();
+  const env = sessionEnv({ GUILD_DEMO: "1" });
+  const first = await requestOtpChallenge({
+    channel: "email",
+    destination: "again@example.com",
+    clientKey: "again",
+    env,
+  });
+  const second = await requestOtpChallenge({
+    channel: "email",
+    destination: "again@example.com",
+    clientKey: "again",
+    env,
+    now: Date.now() + 31_000,
+  });
+  assert.equal(second.ok, true);
+  const stale = await verifyOtpChallenge({
+    channel: "email",
+    destination: "again@example.com",
+    code: first.demoCode,
+    challengeCookie: first.challengeCookie,
+    env,
+  });
+  assert.equal(stale.ok, false);
+  const fresh = await verifyOtpChallenge({
+    channel: "email",
+    destination: "again@example.com",
+    code: second.demoCode,
+    challengeCookie: second.challengeCookie,
+    env,
+  });
+  assert.equal(fresh.ok, true);
+});
+
+test("replaying the original OTP cookie does not reset failed attempts", async () => {
+  resetOtpStateForTest();
+  const env = sessionEnv({ GUILD_DEMO: "1" });
+  const req = await requestOtpChallenge({
+    channel: "email",
+    destination: "attempts@example.com",
+    clientKey: "attempts",
+    env,
+  });
+  const wrong = req.demoCode === "000000" ? "111111" : "000000";
+  for (let i = 0; i < 5; i += 1) {
+    const attempt = await verifyOtpChallenge({
+      channel: "email",
+      destination: "attempts@example.com",
+      code: wrong,
+      challengeCookie: req.challengeCookie,
+      env,
+    });
+    assert.equal(attempt.ok, false);
+  }
+  const locked = await verifyOtpChallenge({
+    channel: "email",
+    destination: "attempts@example.com",
+    code: req.demoCode,
+    challengeCookie: req.challengeCookie,
+    env,
+  });
+  assert.equal(locked.ok, false);
 });
