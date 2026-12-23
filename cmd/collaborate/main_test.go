@@ -44,3 +44,37 @@ func TestAppendOnlyExportChecksExactPrefixAndDoesNotDuplicate(t *testing.T) {
 		t.Fatal("export accepted modified event content with unchanged sequence/hash")
 	}
 }
+
+func TestModelBaseURLPreservesLegacyEndpoint(t *testing.T) {
+	for _, tc := range []struct{ name, current, legacy, want string }{
+		{"default", "", "", "https://api.openai.com/v1"},
+		{"legacy private endpoint", "", "https://private.example.invalid/v1", "https://private.example.invalid/v1"},
+		{"explicit precedence", "https://current.example.invalid/v1", "https://private.example.invalid/v1", "https://current.example.invalid/v1"},
+		{"invalid legacy is not ignored", "", "not-a-url", "not-a-url"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("COLLAB_MODEL_BASE_URL", tc.current)
+			t.Setenv("OPENAI_BASE_URL", tc.legacy)
+			if got := modelBaseURL(); got != tc.want {
+				t.Fatalf("endpoint=%q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestAgentRegistryPath(t *testing.T) {
+	repo := t.TempDir()
+	for _, tc := range []struct{ configured, want string }{
+		{"", filepath.Join(repo, ".github", "agent-registry.json")},
+		{"policy.json", filepath.Join(repo, "policy.json")},
+		{filepath.Join(t.TempDir(), "policy.json"), ""},
+	} {
+		want := tc.want
+		if want == "" {
+			want = tc.configured
+		}
+		if got := agentRegistryPath(repo, tc.configured); got != want {
+			t.Fatalf("registry path=%q, want %q", got, want)
+		}
+	}
+}

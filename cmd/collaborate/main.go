@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"collaborate/internal/adapter"
+	"collaborate/internal/agentregistry"
 	"collaborate/internal/broker"
 	"collaborate/internal/client"
 	"collaborate/internal/mcpserver"
@@ -54,10 +55,10 @@ Commands:
 	status | verify | render | export --out FILE [--admin-token-file FILE]
 		adapter list | adapter run --name echo|openai-compatible --prompt TEXT
 		mcp --repo DIR --agent ID          stdio MCP coordination server
-		mcp [--repo DIR] --agent ID        stdio MCP server for one agent identity
+		mcp [--repo DIR] --agent ID [--registry FILE] [--registry-agent ID]
 
 Set COLLAB_AGENT to select the registered signing identity. Remote serving requires mTLS.
-openai-compatible reads COLLAB_MODEL_BASE_URL, COLLAB_MODEL, and COLLAB_MODEL_API_KEY (or OPENAI_API_KEY) from the environment.
+openai-compatible reads COLLAB_MODEL_BASE_URL (or legacy OPENAI_BASE_URL), COLLAB_MODEL, and COLLAB_MODEL_API_KEY (or OPENAI_API_KEY) from the environment.
 `)
 }
 func abs(p string) string { a, e := filepath.Abs(p); fatal(e); return a }
@@ -612,10 +613,7 @@ func main() {
 		registry := adapter.NewRegistry()
 		fatal(registry.Register(adapter.Echo{}))
 		if *name == "openai-compatible" {
-			endpoint := os.Getenv("COLLAB_MODEL_BASE_URL")
-			if endpoint == "" {
-				endpoint = "https://api.openai.com/v1"
-			}
+			endpoint := modelBaseURL()
 			model := os.Getenv("COLLAB_MODEL")
 			apiKey := os.Getenv("COLLAB_MODEL_API_KEY")
 			if apiKey == "" {
@@ -632,12 +630,20 @@ func main() {
 		fmt.Println(result.Text)
 	case "mcp":
 		fs := flag.NewFlagSet("mcp", flag.ExitOnError)
+		registryFile := fs.String("registry", "", "operator-controlled agent registry JSON path (default: .github/agent-registry.json in repository)")
+		registryAgent := fs.String("registry-agent", "", "registry agent ID to authorize (default: broker agent ID)")
 		repo := fs.String("repo", "", "project directory containing .collab configuration")
 		agent := mustAgentFlag(fs)
 		_ = fs.Parse(args)
-		_, _, cli, err := openProject(*repo, *agent)
+		projectRepo, _, cli, err := openProject(*repo, *agent)
 		fatal(err)
-		fatal((&mcpserver.Server{Broker: cli}).Serve(os.Stdin, os.Stdout))
+		policy, err := agentregistry.Load(agentRegistryPath(projectRepo, *registryFile))
+		fatal(err)
+		authorizationAgent := *registryAgent
+		if authorizationAgent == "" {
+			authorizationAgent = cli.Agent
+		}
+		fatal((&mcpserver.Server{Broker: cli, Registry: policy, AgentID: authorizationAgent}).Serve(os.Stdin, os.Stdout))
 	default:
 		usage()
 		os.Exit(2)
@@ -645,3 +651,23 @@ func main() {
 }
 
 var _ = broker.Server{}
+
+func modelBaseURL() string {
+	if endpoint := os.Getenv("COLLAB_MODEL_BASE_URL"); endpoint != "" {
+		return endpoint
+	}
+	if endpoint := os.Getenv("OPENAI_BASE_URL"); endpoint != "" {
+		return endpoint
+	}
+	return "https://api.openai.com/v1"
+}
+
+func agentRegistryPath(repo, configured string) string {
+	if configured == "" {
+		configured = filepath.Join(".github", "agent-registry.json")
+	}
+	if filepath.IsAbs(configured) {
+		return configured
+	}
+	return filepath.Join(repo, configured)
+}

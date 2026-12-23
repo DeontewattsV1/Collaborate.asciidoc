@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -233,5 +234,29 @@ func TestOpenAICompatibleRejectsCleartextRemoteEndpoint(t *testing.T) {
 	}
 	if _, err := NewOpenAICompatible("http://localhost:1234/v1", "fixture", "secret", nil); err != nil {
 		t.Fatalf("loopback HTTP endpoint should be allowed for local testing: %v", err)
+	}
+}
+
+func TestOpenAICompatibleProviderErrorsAreStatusOnly(t *testing.T) {
+	for _, status := range []int{http.StatusBadRequest, http.StatusUnauthorized, http.StatusInternalServerError} {
+		t.Run(fmt.Sprint(status), func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(status)
+				_, _ = w.Write([]byte(`{"error":"SENSITIVE-PROMPT-EXCERPT"}`))
+			}))
+			defer server.Close()
+			a, err := NewOpenAICompatible(server.URL, "fixture", "fixture-key", server.Client())
+			if err != nil {
+				t.Fatal(err)
+			}
+			broker := &recordingBroker{}
+			_, err = a.Run(context.Background(), Request{Prompt: "synthetic"}, broker)
+			if err == nil || err.Error() != fmt.Sprintf("model provider HTTP %d", status) {
+				t.Fatalf("unexpected diagnostic: %v", err)
+			}
+			if len(broker.says) != 0 {
+				t.Fatal("failed completion published to broker")
+			}
+		})
 	}
 }

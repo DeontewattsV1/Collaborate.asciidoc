@@ -78,12 +78,12 @@ func (a *OpenAICompatible) Run(ctx context.Context, req Request, broker Broker) 
 		return Response{}, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return Response{}, fmt.Errorf("model provider HTTP %d", resp.StatusCode)
+	}
 	data, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
 	if err != nil {
 		return Response{}, err
-	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return Response{}, fmt.Errorf("model provider %s: %s", resp.Status, strings.TrimSpace(string(data)))
 	}
 	var result struct {
 		Choices []struct {
