@@ -253,7 +253,7 @@ test("first-run deploy starts empty and supports custom group name and picked me
   const initial = (await listThreads({ catalog, env: {} })).find((t) => t.id === "guild");
   assert.ok(initial && initial.group);
   assert.equal(initial.setupDone, false);
-  assert.equal(initial.title, "Dev Guild");
+  assert.equal(initial.title, "Ping-Pong");
   assert.equal(initial.ownerName, "Owner");
   assert.deepEqual(initial.members, ["owner"]);
   assert.equal((await getMessages("guild", 0)).length, 0);

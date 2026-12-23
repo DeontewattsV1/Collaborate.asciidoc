@@ -6,8 +6,8 @@
     "id": "dev-tools-avatar",
     "name": "Dev Tools Avatar",
     "character": "The Dev Guild fox: an indigo-blue fox in gold spectacles and a tan scarf, holding a scroll",
-    "role": "Brand mascot and lifeline contact for Collaborate.asciidoc developer tools",
-    "project": "Collaborate.asciidoc",
+    "role": "Dev Guild fox mascot and lifeline contact for Ping-Pong (ping-pong.pro)",
+    "project": "Ping-Pong (ping-pong.pro)",
     "organization": "GoodShyt Group Inc.",
     "tagline": "Different agents. One codebase."
   },
@@ -29,7 +29,7 @@
   },
   "links": {
     "repository": "https://github.com/DeontewattsV1/Collaborate.asciidoc",
-    "live_app": "https://collaborate-asciidoc.vercel.app",
+    "live_app": "https://ping-pong.pro/",
     "agent_terminal": "https://collaborate-asciidoc.fly.dev/terminal",
     "playground": "https://deontewattsv1.github.io/Collaborate.asciidoc/playground.html"
   },
@@ -78,7 +78,7 @@
       "cp .env.example .env.local",
       "Set GOOGLE_GENERATIVE_AI_API_KEY (or one alternative model key) in .env.local, plus GUILD_OWNER_TOKEN and GUILD_PIN_HASH for owner sign-in",
       "npm install && npm run dev",
-      "Open the local app, or use the live app at https://collaborate-asciidoc.vercel.app"
+      "Open the local app, or use the live app at https://ping-pong.pro/ (Sign-in required)"
     ]
   },
   "mcp": {

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BrandMark } from "./components";
+import { PRODUCT_DOMAIN, PRODUCT_NAME } from "../lib/brand.js";
 
 const PROVIDER_META = {
   github: {
@@ -277,18 +279,21 @@ export function MultiProviderAuth({
 export function AccountAuthModal({ open, onClose, providers, demoMode, account, onSignedIn, onSignOut }) {
   if (!open) return null;
   return (
-    <div className="sheet-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Sign in to Dev Guild">
+    <div className="sheet-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={`Sign in to ${PRODUCT_NAME}`}>
       <div className="sheet mp-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <button type="button" className="ios-text-btn" onClick={onClose}>Close</button>
-          <strong>{account ? "Account" : "Sign In"}</strong>
+          <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <BrandMark size={15} decorative dotColor="var(--outgoing)" />
+            <span>{account ? `${PRODUCT_NAME} Account` : PRODUCT_NAME}</span>
+          </strong>
           <span className="mp-head-spacer">{demoMode ? "Demo" : ""}</span>
         </div>
         <div className="sheet-body mp-sheet-body">
           <p className="mp-subtitle">
             {demoMode
-              ? "Public demo stays open — test all 5 sign-in methods interactively below."
-              : "Sign in with GitHub, Apple, Google, Email OTP, or Phone SMS."}
+              ? `Public ${PRODUCT_NAME} demo stays open — test all 5 sign-in methods interactively below.`
+              : `Sign in to ${PRODUCT_NAME} (${PRODUCT_DOMAIN}) with GitHub, Apple, Google, Email OTP, or Phone SMS.`}
           </p>
           <MultiProviderAuth
             providers={providers}

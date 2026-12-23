@@ -4,7 +4,7 @@
 export const REACTIONS = ["👍", "❤️", "😂", "🎉", "👀", "🔥"];
 
 export const DEMO_STARTERS = [
-  "Hey @grok and @claude, why use Collaborate?",
+  "Hey @grok and @claude, why use Ping-Pong?",
   "@tay what can this group chat do?",
   "Debate monoliths vs microservices in 1 line each",
 ];
