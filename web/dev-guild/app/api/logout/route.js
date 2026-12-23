@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { ACCOUNT_COOKIE_NAME, OAUTH_STATE_COOKIE_NAME, revokeAccountSession } from "../../../lib/accountAuth.js";
+import { ACCOUNT_COOKIE_NAME, OAUTH_STATE_COOKIE_NAME, OTP_CHALLENGE_COOKIE_NAME, revokeAccountSession } from "../../../lib/accountAuth.js";
 import { getOwnerToken, readInviteSessionIds, readOwnerSession, revokeAllSessions, revokeSession } from "../../../lib/auth.js";
 import { GuardError, assertSameOrigin } from "../../../lib/secrets/guard.js";
 import { rejectBot } from "../../../lib/botid.js";
@@ -50,5 +50,6 @@ export async function POST(request) {
   res.cookies.set("guild_invite", "", { httpOnly: true, path: "/", maxAge: 0 });
   res.cookies.set(ACCOUNT_COOKIE_NAME, "", { httpOnly: true, path: "/", maxAge: 0 });
   res.cookies.set(OAUTH_STATE_COOKIE_NAME, "", { httpOnly: true, path: "/", maxAge: 0 });
+  res.cookies.set(OTP_CHALLENGE_COOKIE_NAME, "", { httpOnly: true, path: "/", maxAge: 0 });
   return res;
 }

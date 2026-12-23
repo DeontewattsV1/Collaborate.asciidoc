@@ -6,7 +6,10 @@ import {
   OAUTH_STATE_COOKIE_NAME,
   accountCookieOptions,
   exchangeOAuthCode,
+  isProviderConfigured,
+  oauthStateCookieOptions,
   resolvePublicOrigin,
+  sanitizeReturnTo,
   sealAccountSession,
   verifyOAuthState,
 } from "../../../../../../lib/accountAuth.js";
@@ -16,7 +19,10 @@ export const dynamic = "force-dynamic";
 const VALID_OAUTH = new Set(["github", "apple", "google"]);
 
 function buildRedirect(origin, returnTo, params) {
-  const dest = new URL(returnTo || "/", origin);
+  const dest = new URL(sanitizeReturnTo(returnTo || "/"), origin);
+  if (dest.origin !== new URL(origin).origin) {
+    return new URL("/", origin).toString();
+  }
   for (const [k, v] of Object.entries(params)) {
     if (v) dest.searchParams.set(k, v);
   }
@@ -41,7 +47,8 @@ async function handleCallback(request, context, { code, state, error, appleUser 
 
   const clearState = (res) => {
     res.headers.set("Cache-Control", "no-store");
-    res.cookies.set(OAUTH_STATE_COOKIE_NAME, "", { httpOnly: true, path: "/", maxAge: 0 });
+    const cleared = oauthStateCookieOptions(provider, { configured: isProviderConfigured(provider) });
+    res.cookies.set(OAUTH_STATE_COOKIE_NAME, "", { ...cleared, maxAge: 0 });
     return res;
   };
 

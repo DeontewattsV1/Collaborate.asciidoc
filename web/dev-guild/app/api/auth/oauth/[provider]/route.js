@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import {
   OAUTH_STATE_COOKIE_NAME,
   OAUTH_STATE_SECONDS,
-  accountCookieOptions,
   buildOAuthAuthorizeUrl,
   createOAuthState,
+  oauthStateCookieOptions,
   isProviderConfigured,
   oauthCallbackUrl,
   resolvePublicOrigin,
@@ -38,7 +38,16 @@ export async function GET(request, context) {
   const url = new URL(request.url);
   const returnTo = sanitizeReturnTo(url.searchParams.get("returnTo") || "/");
   const origin = resolvePublicOrigin(request);
-  const { nonce, sealed } = createOAuthState(provider, { returnTo });
+  let nonce;
+  let sealed;
+  try {
+    ({ nonce, sealed } = createOAuthState(provider, { returnTo }));
+  } catch {
+    return NextResponse.json(
+      { error: "Session signing secret is not configured." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
 
   let target;
   if (configured) {
@@ -53,6 +62,6 @@ export async function GET(request, context) {
 
   const res = NextResponse.redirect(target, 302);
   res.headers.set("Cache-Control", "no-store");
-  res.cookies.set(OAUTH_STATE_COOKIE_NAME, sealed, accountCookieOptions(OAUTH_STATE_SECONDS));
+  res.cookies.set(OAUTH_STATE_COOKIE_NAME, sealed, oauthStateCookieOptions(provider, { configured }));
   return res;
 }

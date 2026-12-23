@@ -81,3 +81,26 @@ storage (for example Postgres or Redis) and keyed only from platform-trusted
 client IP headers. Do not treat in-memory limits as a hard global cap on guesses.
 Consider requiring a longer secret than six digits. Until `GUILD_PIN_HASH` is
 set nobody can sign in, and `GET /api/auth/methods` reports `{"pin": false}`.
+
+## Account sign-in
+
+GitHub, Apple, Google, email codes, and SMS codes create a member session in
+the `guild_account` cookie. Guild APIs accept that cookie for member reads and
+posts. They do not treat it as the owner session, so the secret vault and group
+settings stay owner-only. `GUILD_ACCOUNT_SECRET` seals the cookie and falls
+back to `GUILD_OWNER_TOKEN`. Set `AUTH_PUBLIC_ORIGIN` to the public origin so
+OAuth callbacks match the provider console.
+
+Configured Apple sign-in uses a cross-site form POST. The OAuth state cookie
+for that flow is `SameSite=None; Secure` so the callback can read it. Email
+codes go through Resend when `RESEND_API_KEY` and `AUTH_EMAIL_FROM` are set,
+otherwise through SMTP when `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, and
+`AUTH_EMAIL_FROM` are set. The one-time code challenge is stored in an
+`HttpOnly` cookie so a verify request can land on a different serverless
+isolate than the request that sent the code.
+
+Account logout writes the session id to the same revocation file as owner
+sessions. On Vercel that file lives under `/tmp` and is not shared across
+isolates. `GUILD_SESSION_EPOCH` still revokes every account, owner, and invite
+session. Variable names are listed in
+[`web/dev-guild/.env.example`](../web/dev-guild/.env.example).

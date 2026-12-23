@@ -1,4 +1,8 @@
 import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import net from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import {
   buildOAuthAuthorizeUrl,
@@ -7,6 +11,7 @@ import {
   getAuthProvidersStatus,
   normalizeEmail,
   normalizePhone,
+  oauthStateCookieOptions,
   readAccountSession,
   requestOtpChallenge,
   resetOtpStateForTest,
@@ -16,6 +21,12 @@ import {
   verifyOAuthState,
   verifyOtpChallenge,
 } from "./accountAuth.js";
+import { checkGuildAuth, revokeAllSessions } from "./auth.js";
+
+const sessionEnv = (extra = {}) => ({
+  GUILD_SESSION_FILE: join(mkdtempSync(join(tmpdir(), "guild-acct-")), "s.json"),
+  ...extra,
+});
 
 test("all 5 auth providers are reported with accurate configured/demo status", () => {
   const unconfiguredNonDemo = getAuthProvidersStatus({});
@@ -63,6 +74,12 @@ test("OAuth authorize URLs and CSRF state validation work and reject mismatches/
   assert.equal(sanitizeReturnTo("https://evil.example"), "/");
   assert.equal(sanitizeReturnTo("//evil.example"), "/");
   assert.equal(sanitizeReturnTo("/safe?a=1"), "/safe?a=1");
+  assert.equal(sanitizeReturnTo("/\tevil.example"), "/");
+  assert.equal(sanitizeReturnTo("/\n/evil.example"), "/");
+  assert.equal(sanitizeReturnTo("/\\evil.example"), "/");
+  assert.equal(oauthStateCookieOptions("apple", { configured: true }).sameSite, "none");
+  assert.equal(oauthStateCookieOptions("apple", { configured: true }).secure, true);
+  assert.equal(oauthStateCookieOptions("github", { configured: true }).sameSite, "lax");
 
   const ghUrl = buildOAuthAuthorizeUrl("github", { state: nonce, origin: "https://app.example", env });
   assert.match(ghUrl, /^https:\/\/github\.com\/login\/oauth\/authorize\?/);
@@ -90,8 +107,14 @@ test("OAuth code exchange works in demo mode and with mocked GitHub/Google/Apple
     if (String(url).includes("github.com/login/oauth/access_token")) {
       return new Response(JSON.stringify({ access_token: "gho_mock" }), { status: 200 });
     }
+    if (String(url).includes("api.github.com/user/emails")) {
+      return new Response(JSON.stringify([
+        { email: "hidden@example.com", primary: false, verified: false },
+        { email: "deonte@example.com", primary: true, verified: true },
+      ]), { status: 200 });
+    }
     if (String(url).includes("api.github.com/user")) {
-      return new Response(JSON.stringify({ id: 42, login: "deonte", name: "Deonte Watts", email: "deonte@example.com" }), { status: 200 });
+      return new Response(JSON.stringify({ id: 42, login: "deonte", name: "Deonte Watts", email: "unverified@example.com" }), { status: 200 });
     }
     throw new Error(`unexpected url ${url}`);
   };
@@ -102,13 +125,32 @@ test("OAuth code exchange works in demo mode and with mocked GitHub/Google/Apple
   });
   assert.equal(liveGh.id, "github_42");
   assert.equal(liveGh.handle, "@deonte");
+  assert.equal(liveGh.email, "deonte@example.com");
   assert.equal(liveGh.demo, false);
+
+  const unverified = await exchangeOAuthCode("github", "real_code", {
+    origin: "https://app.example",
+    env: { GITHUB_OAUTH_CLIENT_ID: "id", GITHUB_OAUTH_CLIENT_SECRET: "sec" },
+    fetchImpl: async (url) => {
+      if (String(url).includes("access_token")) {
+        return new Response(JSON.stringify({ access_token: "gho_mock" }), { status: 200 });
+      }
+      if (String(url).includes("/user/emails")) {
+        return new Response(JSON.stringify([{ email: "nope@example.com", primary: true, verified: false }]), { status: 200 });
+      }
+      if (String(url).includes("api.github.com/user")) {
+        return new Response(JSON.stringify({ id: 7, login: "octo", email: "nope@example.com" }), { status: 200 });
+      }
+      throw new Error(`unexpected url ${url}`);
+    },
+  });
+  assert.equal(unverified.email, "");
 });
 
 test("account session cookie seals, reads, and revokes cleanly", () => {
   resetOtpStateForTest();
-  const env = { GUILD_ACCOUNT_SECRET: "secret-abc-123" };
-  const now = 1_700_000_000_000;
+  const env = sessionEnv({ GUILD_ACCOUNT_SECRET: "secret-abc-123", GUILD_OWNER_TOKEN: "owner-token-for-tests-0123456789abcdef" });
+  const now = Date.now();
   const sealed = sealAccountSession(
     { id: "github_42", provider: "github", name: "Deonte", email: "deonte@example.com" },
     { env, now },
@@ -121,6 +163,21 @@ test("account session cookie seals, reads, and revokes cleanly", () => {
 
   assert.equal(revokeAccountSession(sealed, { env, now: now + 1000 }), true);
   assert.equal(readAccountSession(sealed, { env, now: now + 1000 }), null);
+  resetOtpStateForTest();
+  assert.equal(readAccountSession(sealed, { env, now: now + 1000 }), null);
+
+  const member = checkGuildAuth({
+    jar: { get: (name) => (name === "guild_account" ? { value: sealAccountSession({ id: "github_42", provider: "github", name: "Deonte" }, { env, now }) } : undefined) },
+    token: env.GUILD_OWNER_TOKEN,
+    env,
+  });
+  assert.equal(member.ok, true);
+  assert.equal(member.role, "member");
+  assert.equal(member.participant.id, "github_42");
+
+  const again = sealAccountSession({ id: "github_42", provider: "github", name: "Deonte" }, { env });
+  revokeAllSessions(env);
+  assert.equal(readAccountSession(again, { env }), null);
 });
 
 test("email and phone OTP validation, rate limiting, and verification flow", async () => {
@@ -221,4 +278,170 @@ test("email and phone OTP validation, rate limiting, and verification flow", asy
   });
   assert.equal(blocked.ok, false);
   assert.equal(blocked.status, 503);
+});
+
+test("OTP challenge cookies verify after process memory is cleared", async () => {
+  resetOtpStateForTest();
+  const env = sessionEnv({ GUILD_DEMO: "1" });
+  const req = await requestOtpChallenge({
+    channel: "email",
+    destination: "cookie@example.com",
+    clientKey: "cookie-client",
+    env,
+  });
+  assert.equal(req.ok, true);
+  assert.ok(req.challengeCookie);
+  resetOtpStateForTest();
+  const verified = await verifyOtpChallenge({
+    channel: "email",
+    destination: "cookie@example.com",
+    code: req.demoCode,
+    challengeCookie: req.challengeCookie,
+    env,
+  });
+  assert.equal(verified.ok, true);
+  resetOtpStateForTest();
+  const replay = await verifyOtpChallenge({
+    channel: "email",
+    destination: "cookie@example.com",
+    code: req.demoCode,
+    challengeCookie: req.challengeCookie,
+    env,
+  });
+  assert.equal(replay.ok, false);
+});
+
+test("OTP send reserves rate-limit capacity before the provider returns", async () => {
+  resetOtpStateForTest();
+  const env = sessionEnv({
+    GUILD_ACCOUNT_SECRET: "secret-abc-123",
+    RESEND_API_KEY: "re_test",
+    AUTH_EMAIL_FROM: "auth@example.com",
+  });
+  let sends = 0;
+  const fetchImpl = async () => {
+    sends += 1;
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    return new Response("{}", { status: 200 });
+  };
+  const first = requestOtpChallenge({
+    channel: "email",
+    destination: "burst@example.com",
+    clientKey: "burst",
+    env,
+    fetchImpl,
+  });
+  const second = requestOtpChallenge({
+    channel: "email",
+    destination: "burst@example.com",
+    clientKey: "burst",
+    env,
+    fetchImpl,
+  });
+  const [a, b] = await Promise.all([first, second]);
+  const statuses = [a.status, b.status].sort();
+  assert.deepEqual(statuses, [200, 429]);
+  assert.equal(sends, 1);
+});
+
+test("OTP request refuses to send when no signing secret is configured", async () => {
+  resetOtpStateForTest();
+  let sends = 0;
+  const result = await requestOtpChallenge({
+    channel: "email",
+    destination: "nosecret@example.com",
+    clientKey: "nosecret",
+    env: sessionEnv({ RESEND_API_KEY: "re_test", AUTH_EMAIL_FROM: "auth@example.com" }),
+    fetchImpl: async () => {
+      sends += 1;
+      return new Response("{}", { status: 200 });
+    },
+  });
+  assert.equal(result.status, 503);
+  assert.equal(sends, 0);
+});
+
+test("OTP delivery failures do not echo the provider response", async () => {
+  resetOtpStateForTest();
+  const result = await requestOtpChallenge({
+    channel: "email",
+    destination: "fail@example.com",
+    clientKey: "fail",
+    env: sessionEnv({
+      GUILD_ACCOUNT_SECRET: "secret-abc-123",
+      RESEND_API_KEY: "re_test",
+      AUTH_EMAIL_FROM: "auth@example.com",
+    }),
+    fetchImpl: async () => new Response("provider-secret-detail", { status: 500 }),
+  });
+  assert.equal(result.status, 502);
+  assert.equal(result.error, "Could not send verification code.");
+  assert.equal(String(result.error).includes("provider-secret-detail"), false);
+});
+
+test("SMTP email delivery sends a verification code", async () => {
+  resetOtpStateForTest();
+  const received = [];
+  const server = net.createServer((socket) => {
+    socket.write("220 localhost ESMTP\r\n");
+    let buf = "";
+    let dataMode = false;
+    let authStep = 0;
+    socket.on("data", (chunk) => {
+      buf += chunk.toString("utf8");
+      if (dataMode) {
+        if (buf.includes("\r\n.\r\n")) {
+          received.push(buf);
+          dataMode = false;
+          buf = "";
+          socket.write("250 queued\r\n");
+        }
+        return;
+      }
+      const lines = buf.split("\r\n");
+      buf = lines.pop() || "";
+      for (const line of lines) {
+        if (line.startsWith("EHLO")) socket.write("250-localhost\r\n250 AUTH LOGIN\r\n");
+        else if (line === "AUTH LOGIN") {
+          authStep = 1;
+          socket.write("334 VXNlcm5hbWU6\r\n");
+        } else if (authStep === 1) {
+          authStep = 2;
+          socket.write("334 UGFzc3dvcmQ6\r\n");
+        } else if (authStep === 2) {
+          authStep = 0;
+          socket.write("235 ok\r\n");
+        } else if (line === "MAIL FROM:<auth@example.com>") socket.write("250 ok\r\n");
+        else if (line.startsWith("RCPT TO:")) socket.write("250 ok\r\n");
+        else if (line === "DATA") {
+          dataMode = true;
+          socket.write("354 end with .\r\n");
+        } else if (line === "QUIT") socket.write("221 bye\r\n");
+        else socket.write("500 unexpected\r\n");
+      }
+    });
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  try {
+    const result = await requestOtpChallenge({
+      channel: "email",
+      destination: "smtp@example.com",
+      clientKey: "smtp",
+      env: sessionEnv({
+        GUILD_ACCOUNT_SECRET: "secret-abc-123",
+        SMTP_HOST: "127.0.0.1",
+        SMTP_PORT: String(port),
+        SMTP_USER: "guild",
+        SMTP_PASS: "secret",
+        AUTH_EMAIL_FROM: "auth@example.com",
+      }),
+    });
+    assert.equal(result.ok, true);
+    assert.equal(received.length, 1);
+    assert.match(received[0], /smtp@example.com/);
+    assert.match(received[0], /sign-in code/);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
 });
