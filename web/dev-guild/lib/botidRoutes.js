@@ -16,6 +16,9 @@
 export const BOTID_PROTECTED_ROUTES = [
   { path: "/api/login", method: "POST" },
   { path: "/api/logout", method: "POST" },
+  { path: "/api/auth/otp/request", method: "POST" },
+  { path: "/api/auth/otp/verify", method: "POST" },
+  { path: "/api/integrations", method: "POST" },
   { path: "/api/guild/stream", method: "POST" },
   { path: "/api/guild/agents", method: "POST" },
   { path: "/api/guild/workflow", method: "POST" },
