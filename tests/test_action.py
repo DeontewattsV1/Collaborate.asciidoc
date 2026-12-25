@@ -81,6 +81,42 @@ class ActionSafetyTest(unittest.TestCase):
         self.assertRegex(DOC, pin)
         self.assertRegex(DOC, r'(?i)status: published')
 
+    def test_docs_match_action_inputs_and_lead_with_consumer_action(self):
+        readme = (ROOT / 'README.md').read_text(encoding='utf-8')
+        self.assertIn('checker-source: source', DOC)
+        self.assertNotIn('default `mode: source`', DOC)
+        self.assertIn('examples/github-action/coordinate.yml', readme)
+        self.assertNotIn('copy [`.github/workflows/collaborate-coordination.yml`]', readme)
+        self.assertNotIn('copy [`collaborate-coordination.yml`]', DOC)
+        self.assertNotIn('./cmd/', EXAMPLE)
+
+    def test_checker_runs_in_isolated_non_go_consumer_directory(self):
+        import os
+        import shutil
+        import subprocess
+        import tempfile
+
+        go = shutil.which('go')
+        if not go:
+            self.skipTest('go toolchain not installed')
+        with tempfile.TemporaryDirectory() as build_dir, tempfile.TemporaryDirectory() as consumer_dir:
+            binary = pathlib.Path(build_dir) / 'collaborate-check'
+            env = dict(os.environ)
+            env['CGO_ENABLED'] = '0'
+            build = subprocess.run(
+                [go, 'build', '-trimpath', '-buildvcs=false', '-o', str(binary), './cmd/collaborate-check'],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                env=env,
+            )
+            self.assertEqual(build.returncode, 0, build.stderr)
+            self.assertFalse((pathlib.Path(consumer_dir) / 'go.mod').exists())
+            # Running without required flags in an unrelated non-Go repo exits cleanly with code 2 (ERROR).
+            res = subprocess.run([str(binary)], cwd=consumer_dir, capture_output=True, text=True)
+            self.assertEqual(res.returncode, 2, f'stdout={res.stdout!r} stderr={res.stderr!r}')
+            self.assertTrue(res.stderr or res.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()

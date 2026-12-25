@@ -7,6 +7,7 @@ import { redactSecrets } from "../lib/secrets/detector.js";
 import { SecretCard, SecretSheet } from "./secrets";
 import { AccountAuthModal, MultiProviderAuth, providerBadgeLabel } from "./authModal";
 import { IntegrationsApp } from "./integrations";
+import { PublicHome } from "./publicHome";
 import { PRODUCT_DOMAIN, PRODUCT_NAME, TAGLINE } from "../lib/brand.js";
 import {
   APPS, AppsHome, AuditApp, ClaimsApp, FilesApp, haptic, Icon, Island, ReviewsApp, RuntimeApp, SettingsApp, TasksApp, TerminalApp,
@@ -97,6 +98,7 @@ export default function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authToast, setAuthToast] = useState("");
   const [showPinForm, setShowPinForm] = useState(false);
+  const [showSignIn, setShowSignIn] = useState(false);
 
   const [characters, setCharacters] = useState([]);
   const [threads, setThreads] = useState([]);
@@ -278,6 +280,7 @@ export default function App() {
         const cleanUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : "");
         window.history.replaceState({}, "", cleanUrl);
       } else if (authErr) {
+        setShowSignIn(true);
         setLoginError(`Sign-in failed (${authErr}). Please try again.`);
         params.delete("auth_error");
         params.delete("provider");
@@ -856,6 +859,13 @@ export default function App() {
         </PhoneFrame>
       );
     }
+    if (!showSignIn) {
+      return (
+        <PhoneFrame>
+          <PublicHome onSignIn={() => setShowSignIn(true)} />
+        </PhoneFrame>
+      );
+    }
     return (
       <PhoneFrame>
         <main className="login login-multi">
@@ -888,6 +898,7 @@ export default function App() {
                 <button type="submit">Open with PIN</button>
               </form>
             ) : loginError ? <div className="err">{loginError}</div> : null}
+            <button type="button" className="ios-text-btn" onClick={() => setShowSignIn(false)}>← Back to playground</button>
           </div>
         </main>
       </PhoneFrame>

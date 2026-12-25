@@ -68,7 +68,10 @@ test("queryIntegrations filters by Most Useful, All, Connected, category, search
 
   const connectedRes = queryIntegrations({ filter: "connected", connectedIds: ["github", "vercel"] });
   assert.equal(connectedRes.totalFiltered, 2);
-  assert.equal(connectedRes.items.every((i) => i.connected === true), true);
+  assert.equal(connectedRes.verifiedCount, 0);
+  assert.equal(connectedRes.savedCount, 2);
+  assert.ok(connectedRes.verificationNotice);
+  assert.equal(connectedRes.items.every((i) => i.connected === true && i.verified === false && i.connectionState === "saved_unverified"), true);
 });
 
 test("connected integrations cookie serialization ignores unknown IDs and deduplicates", () => {
