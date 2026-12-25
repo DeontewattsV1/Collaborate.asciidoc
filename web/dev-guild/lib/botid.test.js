@@ -71,6 +71,9 @@ test("every route that calls the BotID guard is in the client protect list", () 
   assert.ok(guarded.length >= 8, `expected guarded routes, found ${guarded.length}`);
   for (const file of guarded) {
     const rel = path.relative(path.join(appDir), path.dirname(file)).split(path.sep);
+    const routePath = "/" + rel.map((seg) => (seg.startsWith("[") ? "sample" : seg)).join("/");
+    const covered = BOTID_PROTECTED_ROUTES.some((r) => r.method === "POST" && clientMatches(routePath, r.path));
+    assert.ok(covered, `${routePath} calls rejectBot but is not covered by BOTID_PROTECTED_ROUTES`);
     // The Guild catch-all only handles specific v1 POSTs. A generic
     // placeholder expands to /api/guild/sample, which is not a UI endpoint.
     const paths = rel.join("/") === "api/guild/[...path]"

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -133,6 +134,7 @@ test("OTP email and SMS verification messages use Ping-Pong branding while prese
     RESEND_API_KEY: "re_test_key",
     AUTH_EMAIL_FROM: "Ping-Pong <auth@ping-pong.pro>",
     GUILD_ACCOUNT_SECRET: "unit-test-account-secret",
+    GUILD_SESSION_FILE: path.join(fs.mkdtempSync(path.join(os.tmpdir(), "guild-brand-")), "s.json"),
   };
   const emailReq = await requestOtpChallenge({
     channel: "email",
@@ -158,6 +160,7 @@ test("OTP email and SMS verification messages use Ping-Pong branding while prese
     channel: "email",
     destination: "player@example.com",
     code: codeMatch[1],
+    challengeCookie: emailReq.challengeCookie,
     env: emailEnv,
     now: 1_700_000_010_000,
     fetchImpl: mockFetch,
@@ -170,6 +173,7 @@ test("OTP email and SMS verification messages use Ping-Pong branding while prese
     TWILIO_AUTH_TOKEN: "twilio_test_token",
     TWILIO_FROM_NUMBER: "+15555550100",
     GUILD_ACCOUNT_SECRET: "unit-test-account-secret",
+    GUILD_SESSION_FILE: emailEnv.GUILD_SESSION_FILE,
   };
   const smsReq = await requestOtpChallenge({
     channel: "phone",
@@ -197,6 +201,7 @@ test("OTP email and SMS verification messages use Ping-Pong branding while prese
     channel: "phone",
     destination: "+15555550199",
     code: smsCodeMatch[1],
+    challengeCookie: smsReq.challengeCookie,
     env: smsEnv,
     now: 1_700_000_010_000,
     fetchImpl: mockFetch,

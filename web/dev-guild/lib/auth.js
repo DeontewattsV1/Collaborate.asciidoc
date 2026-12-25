@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "fs
 import { dirname } from "path";
 import { isDemoMode } from "./demo.js";
 import { PRODUCT_NAME } from "./brand.js";
+import { ACCOUNT_COOKIE_NAME, readAccountSession } from "./accountAuth.js";
 
 const keyCache = new Map();
 
@@ -348,11 +349,26 @@ export function readGroupPrefs(raw, token) {
   };
 }
 
+function memberFromAccount(jar, env) {
+  const account = readAccountSession(jar?.get(ACCOUNT_COOKIE_NAME)?.value || "", { env });
+  if (!account) return null;
+  // Account sign-in is a member session. It never grants the owner role.
+  return {
+    ok: true,
+    role: "member",
+    participant: { id: account.id, name: account.name, provider: account.provider },
+  };
+}
+
 export function checkGuildAuth({ jar, token, inviteParam, authHeader, env }) {
   if (isDemoMode(env)) {
     return { ok: true, role: "demo", participant: { id: "owner", name: "You" } };
   }
-  if (!token) return { ok: false, status: 503, error: "The server has no session key configured." };
+  if (!token) {
+    const account = memberFromAccount(jar, env);
+    if (account) return account;
+    return { ok: false, status: 503, error: "The server has no session key configured." };
+  }
   if (isOwnerCookie(jar?.get("guild_session")?.value || "", token, { env })) {
     return { ok: true, role: "owner", participant: { id: "owner", name: getOwnerName(env) } };
   }
@@ -370,5 +386,7 @@ export function checkGuildAuth({ jar, token, inviteParam, authHeader, env }) {
   if (candidate && isValidInviteCode(candidate, token, env)) {
     return { ok: true, role: "invite-token", participant: { id: "guest", name: "Invited Agent" } };
   }
+  const account = memberFromAccount(jar, env);
+  if (account) return account;
   return { ok: false, status: 401, error: "Sign in again." };
 }
