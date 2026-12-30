@@ -63,7 +63,7 @@ export async function GET(request) {
         { headers: { "Cache-Control": "no-store" } },
       );
     }
-    return NextResponse.json({ ok: false, authProviders }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ ok: false, unconfigured: true, authProviders }, { headers: { "Cache-Control": "no-store" } });
   }
   const prefs = await mergeGroupPrefs(readGroupPrefs(jar.get("guild_group_prefs")?.value || "", token));
   if (isOwnerCookie(jar.get("guild_session")?.value || "", token)) {

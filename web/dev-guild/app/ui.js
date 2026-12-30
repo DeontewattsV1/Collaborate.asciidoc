@@ -78,7 +78,7 @@ function writeCachedMessages(thread, list, isDemo) {
   }
 }
 
-export default function App() {
+export default function App({ initialSignIn = false } = {}) {
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
@@ -98,7 +98,7 @@ export default function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authToast, setAuthToast] = useState("");
   const [showPinForm, setShowPinForm] = useState(false);
-  const [showSignIn, setShowSignIn] = useState(false);
+  const [showSignIn, setShowSignIn] = useState(Boolean(initialSignIn));
 
   const [characters, setCharacters] = useState([]);
   const [threads, setThreads] = useState([]);
@@ -273,6 +273,9 @@ export default function App() {
       const authStatus = params.get("auth");
       const authErr = params.get("auth_error");
       const authProv = params.get("provider");
+      if (params.get("signin") === "1" || params.get("account_connected")) {
+        setShowSignIn(true);
+      }
       if (authStatus === "signed_in" && authProv) {
         setAuthToast(`Signed in with ${providerBadgeLabel(authProv)}.`);
         params.delete("auth");
