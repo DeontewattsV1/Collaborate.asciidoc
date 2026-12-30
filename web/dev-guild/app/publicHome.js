@@ -27,9 +27,15 @@ export function PublicHome({ onSignIn }) {
             <span>{PRODUCT_DOMAIN}</span>
           </div>
         </div>
-        <button type="button" className="ph-signin-btn" onClick={onSignIn}>
-          Sign in
-        </button>
+        {onSignIn ? (
+          <button type="button" className="ph-signin-btn" onClick={onSignIn}>
+            Sign in
+          </button>
+        ) : (
+          <a className="ph-signin-btn" href="/login">
+            Sign in
+          </a>
+        )}
       </header>
 
       <section className="ph-hero">

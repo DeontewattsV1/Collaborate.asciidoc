@@ -88,9 +88,17 @@ test("invite sessions expire, can be revoked and keep the participant shape", ()
   assert.equal(readInviteSession(raw, TOKEN, { env }), null);
 });
 
-test("owner bearer token still signs scripts in", () => {
-  const auth = checkGuildAuth({ jar: null, token: TOKEN, authHeader: `Bearer ${TOKEN}`, env: envFor() });
+test("owner bearer token still signs scripts in and verified account sessions map to member", async () => {
+  const env = envFor({ GUILD_ACCOUNT_SECRET: TOKEN });
+  const auth = checkGuildAuth({ jar: null, token: TOKEN, authHeader: `Bearer ${TOKEN}`, env });
   assert.equal(auth.role, "owner");
+
+  const { ACCOUNT_COOKIE_NAME, sealAccountSession } = await import("./accountAuth.js");
+  const acctCookie = sealAccountSession({ id: "gh_42", name: "Ada", provider: "github", email: "ada@example.com" }, { env });
+  const acctAuth = checkGuildAuth({ jar: jarWith({ [ACCOUNT_COOKIE_NAME]: acctCookie }), token: TOKEN, env });
+  assert.equal(acctAuth.ok, true);
+  assert.equal(acctAuth.role, "member");
+  assert.equal(acctAuth.participant.id, "gh_42");
 });
 
 test("wrong PINs lock the client out with exponential backoff", () => {
